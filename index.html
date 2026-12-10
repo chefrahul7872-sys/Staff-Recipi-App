@@ -812,6 +812,13 @@
 
     .hidden { display: none !important; }
   </style>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#C85A17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bakery Recipe" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
 </head>
 <body>
   <header>
@@ -1712,5 +1719,12 @@ WATER, 176, GM"></textarea>
     renderRecipeList();
     renderCalculator();
     renderPrepList();
-  </script></body>
+  </script>  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
 </html>
