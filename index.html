@@ -2863,8 +2863,12 @@ WATER, 176, GM"></textarea>
       const s = rawLine.toLowerCase().replace(/\s+/g, ' ').trim();
       const has400 = /400\s*(g|gm|gms|gram)?/.test(s);
       const has700 = /700\s*(g|gm|gms|gram)?/.test(s);
-      const sz = has700 ? '700gms' : '400gms';
-      const szSort = has700 ? 1 : 0;
+      const isShelf = !!(custKey && /shelf/.test(custKey));
+      const isDefault700 = !!(custKey && /artth|taza|basta|chesseria/.test(custKey));
+      const isDefault400 = !!(custKey && /shelf|salad|nirali/.test(custKey));
+      const use700 = isShelf ? false : (has700 ? true : (has400 ? false : (isDefault700 ? true : (isDefault400 ? false : true))));
+      const sz = use700 ? '700gms' : '400gms';
+      const szSort = use700 ? 1 : 0;
 
       // Helper for sourdough flavour label
       const detectSourdoughFlavour = () => {
@@ -2909,9 +2913,10 @@ WATER, 176, GM"></textarea>
 
       // 5. Plain Country Loaf / Sourdough AFTER all flavoured sourdough checks
       if (/country\s*loaf|sour\s*dough|sourdough|sourdoh|sourg|shardo/.test(s) && !/starter|baguette|focaccia|bagel|croissant|bun|roll|cookie|brownie|danish/.test(s)) {
+        if (isShelf) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
         if (has400) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
         if (has700) return { name: 'Country Loaf Sourdough 700gms', cat: 'sourdough', sort: 2 };
-        if (custKey && /shelf|artth|taza|salad|nirali/.test(custKey)) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
+        if (isDefault400) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
         return { name: 'Country Loaf Sourdough 700gms', cat: 'sourdough', sort: 2 };
       }
 

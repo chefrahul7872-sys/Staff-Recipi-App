@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bakery-staff-v9.2';
+const CACHE_NAME = 'bakery-staff-v9.3';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
