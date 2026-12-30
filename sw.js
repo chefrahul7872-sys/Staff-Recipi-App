@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bakery-staff-v7';
+const CACHE_NAME = 'bakery-staff-v8.2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -9,6 +9,18 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(keys.map((key) => caches.delete(key)))
     ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c) return c.focus();
+      }
+      if (clients.openWindow) return clients.openWindow('./');
+    })
   );
 });
 
