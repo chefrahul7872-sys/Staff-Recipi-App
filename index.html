@@ -1065,6 +1065,104 @@
       padding: 15px 32px; font-size: 1.1rem; font-weight: 900; cursor: pointer;
       box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
+
+    /* === v8.5: BATCH QTY SPLITTER INSIDE RECIPE MODAL === */
+    .today-rm-batch {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 10px 16px; background: #F5F0E8; border-bottom: 1px solid var(--border);
+    }
+    .today-rm-batch label {
+      font-size: 0.8rem; font-weight: 800; color: var(--text);
+    }
+    .today-rm-batch input[type="number"] {
+      width: 62px; padding: 5px 6px; border: 1.5px solid var(--accent);
+      border-radius: 8px; font-weight: 800; text-align: center; font-size: 0.95rem;
+      background: #fff; color: var(--accent-dark);
+    }
+    .today-rm-rem {
+      width: 100%; font-size: 0.76rem; color: var(--text-muted); font-weight: 700; margin-top: 2px;
+    }
+
+    /* === v8.6: CLEAN COLOR-CODED PRODUCTION PLAN WITH ROUND PRIORITY DOTS === */
+    .today-plan-divider {
+      margin: 22px 0 12px; padding: 12px 14px; border-radius: 14px;
+      background: linear-gradient(135deg, #241710 0%, #4A2E1D 100%);
+      color: #fff; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(36,23,16,0.18);
+    }
+    .today-plan-divider h2 { margin: 0; font-size: 1rem; letter-spacing: 0.2px; }
+    .today-plan-divider span { font-size: 0.72rem; opacity: 0.85; font-weight: 700; }
+    .tp-group {
+      border-radius: 16px; padding: 12px; margin-bottom: 14px; border: 1.5px solid #E5D8C5;
+    }
+    .tp-group.deck { background: #FFF8F1; border-color: #E3B891; }
+    .tp-group.conv { background: #F5F9FF; border-color: #BFD7F5; }
+    .tp-group.side { background: #F2FBF5; border-color: #B4E2C4; }
+    .tp-group-title {
+      font-size: 0.82rem; font-weight: 900; text-transform: uppercase;
+      letter-spacing: 0.5px; margin: 0 0 10px; color: #3D2818;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .tp-card {
+      background: #fff; border-radius: 12px; padding: 11px 12px;
+      margin-bottom: 8px; display: flex; align-items: flex-start; gap: 11px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04); border: 1px solid #EFE7DC;
+    }
+    .tp-card:last-child { margin-bottom: 0; }
+    .tp-dot {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; font-size: 0.78rem; margin-top: 1px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    }
+    .tp-dot.red { background: #DC2626; }
+    .tp-dot.amber { background: #D97706; }
+    .tp-dot.blue { background: #2563EB; }
+    .tp-dot.green { background: #16A34A; }
+    .tp-main { flex: 1; min-width: 0; }
+    .tp-head { font-weight: 800; font-size: 0.94rem; color: #1F140E; margin-bottom: 3px; }
+    .tp-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+    .tp-tag {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: #F1E9DD; color: #4A3526;
+    }
+    .tp-tag.bake { background: #FEE2E2; color: #991B1B; }
+    .tp-tag.temp { background: #DBEAFE; color: #1E40AF; }
+    .tp-tag.mini { background: #DCFCE7; color: #166534; }
+    .tp-why { font-size: 0.82rem; color: #57453A; line-height: 1.38; }
+
+    /* === v8.7: LANGUAGE SWITCHER (EN / BN / HI) STRICTLY IN BAKING ORDER === */
+    .tp-lang-bar {
+      display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.14);
+      padding: 3px; border-radius: 999px;
+    }
+    .tp-lang-btn {
+      border: none; background: transparent; color: #fff; font-size: 0.72rem;
+      font-weight: 800; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .tp-lang-btn.active {
+      background: #fff; color: #241710;
+    }
+    .today-plan-divider { flex-wrap: wrap; gap: 8px; }
+
+    /* === v8.8: 3-STAGE INDEPENDENT TIMERS (KNEADING / PROOFING / BAKING) === */
+    .today-stage-tabs {
+      display: flex; gap: 5px; margin-bottom: 6px; width: 100%;
+    }
+    .today-stage-tab {
+      flex: 1; border: 1px solid var(--border); background: #fff; color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 800; padding: 5px 6px; border-radius: 8px;
+      cursor: pointer; text-align: center;
+    }
+    .today-stage-tab.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .today-stage-tab.s-running {
+      background: #DBEAFE; border-color: #3B82F6; color: #1E40AF;
+    }
+    .today-stage-tab.s-done {
+      background: #DC2626; border-color: #991B1B; color: #fff;
+    }
 </style>
 </head>
 <body>
@@ -1329,7 +1427,22 @@ WATER, 176, GM"></textarea>
         </div>
         <button type="button" class="today-rm-close" id="todayRmCloseBtn" aria-label="Close">✕</button>
       </div>
+      <div class="today-rm-batch" id="todayRmBatchBar">
+        <label for="todayRmBatchInput">Make Now:</label>
+        <input type="number" id="todayRmBatchInput" min="1" max="999" value="1" inputmode="numeric" />
+        <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">pcs</span>
+        <button type="button" class="today-qbtn" id="todayRmDivAll">All</button>
+        <button type="button" class="today-qbtn" id="todayRmDiv2">÷2</button>
+        <button type="button" class="today-qbtn" id="todayRmDiv3">÷3</button>
+        <button type="button" class="today-qbtn" id="todayRmDiv4">÷4</button>
+        <div class="today-rm-rem" id="todayRmRemText"></div>
+      </div>
       <div class="today-rm-alarm" id="todayRmAlarmBar">
+        <div class="today-stage-tabs" id="todayRmStageTabs">
+          <button type="button" class="today-stage-tab" data-mstage="Kneading">Kneading</button>
+          <button type="button" class="today-stage-tab active" data-mstage="Proofing">Proofing</button>
+          <button type="button" class="today-stage-tab" data-mstage="Baking">Baking</button>
+        </div>
         <span style="font-size:1.15rem;">⏰</span>
         <input type="number" id="todayRmAlarmMin" min="1" max="600" value="30" aria-label="Alarm minutes" />
         <span style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">min</span>
@@ -2103,6 +2216,38 @@ WATER, 176, GM"></textarea>
       try { localStorage.setItem(STORAGE_TIMERS, JSON.stringify(obj)); } catch (e) {}
     }
 
+    const TIMER_STAGES = ['Kneading', 'Proofing', 'Baking'];
+    let todayModalStage = 'Proofing';
+    let todaySelectedStage = {};
+
+    function getStageDefaultMinutes(prodName, stage) {
+      const s = (prodName || '').toLowerCase();
+      if (stage === 'Kneading') {
+        if (/sourdough|country\s*loaf/.test(s)) return 15;
+        if (/croissant|danish/.test(s)) return 12;
+        return 10;
+      }
+      if (stage === 'Baking') {
+        if (/sourdough|country\s*loaf/.test(s)) return 35;
+        if (/brioche.*bun/.test(s)) return 30;
+        if (/croissant|pain\s*au/.test(s)) return 22;
+        if (/veg\s*burger|burger/.test(s)) return 15;
+        if (/danish|cinnamon\s*roll/.test(s)) return 20;
+        if (/shokupan|brioche.*bread/.test(s)) return 25;
+        return 20;
+      }
+      return getDefaultTimerMinutes(prodName);
+    }
+
+    function timerKey(prodName, stage) {
+      return `${prodName}::${stage}`;
+    }
+
+    function formatTimerLabel(key) {
+      const parts = key.split('::');
+      return parts.length === 2 ? `${parts[0]} — ${parts[1]}` : key;
+    }
+
     function getDefaultTimerMinutes(prodName) {
       const s = prodName.toLowerCase();
       if (/shokupan/.test(s)) return 75;
@@ -2156,6 +2301,40 @@ WATER, 176, GM"></textarea>
       return null;
     }
 
+    let todayModalContext = null;
+
+    function renderTodayModalIngredients(makeQty) {
+      if (!todayModalContext) return;
+      const { prod, recipe, variant, vIdx, targetQty, hasBuf } = todayModalContext;
+      const bodyEl = document.getElementById('todayRmBody');
+      const remEl = document.getElementById('todayRmRemText');
+      const qty = Math.max(1, Math.min(999, parseInt(makeQty, 10) || targetQty));
+      const baseYield = variant.baseYield || 1;
+      const mult = qty / baseYield;
+      const remaining = Math.max(0, targetQty - qty);
+
+      if (remEl) {
+        remEl.textContent = qty < targetQty
+          ? `Showing ${qty} pcs of ${targetQty} total (${remaining} pcs remaining for next batch${hasBuf ? ', includes +2 buffer' : ''})`
+          : `Full total: ${targetQty} pcs${hasBuf ? ` (Order ${prod.qty} + 2 buffer)` : ''}`;
+      }
+
+      const rowsHtml = variant.ingredients.map(ing => {
+        const scaled = ing.qty * mult;
+        const txt = scaled >= 10 ? Math.round(scaled * 10) / 10 : Math.round(scaled * 100) / 100;
+        return `<div class="today-rm-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
+      }).join('');
+
+      bodyEl.innerHTML = `
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;font-weight:700;">
+          ${recipe.name} • ${variant.label} • <b>${qty} pcs</b> (${mult.toFixed(2)}× batch)
+        </div>
+        ${rowsHtml}
+        ${recipe.note ? `<div style="margin-top:10px;padding:8px 10px;background:#FAF5EE;border-radius:8px;font-size:0.8rem;color:#5A4638;">💡 ${recipe.note}</div>` : ''}
+      `;
+      todayModalTarget = { recipeId: recipe.id, variantIdx: vIdx, qty };
+    }
+
     function openTodayRecipeModal(prod) {
       const mapping = mapOrderToRecipeId(prod.name);
       const modalBg = document.getElementById('todayRecipeModalBg');
@@ -2163,17 +2342,24 @@ WATER, 176, GM"></textarea>
       const subEl = document.getElementById('todayRmSub');
       const bodyEl = document.getElementById('todayRmBody');
       const calcBtn = document.getElementById('todayRmOpenCalcBtn');
+      const batchBar = document.getElementById('todayRmBatchBar');
+      const batchInp = document.getElementById('todayRmBatchInput');
 
       const hasBuf = isPlusTwoBufferProduct(prod.name);
       const targetQty = getRecipeQtyWithBuffer(prod);
       titleEl.textContent = prod.name;
       subEl.textContent = hasBuf
-        ? `Order: ${prod.qty} pcs → Recipe: ${targetQty} pcs (+2 extra)`
-        : `Order & Recipe: ${targetQty} pcs`;
+        ? `Total Order: ${prod.qty} pcs • Recipe Total: ${targetQty} pcs (+2 extra)`
+        : `Total Order: ${prod.qty} pcs`;
+
+      const am = document.getElementById('todayRmAlarmMin');
+      todayModalStage = 'Proofing'; document.querySelectorAll('#todayRmStageTabs .today-stage-tab').forEach(b => b.classList.toggle('active', b.dataset.mstage === 'Proofing')); if (am) am.value = getStageDefaultMinutes(prod.name, 'Proofing');
 
       if (!mapping) {
+        batchBar.style.display = 'none';
         bodyEl.innerHTML = `<div style="padding:14px 0;color:var(--text-muted);font-size:0.9rem;">No separate recipe found in Calculator for this item.</div>`;
         calcBtn.style.display = 'none';
+        todayModalContext = null;
         todayModalTarget = null;
         modalBg.classList.remove('hidden');
         return;
@@ -2181,8 +2367,10 @@ WATER, 176, GM"></textarea>
 
       const recipe = (typeof recipes !== 'undefined' ? recipes : []).find(r => r.id === mapping.id);
       if (!recipe) {
+        batchBar.style.display = 'none';
         bodyEl.innerHTML = `<div style="padding:14px 0;color:var(--text-muted);font-size:0.9rem;">Recipe not found.</div>`;
         calcBtn.style.display = 'none';
+        todayModalContext = null;
         todayModalTarget = null;
         modalBg.classList.remove('hidden');
         return;
@@ -2194,26 +2382,12 @@ WATER, 176, GM"></textarea>
         if (found !== -1) vIdx = found;
       }
       const variant = recipe.variants[vIdx] || recipe.variants[0];
-      const baseYield = variant.baseYield || 1;
-      const mult = targetQty / baseYield;
 
-      const rowsHtml = variant.ingredients.map(ing => {
-        const scaled = ing.qty * mult;
-        const txt = scaled >= 10 ? Math.round(scaled * 10) / 10 : Math.round(scaled * 100) / 100;
-        return `<div class="today-rm-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
-      }).join('');
-
-      bodyEl.innerHTML = `
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;font-weight:700;">
-          ${recipe.name} • ${variant.label} (${mult.toFixed(2)}× batch)
-        </div>
-        ${rowsHtml}
-        ${recipe.note ? `<div style="margin-top:10px;padding:8px 10px;background:#FAF5EE;border-radius:8px;font-size:0.8rem;color:#5A4638;">💡 ${recipe.note}</div>` : ''}
-      `;
+      todayModalContext = { prod, recipe, variant, vIdx, targetQty, hasBuf };
+      batchBar.style.display = 'flex';
+      batchInp.value = targetQty;
+      renderTodayModalIngredients(targetQty);
       calcBtn.style.display = 'inline-flex';
-      todayModalTarget = { recipeId: recipe.id, variantIdx: vIdx, qty: targetQty };
-      const am = document.getElementById('todayRmAlarmMin');
-      if (am) am.value = getDefaultTimerMinutes(prod.name);
       modalBg.classList.remove('hidden');
     }
 
@@ -2289,7 +2463,7 @@ WATER, 176, GM"></textarea>
       if (ringingEntries.length > 0) {
         if (fsEl) {
           const [bName, bObj] = ringingEntries[0];
-          document.getElementById('todayFsAlarmTitle').textContent = bName;
+          document.getElementById('todayFsAlarmTitle').textContent = formatTimerLabel(bName);
           document.getElementById('todayFsAlarmSub').textContent = `${bObj.setMin || ''} min complete!${ringingEntries.length > 1 ? ` (+${ringingEntries.length - 1} more)` : ''}`;
           fsEl.classList.remove('hidden');
         }
@@ -2310,6 +2484,7 @@ WATER, 176, GM"></textarea>
       const timers = loadTimers();
       const now = Date.now();
       let changed = false;
+      const byBread = {};
       for (const key of Object.keys(timers)) {
         const t = timers[key];
         if (t.running && t.endTime <= now) {
@@ -2317,33 +2492,49 @@ WATER, 176, GM"></textarea>
           t.remainingSec = 0;
           t.ringing = true;
           changed = true;
-          showNativeTimerNotification(key, t.setMin || getDefaultTimerMinutes(key));
+          const parts = key.split('::');
+          showNativeTimerNotification(formatTimerLabel(key), t.setMin || getStageDefaultMinutes(parts[0], parts[1] || 'Proofing'));
         }
-        const safeId = key.replace(/[^a-z0-9]/gi, '_');
-        const disp = document.getElementById(`tdisp_${safeId}`);
+        const [bName, stage] = key.split('::');
+        if (!stage) continue;
+        if (!byBread[bName]) byBread[bName] = { ringing: [], running: [] };
+        const rem = t.running ? Math.max(0, (t.endTime - now) / 1000) : (t.remainingSec || 0);
+        if (t.ringing) byBread[bName].ringing.push(stage);
+        else if (t.running) byBread[bName].running.push({ stage, rem });
+
+        const safeStageId = `${bName.replace(/[^a-z0-9]/gi, '_')}_${stage}`;
+        const disp = document.getElementById(`tdisp_${safeStageId}`);
+        if (disp) disp.textContent = formatTimerMMSS(rem);
+        const sTab = document.getElementById(`stab_${safeStageId}`);
+        if (sTab) {
+          sTab.classList.toggle('s-done', !!t.ringing);
+          sTab.classList.toggle('s-running', !!t.running && !t.ringing);
+        }
+      }
+      for (const bName of Object.keys(byBread)) {
+        const safeId = bName.replace(/[^a-z0-9]/gi, '_');
         const tog = document.getElementById(`ttog_${safeId}`);
         const row = document.getElementById(`trow_${safeId}`);
-        const rem = t.running ? Math.max(0, (t.endTime - now) / 1000) : (t.remainingSec || 0);
-        const label = formatTimerMMSS(rem);
-        if (disp) disp.textContent = label;
+        const info = byBread[bName];
         if (tog) {
-          if (t.ringing) {
-            tog.textContent = '🔔 Close';
+          if (info.ringing.length) {
+            tog.textContent = `🔔 ${info.ringing[0]} Done`;
             tog.className = 'today-timer-toggle done';
-          } else if (t.running) {
-            tog.textContent = `⏱ ${label}`;
+          } else if (info.running.length) {
+            const first = info.running[0];
+            const extra = info.running.length > 1 ? ` +${info.running.length - 1}` : '';
+            tog.textContent = `⏱ ${first.stage[0]} ${formatTimerMMSS(first.rem)}${extra}`;
             tog.className = 'today-timer-toggle running';
           } else {
             tog.textContent = '⏱ Timer';
             tog.className = 'today-timer-toggle';
           }
         }
-        if (row) row.classList.toggle('alarm-ringing', !!t.ringing);
+        if (row) row.classList.toggle('alarm-ringing', info.ringing.length > 0);
       }
       if (changed) {
         saveTimers(timers);
         syncAlarmSound();
-        // Re-render open bar buttons so "Close" appears immediately
         if (document.getElementById('todayView') && !document.getElementById('todayView').classList.contains('hidden')) {
           renderTodayOrderView();
         }
@@ -2918,40 +3109,60 @@ WATER, 176, GM"></textarea>
         for (const it of items) {
           const safeId = it.name.replace(/[^a-z0-9]/gi, '_');
           const hasBuf = isPlusTwoBufferProduct(it.name);
-          const tState = timers[it.name];
-          const defMin = getDefaultTimerMinutes(it.name);
+          const selStage = todaySelectedStage[it.name] || 'Proofing';
+          const stageObjs = {};
+          let anyRunning = false, anyRinging = false, activeLabel = '⏱ Timer', togCls = '';
+          for (const stg of TIMER_STAGES) {
+            const obj = timers[timerKey(it.name, stg)];
+            stageObjs[stg] = obj;
+            if (obj && obj.ringing) { anyRinging = true; activeLabel = `🔔 ${stg} Done`; togCls = 'done'; }
+            else if (obj && obj.running && !anyRinging) {
+              anyRunning = true;
+              const remS = Math.max(0, (obj.endTime - now) / 1000);
+              activeLabel = `⏱ ${stg[0]} ${formatTimerMMSS(remS)}`;
+              togCls = 'running';
+            }
+          }
+          const tState = stageObjs[selStage];
+          const defMin = getStageDefaultMinutes(it.name, selStage);
           const remSec = tState
             ? (tState.running ? Math.max(0, (tState.endTime - now) / 1000) : (tState.remainingSec ?? defMin * 60))
             : defMin * 60;
-          const isOpen = !!todayExpandedTimers[it.name] || (tState && (tState.running || tState.ringing));
-          const togCls = tState && tState.ringing ? 'done' : (tState && tState.running ? 'running' : '');
-          const togTxt = tState && tState.ringing ? '🔔 Close' : (tState && tState.running ? `⏱ ${formatTimerMMSS(remSec)}` : '⏱ Timer');
+          const isOpen = !!todayExpandedTimers[it.name] || anyRunning || anyRinging;
+          const safeStageId = `${safeId}_${selStage}`;
+
+          const stageTabsHtml = TIMER_STAGES.map(stg => {
+            const o = stageObjs[stg];
+            const cls = `${stg === selStage ? 'active' : ''} ${o && o.ringing ? 's-done' : (o && o.running ? 's-running' : '')}`;
+            return `<button type="button" class="today-stage-tab ${cls}" id="stab_${safeId}_${stg}" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${stg}">${stg}</button>`;
+          }).join('');
 
           sumHtml += `
-            <div class="today-cat-item ${tState && tState.ringing ? 'alarm-ringing' : ''}" id="trow_${safeId}">
+            <div class="today-cat-item ${anyRinging ? 'alarm-ringing' : ''}" id="trow_${safeId}">
               <div class="today-item-top">
                 <button type="button" class="today-item-link" data-prod="${encodeURIComponent(JSON.stringify(it))}">
                   <span class="today-item-name">${it.name}${hasBuf ? `<span class="today-buf-tag">+2 recipe (${it.qty + 2})</span>` : ''}</span>
                   <span class="today-item-sub">Tap to view recipe</span>
                 </button>
                 <div class="today-item-right">
-                  <button type="button" class="today-timer-toggle ${togCls}" id="ttog_${safeId}" data-tkey="${encodeURIComponent(it.name)}">${togTxt}</button>
+                  <button type="button" class="today-timer-toggle ${togCls}" id="ttog_${safeId}" data-prodkey="${encodeURIComponent(it.name)}">${activeLabel}</button>
                   <span class="today-qty-pill">${it.qty}</span>
                 </div>
               </div>
               ${isOpen ? `
               <div class="today-timer-bar">
-                <input type="number" min="1" max="600" value="${tState && tState.setMin ? tState.setMin : defMin}" id="tmin_${safeId}" aria-label="Minutes" ${tState && tState.running ? 'disabled' : ''} />
+                <div class="today-stage-tabs">${stageTabsHtml}</div>
+                <input type="number" min="1" max="600" value="${tState && tState.setMin ? tState.setMin : defMin}" id="tmin_${safeStageId}" aria-label="Minutes" ${tState && tState.running ? 'disabled' : ''} />
                 <span style="font-weight:700;color:var(--text-muted);">min</span>
-                ${tState && tState.running ? '' : `<button type="button" class="today-qbtn" data-tadd="5" data-tkey="${encodeURIComponent(it.name)}">+5</button><button type="button" class="today-qbtn" data-tadd="10" data-tkey="${encodeURIComponent(it.name)}">+10</button>`}
-                <span class="today-timer-display" id="tdisp_${safeId}">${formatTimerMMSS(remSec)}</span>
+                ${tState && tState.running ? '' : `<button type="button" class="today-qbtn" data-tadd="5" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">+5</button><button type="button" class="today-qbtn" data-tadd="10" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">+10</button>`}
+                <span class="today-timer-display" id="tdisp_${safeStageId}">${formatTimerMMSS(remSec)}</span>
                 ${tState && tState.ringing
-                  ? `<button type="button" class="today-tbtn stop-alarm" data-tact="stop" data-tkey="${encodeURIComponent(it.name)}">🔕 Stop</button>`
+                  ? `<button type="button" class="today-tbtn stop-alarm" data-tact="stop" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">🔕 Stop</button>`
                   : (tState && tState.running
-                    ? `<button type="button" class="today-tbtn pause" data-tact="pause" data-tkey="${encodeURIComponent(it.name)}">⏸ Pause</button>`
-                    : `<button type="button" class="today-tbtn start" data-tact="start" data-tkey="${encodeURIComponent(it.name)}">▶ Start</button>`)
+                    ? `<button type="button" class="today-tbtn pause" data-tact="pause" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">⏸ Pause</button>`
+                    : `<button type="button" class="today-tbtn start" data-tact="start" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">▶ Start</button>`)
                 }
-                <button type="button" class="today-tbtn reset" data-tact="reset" data-tkey="${encodeURIComponent(it.name)}">↺</button>
+                <button type="button" class="today-tbtn reset" data-tact="reset" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">↺</button>
               </div>` : ''}
             </div>`;
         }
@@ -2960,7 +3171,6 @@ WATER, 176, GM"></textarea>
       const listEl = document.getElementById('todaySummaryList');
       listEl.innerHTML = sumHtml;
 
-      // Wire clickable product recipe modals
       listEl.querySelectorAll('.today-item-link').forEach(btn => {
         btn.addEventListener('click', () => {
           const prod = JSON.parse(decodeURIComponent(btn.dataset.prod));
@@ -2968,62 +3178,77 @@ WATER, 176, GM"></textarea>
         });
       });
 
-      // Wire timer toggle buttons
       listEl.querySelectorAll('.today-timer-toggle').forEach(btn => {
         btn.addEventListener('click', () => {
           getAudioCtx();
-          const key = decodeURIComponent(btn.dataset.tkey);
+          const bName = decodeURIComponent(btn.dataset.prodkey);
           const ts = loadTimers();
-          if (ts[key] && ts[key].ringing) {
-            ts[key].ringing = false;
-            ts[key].remainingSec = (ts[key].setMin || getDefaultTimerMinutes(key)) * 60;
+          let stopped = false;
+          for (const stg of TIMER_STAGES) {
+            const k = timerKey(bName, stg);
+            if (ts[k] && ts[k].ringing) {
+              ts[k].ringing = false;
+              ts[k].remainingSec = (ts[k].setMin || getStageDefaultMinutes(bName, stg)) * 60;
+              stopped = true;
+            }
+          }
+          if (stopped) {
             saveTimers(ts);
             syncAlarmSound();
           } else {
-            todayExpandedTimers[key] = !todayExpandedTimers[key];
+            todayExpandedTimers[bName] = !todayExpandedTimers[bName];
           }
           renderTodayOrderView();
         });
       });
 
-      // Wire inline +5/+10 quick buttons
+      listEl.querySelectorAll('.today-stage-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bName = decodeURIComponent(btn.dataset.prodkey);
+          todaySelectedStage[bName] = btn.dataset.stage;
+          renderTodayOrderView();
+        });
+      });
+
       listEl.querySelectorAll('.today-qbtn[data-tadd]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const key = decodeURIComponent(btn.dataset.tkey);
-          const safeId = key.replace(/[^a-z0-9]/gi, '_');
+          const bName = decodeURIComponent(btn.dataset.prodkey);
+          const stg = btn.dataset.stage || 'Proofing';
+          const k = timerKey(bName, stg);
+          const safeStageId = `${bName.replace(/[^a-z0-9]/gi, '_')}_${stg}`;
           const add = parseInt(btn.dataset.tadd, 10) || 5;
-          const inp = document.getElementById(`tmin_${safeId}`);
-          const next = Math.min(600, (parseInt(inp ? inp.value : getDefaultTimerMinutes(key), 10) || 0) + add);
-          if (inp) inp.value = next;
+          const inp = document.getElementById(`tmin_${safeStageId}`);
+          const next = Math.min(600, (parseInt(inp ? inp.value : getStageDefaultMinutes(bName, stg), 10) || 0) + add);
           const ts = loadTimers();
-          ts[key] = { running: false, ringing: false, setMin: next, endTime: 0, remainingSec: next * 60 };
+          ts[k] = { running: false, ringing: false, setMin: next, endTime: 0, remainingSec: next * 60 };
           saveTimers(ts);
           renderTodayOrderView();
         });
       });
 
-      // Wire timer action buttons (start/pause/reset/stop)
       listEl.querySelectorAll('.today-tbtn').forEach(btn => {
         btn.addEventListener('click', () => {
           getAudioCtx();
-          const key = decodeURIComponent(btn.dataset.tkey);
-          const safeId = key.replace(/[^a-z0-9]/gi, '_');
+          const bName = decodeURIComponent(btn.dataset.prodkey);
+          const stg = btn.dataset.stage || 'Proofing';
+          const k = timerKey(bName, stg);
+          const safeStageId = `${bName.replace(/[^a-z0-9]/gi, '_')}_${stg}`;
           const act = btn.dataset.tact;
           const ts = loadTimers();
-          const inp = document.getElementById(`tmin_${safeId}`);
-          const setMin = Math.max(1, parseInt(inp ? inp.value : getDefaultTimerMinutes(key), 10) || getDefaultTimerMinutes(key));
+          const inp = document.getElementById(`tmin_${safeStageId}`);
+          const setMin = Math.max(1, parseInt(inp ? inp.value : getStageDefaultMinutes(bName, stg), 10) || getStageDefaultMinutes(bName, stg));
           if (act === 'start') {
-            const cur = ts[key];
+            const cur = ts[k];
             const rem = cur && !cur.ringing && cur.setMin === setMin && cur.remainingSec > 0 ? cur.remainingSec : setMin * 60;
-            ts[key] = { running: true, ringing: false, setMin, endTime: Date.now() + rem * 1000, remainingSec: rem };
-            todayExpandedTimers[key] = true;
+            ts[k] = { running: true, ringing: false, setMin, endTime: Date.now() + rem * 1000, remainingSec: rem };
+            todayExpandedTimers[bName] = true;
           } else if (act === 'pause') {
-            if (ts[key]) {
-              ts[key].remainingSec = Math.max(0, (ts[key].endTime - Date.now()) / 1000);
-              ts[key].running = false;
+            if (ts[k]) {
+              ts[k].remainingSec = Math.max(0, (ts[k].endTime - Date.now()) / 1000);
+              ts[k].running = false;
             }
           } else if (act === 'stop' || act === 'reset') {
-            ts[key] = { running: false, ringing: false, setMin, endTime: 0, remainingSec: setMin * 60 };
+            ts[k] = { running: false, ringing: false, setMin, endTime: 0, remainingSec: setMin * 60 };
           }
           saveTimers(ts);
           syncAlarmSound();
@@ -3032,18 +3257,130 @@ WATER, 176, GM"></textarea>
       });
 
       const plan = buildProductionPlan(products);
-      const renderSteps = (arr) => arr.map(st => `
-        <div class="today-step ${st.cls}">
-          <div class="today-step-title">${st.title}</div>
-          <div class="today-badges">${st.badges.map(([t, c]) => `<span class="today-badge ${c}">${t}</span>`).join('')}</div>
-          <div class="today-reason">${st.reason}</div>
-        </div>`).join('');
+      const planLang = localStorage.getItem('bakery_plan_lang_v1') || 'en';
 
-      let planHtml = '';
-      if (plan.deckSteps.length) planHtml += `<div class="today-plan-section"><h3>🔥 Deck Oven Sequence (Sourdough &amp; Baguette)</h3>${renderSteps(plan.deckSteps)}</div>`;
-      if (plan.convSteps.length) planHtml += `<div class="today-plan-section"><h3>🌬️ Convection Oven &amp; Proofer (29–30°C First → 26°C Last)</h3>${renderSteps(plan.convSteps)}</div>`;
-      if (plan.sideSteps.length) planHtml += `<div class="today-plan-section"><h3>🧁 Parallel Prep (No Oven / Proofer)</h3>${renderSteps(plan.sideSteps)}</div>`;
-      document.getElementById('todayPlanList').innerHTML = planHtml;
+      const tPlan = (enTxt, bnTxt, hiTxt) => planLang === 'bn' ? bnTxt : (planLang === 'hi' ? hiTxt : enTxt);
+
+      const translateReason = (rawWhy) => {
+        const w = rawWhy.replace(/^Reason:\s*/i, '');
+        if (planLang === 'en') return 'Why: ' + w;
+        if (/Proof Baguette right after mixing/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: সার্ডোর ডো ঘোরানোর পরেই বাগেট প্রুফ করে আগে বেক করলে ডেক ওভেন সময়মতো খালি হবে।'
+            : 'क्यों: सारडो मिक्स करने के तुरंत बाद बागेट प्रूफ कर पहले बेक करें ताकि डेक ओवन समय पर खाली हो जाए।';
+        }
+        if (/Mix in one bowl from plain/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: একই বোলে প্লেইন থেকে শুরু করে ফ্লেভার/ফল ক্রমে মিক্স করলে বোল বারবার ধুতে হবে না (ডেক ওভেনে ৬ বড় বা ১২ ছোট, ৩৫ মি.)।'
+            : 'क्यों: एक ही बाउल में प्लेन से शुरू कर फ्लेवर/फल क्रम में मिक्स करने से बाउल बार-बार धोना नहीं पड़ेगा (डेक ओवन: 6 बड़े या 12 छोटे, 35 मिनट)।';
+        }
+        if (/Finish lamination and shaping early/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: ডো-বাটার ল্যামিনেশন ও শেপিং আগে শেষ না করলে দুপুর ১২টায় ২৬°C প্রুফারে দিতে দেরি হবে।'
+            : 'क्यों: लैमिनेशन और शेपिंग पहले खत्म नहीं करने पर दोपहर 12 बजे 26°C प्रूफर में रखने में देर होगी।';
+        }
+        if (/Longest proofing time/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: এর প্রুভিং সময় সবচেয়ে বেশি (১ ঘ. ১৫–২০ মি.), তাই সবার আগে মিক্স করে প্রুফারে দিন।'
+            : 'क्यों: इसका प्रूफिंग समय सबसे ज्यादा (1 घं. 15–20 मि.) है, इसलिए सबसे पहले मिक्स कर प्रूफर में रखें।';
+        }
+        if (/Long proof and bake/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: লম্বা প্রুভিং ও বেকিং সময়ের জন্য শোকোপানের পরপরই প্রুফারে দিন।'
+            : 'क्यों: लंबे प्रूफ और बेक समय के कारण शोकुपान के तुरंत बाद प्रूफर में रखें।';
+        }
+        if (/Heavy loaves need 60\+/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: এই ভারী লোফগুলোতে ১ ঘণ্টার বেশি প্রুভিং লাগে, তাই দ্রুত মিক্স করে প্রুফারে বসান।'
+            : 'क्यों: इन भारी लोफ्स को 60+ मिनट प्रूफिंग चाहिए, इसलिए जल्दी मिक्स कर प्रूफर में लगाएं।';
+        }
+        if (/60–70 min proof and longest bake/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: প্রুভিং ১ ঘ.–১ ঘ. ১০ মি. এবং বেকিংয়েও সবচেয়ে বেশি (৩০ মি.) সময় নেয়; +২ অতিরিক্ত ধরা আছে।'
+            : 'क्यों: 60–70 मि. प्रूफ और सबसे लंबा बेक (30 मि.) है; +2 अतिरिक्त बफर शामिल है।';
+        }
+        if (/Same master dough/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: দুটোই একই মাস্টার ডো (Soft Roll ৪০g, Bun ১১৭g) +২ বাফারসহ — একসাথে মিক্স করে দ্রুত বেক করুন।'
+            : 'क्यों: दोनों एक ही मास्टर डो (Soft Roll 40g, Bun 117g) +2 बफर सहित हैं — साथ मिक्स कर जल्दी बेक करें।';
+        }
+        if (/Normally baked in Convection/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: সাধারণত কনভেকশন ওভেনে বেক হয়, তবে জরুরি প্রয়োজনে ডেক ওভেন ফাঁকা থাকলে ওখানেও বেক করতে পারবেন।'
+            : 'क्यों: आमतौर पर कन्वेक्शन ओवन में बेक होता है; ज़रूरत पर डेक ओवन खाली होने पर वहाँ भी बेक कर सकते हैं।';
+        }
+        if (/Poached and baked hotter/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: পোচিং করে বেশি তাপে বেক করতে হয়, তাই নরম বানগুলোর পর তাপ বাড়িয়ে বেক করুন।'
+            : 'क्यों: पोच कर तेज़ आंच पर बेक होता है, इसलिए नरम बन के बाद तापमान बढ़ाकर बेक करें।';
+        }
+        if (/Proofs in just 15–20/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: মাত্র ১৫–২০ মিনিটেই প্রুভিং হয়ে যায় — ফাঁকা সময়ে দ্রুত বের করে নিন।'
+            : 'क्यों: सिर्फ 15–20 मिनट में प्रूफ हो जाता है — खाली समय में जल्दी बना लें।';
+        }
+        if (/Cool proofer to 26/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: বাকি সব ব্রেডের ২৯–৩০°C প্রুভিং শেষে প্রুফার ২৬°C-তে নামালে বাটার গলে যায় না।'
+            : 'क्यों: बाकी सभी ब्रेड की 29–30°C प्रूफिंग खत्म होने के बाद प्रूफर 26°C करने से मक्खन नहीं पिघलता।';
+        }
+        if (/Dough prep only/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: শুধু ডো তৈরি করে প্যাক করতে হয়, ওভেন বা প্রুফার ব্লক করে না।'
+            : 'क्यों: केवल डो तैयार कर पैक करना होता है, ओवन या प्रूफर ब्लॉक नहीं होता।';
+        }
+        if (/Needs no proofer/i.test(w)) {
+          return planLang === 'bn'
+            ? 'কেন: প্রুফার লাগে না — ওভেন চলার ফাঁকে সমান্তরালে বানিয়ে ফেলুন।'
+            : 'क्यों: प्रूफर की ज़रूरत नहीं — ओवन चलने के दौरान साथ में तैयार कर लें।';
+        }
+        return 'Why: ' + w;
+      };
+
+      const renderDotCards = (arr, colorFn) => arr.map((st, idx) => {
+        const dotColor = colorFn(st, idx);
+        const cleanTitle = st.title.replace(/^\d+\.\s*/, '');
+        const whyText = translateReason(st.reason);
+        return `
+        <div class="tp-card">
+          <div class="tp-dot ${dotColor}">${idx + 1}</div>
+          <div class="tp-main">
+            <div class="tp-head">${cleanTitle}</div>
+            <div class="tp-tags">${st.badges.map(([t, c]) => `<span class="tp-tag ${c}">${t}</span>`).join('')}</div>
+            <div class="tp-why">${whyText}</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      let planHtml = `
+        <div class="today-plan-divider">
+          <div>
+            <h2>${tPlan('📋 Step-by-Step Baking Order', '📋 ধাপে ধাপে বেকিং ক্রম', '📋 चरण-दर-चरण बेकिंग क्रम')}</h2>
+            <span>${tPlan('🔴 1st · 🟠 Next · 🔵 26°C · 🟢 Side', '🔴 আগে · 🟠 পরে · 🔵 ২৬°C · 🟢 পাশাপাশি', '🔴 पहले · 🟠 बाद में · 🔵 26°C · 🟢 साथ में')}</span>
+          </div>
+          <div class="tp-lang-bar" role="group" aria-label="Language">
+            <button type="button" class="tp-lang-btn ${planLang === 'en' ? 'active' : ''}" data-plang="en">English</button>
+            <button type="button" class="tp-lang-btn ${planLang === 'bn' ? 'active' : ''}" data-plang="bn">বাংলা</button>
+            <button type="button" class="tp-lang-btn ${planLang === 'hi' ? 'active' : ''}" data-plang="hi">हिन्दी</button>
+          </div>
+        </div>`;
+      if (plan.deckSteps.length) {
+        planHtml += `<div class="tp-group deck"><div class="tp-group-title">${tPlan('🔥 Deck Oven — Sourdough & Baguette', '🔥 ডেক ওভেন — সার্ডো ও বাগেট', '🔥 डेक ओवन — सारडो और बागेट')}</div>${renderDotCards(plan.deckSteps, (_, i) => i === 0 ? 'red' : 'amber')}</div>`;
+      }
+      if (plan.convSteps.length) {
+        planHtml += `<div class="tp-group conv"><div class="tp-group-title">${tPlan('🌬️ Convection Oven & Proofer (29–30°C → 26°C)', '🌬️ কনভেকশন ওভেন ও প্রুফার (২৯–৩০°C → ২৬°C)', '🌬️ कन्वेक्शन ओवन और प्रूफर (29–30°C → 26°C)')}</div>${renderDotCards(plan.convSteps, (st, i) => st.cls === 'cool' ? 'blue' : (i === 0 ? 'red' : 'amber'))}</div>`;
+      }
+      if (plan.sideSteps.length) {
+        planHtml += `<div class="tp-group side"><div class="tp-group-title">${tPlan('🧁 Parallel Prep — No Oven / Proofer', '🧁 পাশাপাশি কাজ — ওভেন/প্রুফার লাগে না', '🧁 साथ में तैयारी — ओवन/प्रूफर नहीं')}</div>${renderDotCards(plan.sideSteps, () => 'green')}</div>`;
+      }
+      const planContainer = document.getElementById('todayPlanList');
+      planContainer.innerHTML = planHtml;
+      planContainer.querySelectorAll('.tp-lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          localStorage.setItem('bakery_plan_lang_v1', btn.dataset.plang);
+          renderTodayOrderView();
+        });
+      });
       status.textContent = `Loaded: ${activeDate} (${products.length} products)`;
     }
 
@@ -3053,26 +3390,54 @@ WATER, 176, GM"></textarea>
       if (!inp) return;
       inp.value = Math.max(1, Math.min(600, (parseInt(inp.value, 10) || 30) + delta));
     };
+    // Batch qty splitter listeners (v8.5)
+    const setBatchQty = (val) => {
+      if (!todayModalContext) return;
+      const clamped = Math.max(1, Math.min(999, Math.round(val)));
+      const inp = document.getElementById('todayRmBatchInput');
+      if (inp) inp.value = clamped;
+      renderTodayModalIngredients(clamped);
+    };
+    document.getElementById('todayRmBatchInput').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (v > 0) renderTodayModalIngredients(v);
+    });
+    document.getElementById('todayRmDivAll').addEventListener('click', () => todayModalContext && setBatchQty(todayModalContext.targetQty));
+    document.getElementById('todayRmDiv2').addEventListener('click', () => todayModalContext && setBatchQty(Math.ceil(todayModalContext.targetQty / 2)));
+    document.getElementById('todayRmDiv3').addEventListener('click', () => todayModalContext && setBatchQty(Math.ceil(todayModalContext.targetQty / 3)));
+    document.getElementById('todayRmDiv4').addEventListener('click', () => todayModalContext && setBatchQty(Math.ceil(todayModalContext.targetQty / 4)));
     document.getElementById('todayRmSub5').addEventListener('click', () => adjustModalMin(-5));
     document.getElementById('todayRmAdd5').addEventListener('click', () => adjustModalMin(5));
     document.getElementById('todayRmAdd10').addEventListener('click', () => adjustModalMin(10));
+    document.querySelectorAll('#todayRmStageTabs .today-stage-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        todayModalStage = btn.dataset.mstage;
+        document.querySelectorAll('#todayRmStageTabs .today-stage-tab').forEach(b => b.classList.toggle('active', b === btn));
+        const bName = document.getElementById('todayRmTitle').textContent || 'Bread';
+        const am = document.getElementById('todayRmAlarmMin');
+        if (am) am.value = getStageDefaultMinutes(bName, todayModalStage);
+      });
+    });
     document.getElementById('todayRmAlarmStartBtn').addEventListener('click', () => {
       getAudioCtx();
       requestNotifPerm();
       const bName = document.getElementById('todayRmTitle').textContent || 'Bread';
-      const setMin = Math.max(1, parseInt(document.getElementById('todayRmAlarmMin').value, 10) || 30);
+      const stg = todayModalStage || 'Proofing';
+      const k = timerKey(bName, stg);
+      const setMin = Math.max(1, parseInt(document.getElementById('todayRmAlarmMin').value, 10) || getStageDefaultMinutes(bName, stg));
       const ts = loadTimers();
-      ts[bName] = { running: true, ringing: false, setMin, endTime: Date.now() + setMin * 60 * 1000, remainingSec: setMin * 60 };
+      ts[k] = { running: true, ringing: false, setMin, endTime: Date.now() + setMin * 60 * 1000, remainingSec: setMin * 60 };
       todayExpandedTimers[bName] = true;
+      todaySelectedStage[bName] = stg;
       saveTimers(ts);
-      showToast(`⏰ ${bName}: ${setMin} min alarm started!`);
+      showToast(`⏰ ${bName} (${stg}): ${setMin} min alarm started!`);
       closeTodayModal();
       renderTodayOrderView();
     });
     document.getElementById('todayRmIcsBtn').addEventListener('click', () => {
       const bName = document.getElementById('todayRmTitle').textContent || 'Bread';
       const setMin = Math.max(1, parseInt(document.getElementById('todayRmAlarmMin').value, 10) || 30);
-      downloadLockScreenIcs(bName, setMin);
+      downloadLockScreenIcs(`${bName} - ${todayModalStage || 'Proofing'}`, setMin);
     });
     document.getElementById('todayFsStopBtn').addEventListener('click', () => {
       const ts = loadTimers();
@@ -3329,7 +3694,7 @@ WATER, 176, GM"></textarea>
       calcBtn.style.display = 'inline-flex';
       todayModalTarget = { recipeId: recipe.id, variantIdx: vIdx, qty: targetQty };
       const am = document.getElementById('todayRmAlarmMin');
-      if (am) am.value = getDefaultTimerMinutes(prod.name);
+      todayModalStage = 'Proofing'; document.querySelectorAll('#todayRmStageTabs .today-stage-tab').forEach(b => b.classList.toggle('active', b.dataset.mstage === 'Proofing')); if (am) am.value = getStageDefaultMinutes(prod.name, 'Proofing');
       modalBg.classList.remove('hidden');
     }
 
@@ -3405,7 +3770,7 @@ WATER, 176, GM"></textarea>
       if (ringingEntries.length > 0) {
         if (fsEl) {
           const [bName, bObj] = ringingEntries[0];
-          document.getElementById('todayFsAlarmTitle').textContent = bName;
+          document.getElementById('todayFsAlarmTitle').textContent = formatTimerLabel(bName);
           document.getElementById('todayFsAlarmSub').textContent = `${bObj.setMin || ''} min complete!${ringingEntries.length > 1 ? ` (+${ringingEntries.length - 1} more)` : ''}`;
           fsEl.classList.remove('hidden');
         }
@@ -3433,7 +3798,7 @@ WATER, 176, GM"></textarea>
           t.remainingSec = 0;
           t.ringing = true;
           changed = true;
-          showNativeTimerNotification(key, t.setMin || getDefaultTimerMinutes(key));
+          showNativeTimerNotification(formatTimerLabel(key), t.setMin || getStageDefaultMinutes(key.split('::')[0], key.split('::')[1] || 'Proofing'));
         }
         const safeId = key.replace(/[^a-z0-9]/gi, '_');
         const disp = document.getElementById(`tdisp_${safeId}`);
@@ -4136,7 +4501,7 @@ WATER, 176, GM"></textarea>
     document.getElementById('todayRmIcsBtn').addEventListener('click', () => {
       const bName = document.getElementById('todayRmTitle').textContent || 'Bread';
       const setMin = Math.max(1, parseInt(document.getElementById('todayRmAlarmMin').value, 10) || 30);
-      downloadLockScreenIcs(bName, setMin);
+      downloadLockScreenIcs(`${bName} - ${todayModalStage || 'Proofing'}`, setMin);
     });
     document.getElementById('todayFsStopBtn').addEventListener('click', () => {
       const ts = loadTimers();
