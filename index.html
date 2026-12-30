@@ -1309,6 +1309,181 @@
   .today-unk-grid { grid-template-columns: 1fr 1fr; }
   .today-unk-grid .today-unk-full { grid-column: 1 / -1; }
 }
+
+/* v9.4 Compact 4-Card 2-Staff Production Roadmap */
+.v94-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  background: #FFFDF9;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin: 8px 0;
+}
+.v94-time-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #3B281E;
+}
+.v94-time-lbl input[type="time"] {
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #fff;
+  color: #3B281E;
+}
+.v94-margin-pill {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+.v94-margin-pill.ok { background: #E8F5E9; color: #1B5E20; border: 1px solid #C8E6C9; }
+.v94-margin-pill.warn { background: #FFF4E5; color: #9A4B00; border: 1px solid #F0D2A2; }
+.v94-margin-pill.late { background: #FDECEC; color: #B42318; border: 1px solid #F5C2C0; }
+.v94-role-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+}
+.v94-role-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #FFFDF9;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v94-role-btn.active {
+  background: #3B281E;
+  color: #fff;
+  border-color: #3B281E;
+}
+.v94-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid #3B281E;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.v94-card.bowl { border-left-color: #6D4C41; }
+.v94-card.deck { border-left-color: #D84315; }
+.v94-card.conv { border-left-color: #1565C0; }
+.v94-card.side { border-left-color: #2E7D32; }
+.v94-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #2B1E17;
+  margin-bottom: 6px;
+}
+.v94-flow-chip {
+  display: inline-block;
+  background: #FFF3E0;
+  color: #9A4B00;
+  border: 1px solid #F0D2A2;
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+.v94-step {
+  border: 1px solid #EFE6DA;
+  background: #FCF9F5;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  transition: opacity 0.15s ease;
+}
+.v94-step.done { opacity: 0.48; }
+.v94-step.temp-low { background: #FFF8EE; border-color: #F3D19C; }
+.v94-step.temp-150 { background: #F1F8F2; border-color: #C4E3C7; }
+.v94-step.temp-cool { background: #EEF5FC; border-color: #BDD8F2; }
+.v94-step.alert-first { background: #FDECEC; border-color: #F5C2C0; }
+.v94-step-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #2B1E17;
+}
+.v94-time-badge {
+  background: #3B281E;
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.v94-step-body {
+  font-size: 0.76rem;
+  color: #4E3B30;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.v94-step-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.v94-done-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #3B281E;
+  cursor: pointer;
+}
+.v94-remake-btn {
+  background: #fff;
+  border: 1px solid #D8C5B0;
+  color: #6D4C41;
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v94-remake-btn:hover { background: #FFF3E0; }
+.v94-role-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  margin-right: 4px;
+  background: #EDE4D8;
+  color: #4E3B30;
+}
+.v94-role-tag.s1 { background: #E3F2FD; color: #0D47A1; }
+.v94-role-tag.s2 { background: #F3E5F5; color: #6A1B9A; }
 </style>
 </head>
 <body>
@@ -3940,33 +4115,356 @@ WATER, 176, GM"></textarea>
         </div>`;
       }).join('');
 
+      // === v9.4 Compact 4-Card 2-Staff Production Roadmap ===
+      const toMin = (hhmm) => {
+        const [h, mi] = String(hhmm || '09:00').split(':').map(n => parseInt(n, 10) || 0);
+        return h * 60 + mi;
+      };
+      const fmtMin = (mins) => {
+        const total = ((Math.round(mins) % 1440) + 1440) % 1440;
+        let h = Math.floor(total / 60);
+        const mi = total % 60;
+        const ap = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')} ${ap}`;
+      };
+      const fmtWin = (a, b) => `${fmtMin(a)}–${fmtMin(b)}`;
+      const fmtDur = (mins) => {
+        const mAbs = Math.abs(Math.round(mins));
+        const h = Math.floor(mAbs / 60);
+        const r = mAbs % 60;
+        return h ? `${h}h ${r ? r + 'm' : ''}`.trim() : `${r}m`;
+      };
+
+      const startHHMM = localStorage.getItem('bakery_shift_start_v94') || '09:00';
+      const dispHHMM = localStorage.getItem('bakery_shift_disp_v94') || '15:00';
+      const roleFilter = localStorage.getItem('bakery_role_filter_v94') || 'all';
+      const doneStoreKey = `bakery_done_steps_v94_${activeDate}`;
+      let doneMap = {};
+      try { doneMap = JSON.parse(localStorage.getItem(doneStoreKey) || '{}') || {}; } catch (e) { doneMap = {}; }
+
+      const tStart = toMin(startHHMM);
+      const tDisp = toMin(dispHHMM);
+      const tBakeTarget = tDisp - 60; // All baked 1h before dispatch (02:00 PM for 03:00 PM dispatch)
+
+      const sumQ = (fn) => products.filter(fn).reduce((a, b) => a + b.qty, 0);
+      const getQ = (fn) => products.filter(fn);
+
+      const sd400 = sumQ(p => p.cat === 'sourdough' && /400/.test(p.name));
+      const sd700 = sumQ(p => p.cat === 'sourdough' && (/700/.test(p.name) || !/400/.test(p.name)));
+      const sdTotal = sd400 + sd700;
+      const bagQty = sumQ(p => /baguette/i.test(p.name));
+      const croisQty = sumQ(p => /croissant|pain\s*au/i.test(p.name));
+      const danishQty = sumQ(p => /danish|cinnamon/i.test(p.name));
+      const vienTotal = croisQty + danishQty;
+
+      const briocheOrd = sumQ(p => /brioche.*bun/i.test(p.name));
+      const briocheRec = briocheOrd > 0 ? briocheOrd + 2 : 0;
+      const briocheTrays = Math.ceil(briocheRec / 8);
+
+      const burgerOrd = sumQ(p => /burger/i.test(p.name) && !/brioche/i.test(p.name));
+      const burgerRec = burgerOrd > 0 ? burgerOrd + 2 : 0;
+      const burgerTrays = Math.ceil(burgerRec / 8);
+
+      const softOrd = sumQ(p => /soft\s*roll/i.test(p.name));
+      const softRec = softOrd > 0 ? softOrd + 2 : 0;
+      const softTrays = Math.ceil(softRec / 20);
+
+      const shokuQty = sumQ(p => /shokupan/i.test(p.name));
+      const shokuTrays = Math.ceil(shokuQty / 4);
+
+      const otherBreadItems = getQ(p => p.cat === 'bread' && !/baguette|brioche.*bun|burger|soft\s*roll|shokupan|pita/i.test(p.name));
+      const otherBreadQty = otherBreadItems.reduce((a, b) => a + b.qty, 0);
+      const sideItems = getQ(p => p.cat === 'dessert' || /pita/i.test(p.name));
+
+      const showRole = () => true;
+      const roleTag = () => '';
+      const stepHtml = ({ id, role, title, timeTxt, body, cls = '', remakeMin = 0, remakeLabel = '' }) => {
+        if (!showRole(role)) return '';
+        const isDone = !!doneMap[id];
+        return `
+          <div class="v94-step ${cls} ${isDone ? 'done' : ''}">
+            <div class="v94-step-top">
+              <div>${roleTag(role)}${title}</div>
+              ${timeTxt ? `<span class="v94-time-badge">${timeTxt}</span>` : ''}
+            </div>
+            ${body ? `<div class="v94-step-body">${body}</div>` : ''}
+            <div class="v94-step-foot">
+              <label class="v94-done-lbl"><input type="checkbox" class="v94-done-cb" data-sid="${id}" ${isDone ? 'checked' : ''} /> ${tPlan('Done', 'হয়েছে', 'हो गया')}</label>
+              ${remakeMin ? `<button type="button" class="v94-remake-btn" data-rmin="${remakeMin}" data-rlbl="${(remakeLabel || title).replace(/"/g, '&quot;')}">🔁 Re-make (~${fmtDur(remakeMin)})</button>` : ''}
+            </div>
+          </div>`;
+      };
+
+      let maxEnd = tStart + 60;
+      const bumpEnd = (v) => { if (v > maxEnd) maxEnd = v; };
+
+      // Card 1: 2 Bowls & Scaling
+      let bowlHtml = '';
+      bowlHtml += stepHtml({
+        id: 'scale_all',
+        role: 's1',
+        title: tPlan('Weigh ALL recipes first', 'সবার আগে সব রেসিপি ওজন করুন', 'सबसे पहले सभी रेसिपी तौलें'),
+        timeTxt: fmtWin(tStart, tStart + 50),
+        body: tPlan(
+          'Scale Croissant → Sourdough → Breads/Buns → Bagels/Pita so mixer bowls never wait.',
+          'ক্রোজো → সার্ডো → ব্রেড/বান → বেগেল/পিটা পরপর ওজন করে দিন যাতে মিক্সার ফাঁকা না থাকে।',
+          'क्रोसॉन्ट → सारडो → ब्रेड/बन → बैगल/पीटा पहले तौलें ताकि मिक्सर खाली न रहे।'
+        )
+      });
+      if (croisQty > 0) {
+        bowlHtml += stepHtml({
+          id: 'mix_crois',
+          role: 's2',
+          title: `Bowl 2: Croissant (${croisQty}) FIRST → 2h Fridge`,
+          timeTxt: fmtWin(tStart, tStart + 20),
+          body: tPlan(
+            `Rest in fridge ${fmtWin(tStart + 20, tStart + 140)} before butter lamination & shaping.`,
+            `বাটার ল্যামিনেশনের আগে ${fmtWin(tStart + 20, tStart + 140)} ফ্রিজে সেট করুন।`,
+            `बटर लैमिनेशन से पहले ${fmtWin(tStart + 20, tStart + 140)} फ्रिज में रखें।`
+          ),
+          remakeMin: 180,
+          remakeLabel: 'Croissant'
+        });
+      }
+      if (sdTotal > 0) {
+        bowlHtml += stepHtml({
+          id: 'mix_sd',
+          role: 's2',
+          title: croisQty > 0
+            ? `Bowl 1: Sourdough (${sdTotal}) → Both bowls after Croissant`
+            : `Both Bowls: Sourdough (${sdTotal} pcs)`,
+          timeTxt: fmtWin(tStart, tStart + 30),
+          body: tPlan(
+            'Mix capacity: 6 small (400g) or 5 large (700g) per bowl.',
+            'প্রতি বাউলে ৬টি ছোট (400g) অথবা ৫টি বড় (700g) ঘুরবে।',
+            'हर बाउल में 6 छोटे (400g) या 5 बड़े (700g) घूमते हैं।'
+          ),
+          remakeMin: 155,
+          remakeLabel: 'Sourdough'
+        });
+      }
+
+      // Card 2: Deck Oven (Same-Day Sourdough & Baguette)
+      let deckHtml = '';
+      let deckCursor = tStart + 145; // Same-day sourdough ready ~2h25m after 09:00 start (11:25 AM)
+      if (bagQty > 0) {
+        const bStart = tStart + 45;
+        deckHtml += stepHtml({
+          id: 'deck_bag',
+          role: 'both',
+          cls: 'alert-first',
+          title: `Baguette FIRST (${bagQty} pcs) — 30m proof`,
+          timeTxt: fmtWin(bStart, bStart + 25),
+          body: tPlan(
+            'Bake Baguette BEFORE sourdough so it never interrupts deck batches.',
+            'সার্ডোর মাঝখানে যেন না ঢোকে, তাই সবার আগে বাগেট বেক করে নিন।',
+            'सारडो के बीच न आए, इसलिए बागेट सबसे पहले बेक करें।'
+          ),
+          remakeMin: 75,
+          remakeLabel: 'Baguette'
+        });
+        bumpEnd(bStart + 25);
+      }
+      if (sdTotal > 0) {
+        let rem400 = sd400, rem700 = sd700, bNo = 1;
+        while (rem400 > 0) {
+          const take = Math.min(12, rem400);
+          rem400 -= take;
+          deckHtml += stepHtml({
+            id: `deck_b${bNo}`,
+            role: 'both',
+            title: `Batch ${bNo}: ${take} × 400g Sourdough`,
+            timeTxt: fmtWin(deckCursor, deckCursor + 35),
+            body: `Deck Oven • 35m bake • Same-day (no cold proof)`,
+            remakeMin: 155,
+            remakeLabel: `Sourdough 400g (${take})`
+          });
+          deckCursor += 40; // +5m swap gap
+          bumpEnd(deckCursor - 5);
+          bNo++;
+        }
+        while (rem700 > 0) {
+          const take = Math.min(6, rem700);
+          rem700 -= take;
+          deckHtml += stepHtml({
+            id: `deck_b${bNo}`,
+            role: 'both',
+            title: `Batch ${bNo}: ${take} × 700g Sourdough`,
+            timeTxt: fmtWin(deckCursor, deckCursor + 35),
+            body: `Deck Oven • 35m bake • Same-day (no cold proof)`,
+            remakeMin: 155,
+            remakeLabel: `Sourdough 700g (${take})`
+          });
+          deckCursor += 40;
+          bumpEnd(deckCursor - 5);
+          bNo++;
+        }
+      }
+
+      // Card 3: Convection Oven (6 Trays Max — Grouped by Temp, LOW -> HIGH!)
+      let convHtml = '';
+      let convCursor = tStart + 175; // ~11:55 AM for 09:00 start
+
+      if (briocheRec > 0) {
+        convHtml += stepHtml({
+          id: 'conv_brioche',
+          role: 's1',
+          cls: 'temp-low',
+          title: `Slot 1 • 100°C → 140°C: Brioche Buns (${briocheOrd} ord → ${briocheRec} rec • ${briocheTrays} tray)`,
+          timeTxt: fmtWin(convCursor, convCursor + 24),
+          body: tPlan(
+            'LOW → HIGH: 100°C × 20m, then 140°C × 4m (separate slot — do not mix with 150°C!).',
+            'আগে কম তাপ: 100°C × 20m, তারপর 140°C × 4m (150°C ব্যাচের সাথে দেবেন না)।',
+            'पहले कम ताप: 100°C × 20m, फिर 140°C × 4m (150°C बैच के साथ न रखें)।'
+          ),
+          remakeMin: 120,
+          remakeLabel: 'Brioche Burger Buns'
+        });
+        convCursor += 24;
+        bumpEnd(convCursor);
+      }
+
+      const combined150Trays = softTrays + burgerTrays + shokuTrays;
+      if (combined150Trays > 0) {
+        const pullParts = [];
+        if (softRec > 0) pullParts.push(`10–13m pull: Soft Rolls (${softOrd}→${softRec}, ${softTrays}T)`);
+        if (burgerRec > 0) pullParts.push(`13–15m pull: Burger Buns (${burgerOrd}→${burgerRec}, ${burgerTrays}T)`);
+        if (shokuQty > 0) pullParts.push(`18m pull: Shokupan (${shokuQty}, ${shokuTrays}T)`);
+        const loads = Math.ceil(combined150Trays / 6);
+        const dur150 = loads * 18 + (loads - 1) * 5;
+        convHtml += stepHtml({
+          id: 'conv_150',
+          role: 's1',
+          cls: 'temp-150',
+          title: `Slot 2 • 150°C Combined (${combined150Trays}/6 trays${loads > 1 ? ` • ${loads} loads` : ' together'})`,
+          timeTxt: fmtWin(convCursor, convCursor + dur150),
+          body: pullParts.join(' • '),
+          remakeMin: 80,
+          remakeLabel: '150°C Buns / Soft Rolls'
+        });
+        convCursor += dur150 + 5;
+        bumpEnd(convCursor - 5);
+      }
+
+      if (otherBreadQty > 0) {
+        const names = otherBreadItems.map(x => `${x.name} (${x.qty})`).join(', ');
+        convHtml += stepHtml({
+          id: 'conv_other',
+          role: 'both',
+          title: `Slot 3 • Other Breads (${otherBreadQty} pcs)`,
+          timeTxt: fmtWin(convCursor, convCursor + 20),
+          body: `${names} • Proof 30–40m (Bagels: poach first) • Bake 15–20m`,
+          remakeMin: 90,
+          remakeLabel: 'Bagel / Focaccia'
+        });
+        convCursor += 25;
+        bumpEnd(convCursor - 5);
+      }
+
+      if (vienTotal > 0) {
+        const vStart = Math.max(convCursor + 15, tStart + 260); // ~01:20 PM for 09:00 start (after 2h fridge + 1h shaping + 1h 26°C proof)
+        convHtml += stepHtml({
+          id: 'conv_vien',
+          role: 'both',
+          cls: 'temp-cool',
+          title: `Slot 4 • 26°C Proofer LAST: Viennoiserie (${vienTotal} pcs)`,
+          timeTxt: fmtWin(vStart, vStart + 25),
+          body: tPlan(
+            `Shape ${fmtWin(tStart + 140, tStart + 200)} → Proof 26°C ${fmtWin(tStart + 200, vStart)} → Bake (Croissant ${croisQty}: 20–25m, Danish ${danishQty}: 15–25m).`,
+            `শেপিং ${fmtWin(tStart + 140, tStart + 200)} → প্রুফার 26°C ${fmtWin(tStart + 200, vStart)} → বেকিং (ক্রোজো ${croisQty}, ড্যানিশ ${danishQty})।`,
+            `शेपिंग ${fmtWin(tStart + 140, tStart + 200)} → प्रूफर 26°C ${fmtWin(tStart + 200, vStart)} → बेकिंग (क्रोसॉन्ट ${croisQty}, डेनिश ${danishQty})।`
+          ),
+          remakeMin: 180,
+          remakeLabel: 'Viennoiserie'
+        });
+        bumpEnd(vStart + 25);
+      }
+
+      // Card 4: Parallel / No Oven Queue
+      let sideHtml = '';
+      if (sideItems.length) {
+        const sNames = sideItems.map(x => `${x.name} (${x.qty})`).join(', ');
+        sideHtml += stepHtml({
+          id: 'side_prep',
+          role: 's1',
+          title: `Parallel Prep — No Oven (${sideItems.reduce((a, b) => a + b.qty, 0)} pcs)`,
+          timeTxt: fmtWin(tStart + 60, tStart + 150),
+          body: `${sNames} • ${tPlan('Best gap while doughs proof & Deck Oven runs.', 'ডো প্রুফিং ও ডেক ওভেন চলার ফাঁকে সেরে নিন।', 'डो प्रूफिंग और डेक ओवन चलते समय तैयार करें।')}`
+        });
+      }
+
+      const marginToBake = tBakeTarget - maxEnd;
+      const marginToDisp = tDisp - maxEnd;
+      const pillCls = marginToDisp < 0 ? 'late' : (marginToBake < 0 ? 'warn' : 'ok');
+      const pillIcon = marginToDisp < 0 ? '🔴' : (marginToBake < 0 ? '🟠' : '✅');
+
       let planHtml = `
         <div class="today-plan-divider">
           <div>
-            <h2>${tPlan('📋 Step-by-Step Baking Order', '📋 ধাপে ধাপে বেকিং ক্রম', '📋 चरण-दर-चरण बेकिंग क्रम')}</h2>
-            <span>${tPlan('🔴 1st · 🟠 Next · 🔵 26°C · 🟢 Side', '🔴 আগে · 🟠 পরে · 🔵 ২৬°C · 🟢 পাশাপাশি', '🔴 पहले · 🟠 बाद में · 🔵 26°C · 🟢 साथ में')}</span>
+            <h2>${tPlan('📋 Production Roadmap', '📋 প্রোডাকশন রোডম্যাপ', '📋 प्रोडक्शन रोडमैप')}</h2>
+            <span>${tPlan('Target: All baked by ' + fmtMin(tBakeTarget) + ' • Pack & Dispatch by ' + fmtMin(tDisp), 'টার্গেট: ' + fmtMin(tBakeTarget) + '-এর মধ্যে বেক শেষ • ' + fmtMin(tDisp) + '-এ ডিসপ্যাচ', 'लक्ष्य: ' + fmtMin(tBakeTarget) + ' तक बेक खत्म • ' + fmtMin(tDisp) + ' तक डिस्पैच')}</span>
           </div>
           <div class="tp-lang-bar" role="group" aria-label="Language">
             <button type="button" class="tp-lang-btn ${planLang === 'en' ? 'active' : ''}" data-plang="en">English</button>
             <button type="button" class="tp-lang-btn ${planLang === 'bn' ? 'active' : ''}" data-plang="bn">বাংলা</button>
             <button type="button" class="tp-lang-btn ${planLang === 'hi' ? 'active' : ''}" data-plang="hi">हिन्दी</button>
           </div>
+        </div>
+        <div class="v94-controls">
+          <label class="v94-time-lbl">${tPlan('Start:', 'শুরু:', 'शुरू:')} <input type="time" id="v94StartInp" value="${startHHMM}" /></label>
+          <label class="v94-time-lbl">${tPlan('Dispatch:', 'ডিসপ্যাচ:', 'डिस्पैच:')} <input type="time" id="v94DispInp" value="${dispHHMM}" /></label>
+          <div class="v94-margin-pill ${pillCls}">
+            <span>${pillIcon} ${tPlan('Est. Done:', 'শেষ:', 'समाप्त:')} ${fmtMin(maxEnd)}</span>
+            <span>${marginToDisp >= 0 ? `🔁 Re-make Window: +${fmtDur(marginToDisp)}` : `⚠️ Over Dispatch by ${fmtDur(marginToDisp)}`}</span>
+          </div>
         </div>`;
-      if (plan.deckSteps.length) {
-        planHtml += `<div class="tp-group deck"><div class="tp-group-title">${tPlan('🔥 Deck Oven — Sourdough & Baguette', '🔥 ডেক ওভেন — সার্ডো ও বাগেট', '🔥 डेक ओवन — सारडो और बागेट')}</div>${renderDotCards(plan.deckSteps, (_, i) => i === 0 ? 'red' : 'amber')}</div>`;
-      }
-      if (plan.convSteps.length) {
-        planHtml += `<div class="tp-group conv"><div class="tp-group-title">${tPlan('🌬️ Convection Oven & Proofer (29–30°C → 26°C)', '🌬️ কনভেকশন ওভেন ও প্রুফার (২৯–৩০°C → ২৬°C)', '🌬️ कन्वेक्शन ओवन और प्रूफर (29–30°C → 26°C)')}</div>${renderDotCards(plan.convSteps, (st, i) => st.cls === 'cool' ? 'blue' : (i === 0 ? 'red' : 'amber'))}</div>`;
-      }
-      if (plan.sideSteps.length) {
-        planHtml += `<div class="tp-group side"><div class="tp-group-title">${tPlan('🧁 Parallel Prep — No Oven / Proofer', '🧁 পাশাপাশি কাজ — ওভেন/প্রুফার লাগে না', '🧁 साथ में तैयारी — ओवन/प्रूफर नहीं')}</div>${renderDotCards(plan.sideSteps, () => 'green')}</div>`;
-      }
+
+      if (bowlHtml) planHtml += `<div class="v94-card bowl"><div class="v94-card-head"><span>🥣 ${tPlan('1. Mix First (2 Bowls)', '১. আগে মিক্সিং (২ বাউল)', '1. पहले मिक्सिंग (2 बाउल)')}</span></div>${bowlHtml}</div>`;
+      if (deckHtml) planHtml += `<div class="v94-card deck"><div class="v94-card-head"><span>🔥 ${tPlan('2. Deck Oven (Same-Day Sourdough & Baguette)', '২. ডেক ওভেন (দিনের দিন সার্ডো ও বাগেট)', '2. डेक ओवन (उसी दिन सारडो और बागेट)')}</span></div><div class="v94-flow-chip">3 Folds (30m) → Proof (25–30m) → Shape (35m) → Bake (35m)</div>${deckHtml}</div>`;
+      if (convHtml) planHtml += `<div class="v94-card conv"><div class="v94-card-head"><span>🌀 ${tPlan('3. Convection Oven (6 Trays Max • By Temp)', '৩. কনভেকশন ওভেন (৬ ট্রে • টেম্পারেচার অনুযায়ী)', '3. कन्वेक्शन ओवन (6 ट्रे • तापमान अनुसार)')}</span></div>${convHtml}</div>`;
+      if (sideHtml) planHtml += `<div class="v94-card side"><div class="v94-card-head"><span>🧊 ${tPlan('4. Parallel / No Oven Queue', '৪. পাশাপাশি কাজ (ওভেন লাগে না)', '4. साथ में तैयारी (ओवन नहीं)')}</span></div>${sideHtml}</div>`;
+
       const planContainer = document.getElementById('todayPlanList');
       planContainer.innerHTML = planHtml;
       planContainer.querySelectorAll('.tp-lang-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           localStorage.setItem('bakery_plan_lang_v1', btn.dataset.plang);
           renderTodayOrderView();
+        });
+      });
+      const stInp = document.getElementById('v94StartInp');
+      if (stInp) stInp.addEventListener('change', () => {
+        localStorage.setItem('bakery_shift_start_v94', stInp.value || '09:00');
+        renderTodayOrderView();
+      });
+      const dpInp = document.getElementById('v94DispInp');
+      if (dpInp) dpInp.addEventListener('change', () => {
+        localStorage.setItem('bakery_shift_disp_v94', dpInp.value || '15:00');
+        renderTodayOrderView();
+      });
+      planContainer.querySelectorAll('.v94-role-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          localStorage.setItem('bakery_role_filter_v94', btn.dataset.vrole);
+          renderTodayOrderView();
+        });
+      });
+      planContainer.querySelectorAll('.v94-done-cb').forEach(cb => {
+        cb.addEventListener('change', () => {
+          doneMap[cb.dataset.sid] = cb.checked;
+          localStorage.setItem(doneStoreKey, JSON.stringify(doneMap));
+          renderTodayOrderView();
+        });
+      });
+      planContainer.querySelectorAll('.v94-remake-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rMin = parseInt(btn.dataset.rmin, 10) || 60;
+          const lbl = btn.dataset.rlbl || 'Batch';
+          const nowD = new Date();
+          const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
+          const readyAt = nowMin + rMin;
+          const onTime = readyAt <= tDisp;
+          showToast(`${onTime ? '✅' : '⚠️'} Re-make ${lbl}: start now → ready ${fmtMin(readyAt)} (${onTime ? 'before' : 'AFTER'} ${fmtMin(tDisp)} dispatch)`);
         });
       });
       status.textContent = `Loaded: ${activeDate} (${products.length} products)`;
