@@ -4579,21 +4579,39 @@ WATER, 176, GM"></textarea>
       let convHtml = '';
       let convCursor = tStart + 50; // base fallback
       if (briocheRec > 0) {
-        convCursor = tStart + 30 + 65; // 15m mix + 15m shape + 65m proof
+        const bLoads = Math.ceil(briocheTrays / 7);
+        const bWaveDur = 24; // 20m @ 100C + 4m @ 140C
+        const bGap = 5;      // unload/cool/reload gap
+        const bTotalDur = bLoads * bWaveDur + (bLoads - 1) * bGap;
+        convCursor = tStart + 30 + 65; // 15m mix + 15m shape + 65m proof for Wave 1
+        let remTrays = briocheTrays;
+        const bWaves = [];
+        for (let w = 1; w <= bLoads; w++) {
+          const takeT = Math.min(7, remTrays);
+          remTrays -= takeT;
+          const bStartW = convCursor + (w - 1) * (bWaveDur + bGap);
+          const pStartW = bStartW - 65;
+          const approxPcs = w < bLoads ? takeT * 8 : briocheRec - (bLoads - 1) * 56;
+          const prooferNote = takeT > 4 ? `Mini 4T + Big ${takeT - 4}T` : `Mini ${takeT}T`;
+          bWaves.push(`<div class="v96-subitem">
+            <div class="v96-sub-title">Load ${w}/${bLoads}: ${takeT}T (~${approxPcs} pcs) • ${prooferNote}</div>
+            <div class="v96-chips">
+              <span class="v96-chip proof">Proof: ${fmtWin(pStartW, bStartW)} (65m) ${tPlay(`Brioche L${w}`, 'Proofing', 65)}</span>
+              <span class="v96-chip bake">Bake: ${fmtWin(bStartW, bStartW + bWaveDur)} (100°C→140°C) ${tPlay(`Brioche L${w}`, 'Baking', 20)}</span>
+            </div>
+          </div>`);
+        }
         convHtml += stepHtml({
           id: 'conv_brioche',
           cls: 'temp-low',
-          title: `Slot 1 • 100°C → 140°C: Brioche Buns (${briocheOrd}→${briocheRec} rec • ${briocheTrays}T)`,
-          timeTxt: `Bake: ${fmtWin(convCursor, convCursor + 24)}`,
-          body: `<div class="v96-chips">
-            <span class="v96-chip proof">Proof: ${fmtWin(convCursor - 65, convCursor)} (60–70m) ${tPlay('Brioche Buns', 'Proofing', 65)}</span>
-            <span class="v96-chip bake">Bake: 20m @ 100°C → 4m @ 140°C ${tPlay('Brioche Buns', 'Baking', 20)}</span>
-          </div>`,
+          title: `Slot 1 • 100°C → 140°C: Brioche Buns (${briocheOrd}→${briocheRec} rec • ${briocheTrays}T • ${bLoads} ${bLoads > 1 ? 'loads' : 'load'})`,
+          timeTxt: `Bake: ${fmtWin(convCursor, convCursor + bTotalDur)}`,
+          body: (bLoads > 1 ? `<div style="font-size:0.72rem;color:#9A4B00;font-weight:800;margin-bottom:5px;">⚠️ Stagger proofing in ${bLoads} waves (7T = 56 pcs max per oven load) so trays do NOT over-proof!</div>` : '') + bWaves.join(''),
           remakeMin: 120,
           remakeLabel: 'Brioche Burger Buns'
         });
-        convCursor += 28;
-        bumpEnd(convCursor - 4);
+        convCursor += bTotalDur + 5;
+        bumpEnd(convCursor - 5);
       }
 
       const combined150Trays = softTrays + burgerTrays + shokuTrays;
@@ -4601,7 +4619,7 @@ WATER, 176, GM"></textarea>
         const neededProof = shokuQty > 0 ? 80 : (burgerRec > 0 ? 40 : 25);
         const earliest150 = tStart + 30 + neededProof;
         convCursor = Math.max(convCursor, earliest150);
-        const loads = Math.ceil(combined150Trays / 6);
+        const loads = Math.ceil(combined150Trays / 7);
         const maxBake = shokuQty > 0 ? 18 : 15;
         const dur150 = loads * maxBake + (loads - 1) * 5;
         const pChips = [];
@@ -4611,7 +4629,7 @@ WATER, 176, GM"></textarea>
         convHtml += stepHtml({
           id: 'conv_150',
           cls: 'temp-150',
-          title: `Slot 2 • 150°C Combined (${combined150Trays}/6 trays${loads > 1 ? ` • ${loads} loads` : ''})`,
+          title: `Slot 2 • 150°C Combined (${combined150Trays}/7 trays${loads > 1 ? ` • ${loads} loads` : ''})`,
           timeTxt: `Bake: ${fmtWin(convCursor, convCursor + dur150)}`,
           body: pChips.join(''),
           remakeMin: 80,
@@ -4708,7 +4726,7 @@ WATER, 176, GM"></textarea>
 
       if (bowlHtml) planHtml += `<div class="v94-card bowl"><div class="v94-card-head"><span>🥣 ${tPlan('1. Mix First (2 Bowls)', '১. আগে মিক্সিং (২ বাউল)', '1. पहले मिक्सिंग (2 बाउल)')}</span></div>${bowlHtml}</div>`;
       if (deckHtml) planHtml += `<div class="v94-card deck"><div class="v94-card-head"><span>🔥 ${tPlan('2. Deck Oven (Same-Day Sourdough & Baguette)', '২. ডেক ওভেন (দিনের দিন সার্ডো ও বাগেট)', '2. डेक ओवन (उसी दिन सारडो और बागेट)')}</span></div><div class="v94-flow-chip">3 Folds (30m) → Proof (25–30m) → Shape (35m) → Bake (35m)</div>${deckHtml}</div>`;
-      if (convHtml) planHtml += `<div class="v94-card conv"><div class="v94-card-head"><span>🌀 ${tPlan('3. Convection Oven (6 Trays Max • By Temp)', '৩. কনভেকশন ওভেন (৬ ট্রে • টেম্পারেচার অনুযায়ী)', '3. कन्वेक्शन ओवन (6 ट्रे • तापमान अनुसार)')}</span></div>${convHtml}</div>`;
+      if (convHtml) planHtml += `<div class="v94-card conv"><div class="v94-card-head"><span>🌀 ${tPlan('3. Convection Oven (7 Trays Max • By Temp)', '৩. কনভেকশন ওভেন (৭ ট্রে • টেম্পারেচার অনুযায়ী)', '3. कन्वेक्शन ओवन (7 ट्रे • तापमान अनुसार)')}</span></div>${convHtml}</div>`;
       if (sideHtml) planHtml += `<div class="v94-card side"><div class="v94-card-head"><span>🧊 ${tPlan('4. Parallel / No Oven Queue', '৪. পাশাপাশি কাজ (ওভেন লাগে না)', '4. साथ में तैयारी (ओवन नहीं)')}</span></div>${sideHtml}</div>`;
 
       const planContainer = document.getElementById('todayPlanList');
