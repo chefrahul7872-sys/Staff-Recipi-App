@@ -1484,6 +1484,35 @@
 }
 .v94-role-tag.s1 { background: #E3F2FD; color: #0D47A1; }
 .v94-role-tag.s2 { background: #F3E5F5; color: #6A1B9A; }
+
+/* v9.6 Explicit Side-by-Side Mix / Proof / Bake Chips */
+.v96-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.v96-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.v96-chip.mix { background: #EFEBE9; color: #4E342E; border: 1px solid #D7CCC8; }
+.v96-chip.proof { background: #FFF8E1; color: #8D5500; border: 1px solid #F0D2A2; }
+.v96-chip.bake { background: #FDECEC; color: #B42318; border: 1px solid #F5C2C0; }
+.v96-chip.shape { background: #E3F2FD; color: #0D47A1; border: 1px solid #BBDEFB; }
+.v96-subitem {
+  border-top: 1px dashed #E5D9CA;
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.v96-subitem:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+.v96-sub-title { font-size: 0.78rem; font-weight: 800; color: #2B1E17; }
 </style>
 </head>
 <body>
@@ -4201,16 +4230,27 @@ WATER, 176, GM"></textarea>
 
       // Card 1: 2 Bowls & Scaling
       let bowlHtml = '';
+      const scaleSeq = [];
+      if (croisQty > 0) scaleSeq.push(`Croissant (${croisQty}) — 2h fridge rest`);
+      if (bagQty > 0) scaleSeq.push(`Baguette (${bagQty}) — Deck FIRST, 30m proof`);
+      if (sdTotal > 0) scaleSeq.push(`Sourdough (${sdTotal}) — same-day folds & proof`);
+      if (shokuQty > 0) scaleSeq.push(`Shokupan (${shokuQty}) — 75–80m proof`);
+      if (briocheRec > 0) scaleSeq.push(`Brioche Buns (${briocheOrd}→${briocheRec} rec) — 60–70m proof`);
+      if (burgerRec > 0 || softRec > 0) scaleSeq.push(`Burger/Soft Roll Master Dough (${burgerRec + softRec} rec)`);
+      const otherSorted = [...otherBreadItems].sort((a, b) => {
+        const pf = (nm) => /brioche\s*bread/i.test(nm) ? 75 : (/multigrain\s*flour|gluten/i.test(nm) ? 60 : (/focaccia/i.test(nm) ? 35 : (/bagel/i.test(nm) ? 30 : (/french\s*loaf|hot\s*dog/i.test(nm) ? 18 : 30))));
+        return pf(b.name) - pf(a.name);
+      });
+      if (otherSorted.length) scaleSeq.push(otherSorted.map(x => `${x.name} (${x.qty})`).join(' → '));
+      if (sideItems.length) scaleSeq.push(sideItems.map(x => `${x.name} (${x.qty})`).join(', '));
+      const scaleBody = scaleSeq.map((s, i) => `<b>${i + 1}.</b> ${s}`).join('<br/>');
+
       bowlHtml += stepHtml({
         id: 'scale_all',
         role: 's1',
-        title: tPlan('Weigh ALL recipes first', 'সবার আগে সব রেসিপি ওজন করুন', 'सबसे पहले सभी रेसिपी तौलें'),
-        timeTxt: fmtWin(tStart, tStart + 50),
-        body: tPlan(
-          'Scale Croissant → Sourdough → Breads/Buns → Bagels/Pita so mixer bowls never wait.',
-          'ক্রোজো → সার্ডো → ব্রেড/বান → বেগেল/পিটা পরপর ওজন করে দিন যাতে মিক্সার ফাঁকা না থাকে।',
-          'क्रोसॉन्ट → सारडो → ब्रेड/बन → बैगल/पीटा पहले तौलें ताकि मिक्सर खाली न रहे।'
-        )
+        title: tPlan('Weigh recipes in this exact order', 'ঠিক এই ক্রমে রেসিপি ওজন করুন', 'इसी क्रम में रेसिपी तौलें'),
+        timeTxt: `Scale: ${fmtWin(tStart, tStart + 50)}`,
+        body: scaleBody
       });
       if (croisQty > 0) {
         bowlHtml += stepHtml({
@@ -4255,8 +4295,8 @@ WATER, 176, GM"></textarea>
           role: 'both',
           cls: 'alert-first',
           title: `Baguette FIRST (${bagQty} pcs) — 30m proof`,
-          timeTxt: fmtWin(bStart, bStart + 25),
-          body: tPlan(
+          timeTxt: `Bake: ${fmtWin(bStart, bStart + 25)}`,
+          body: `<div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(bStart - 30, bStart)} (30m)</span><span class="v96-chip bake">Bake: ${fmtWin(bStart, bStart + 25)} (Deck FIRST)</span></div>` + tPlan(
             'Bake Baguette BEFORE sourdough so it never interrupts deck batches.',
             'সার্ডোর মাঝখানে যেন না ঢোকে, তাই সবার আগে বাগেট বেক করে নিন।',
             'सारडो के बीच न आए, इसलिए बागेट सबसे पहले बेक करें।'
@@ -4275,8 +4315,8 @@ WATER, 176, GM"></textarea>
             id: `deck_b${bNo}`,
             role: 'both',
             title: `Batch ${bNo}: ${take} × 400g Sourdough`,
-            timeTxt: fmtWin(deckCursor, deckCursor + 35),
-            body: `Deck Oven • 35m bake • Same-day (no cold proof)`,
+            timeTxt: `Bake: ${fmtWin(deckCursor, deckCursor + 35)}`,
+            body: `<div class="v96-chips"><span class="v96-chip mix">3 Folds: 30m</span><span class="v96-chip proof">Proof: ${fmtWin(deckCursor - 65, deckCursor - 35)} (25–30m)</span><span class="v96-chip shape">Shape: ${fmtWin(deckCursor - 35, deckCursor)} (30–40m)</span><span class="v96-chip bake">Bake: ${fmtWin(deckCursor, deckCursor + 35)} (35m)</span></div>`,
             remakeMin: 155,
             remakeLabel: `Sourdough 400g (${take})`
           });
@@ -4291,8 +4331,8 @@ WATER, 176, GM"></textarea>
             id: `deck_b${bNo}`,
             role: 'both',
             title: `Batch ${bNo}: ${take} × 700g Sourdough`,
-            timeTxt: fmtWin(deckCursor, deckCursor + 35),
-            body: `Deck Oven • 35m bake • Same-day (no cold proof)`,
+            timeTxt: `Bake: ${fmtWin(deckCursor, deckCursor + 35)}`,
+            body: `<div class="v96-chips"><span class="v96-chip mix">3 Folds: 30m</span><span class="v96-chip proof">Proof: ${fmtWin(deckCursor - 65, deckCursor - 35)} (25–30m)</span><span class="v96-chip shape">Shape: ${fmtWin(deckCursor - 35, deckCursor)} (30–40m)</span><span class="v96-chip bake">Bake: ${fmtWin(deckCursor, deckCursor + 35)} (35m)</span></div>`,
             remakeMin: 155,
             remakeLabel: `Sourdough 700g (${take})`
           });
@@ -4312,9 +4352,9 @@ WATER, 176, GM"></textarea>
           role: 's1',
           cls: 'temp-low',
           title: `Slot 1 • 100°C → 140°C: Brioche Buns (${briocheOrd} ord → ${briocheRec} rec • ${briocheTrays} tray)`,
-          timeTxt: fmtWin(convCursor, convCursor + 24),
-          body: tPlan(
-            'LOW → HIGH: 100°C × 20m, then 140°C × 4m (separate slot — do not mix with 150°C!).',
+          timeTxt: `Bake: ${fmtWin(convCursor, convCursor + 24)}`,
+          body: `<div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 65, convCursor)} (60–70m)</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 20)} @ 100°C → ${fmtWin(convCursor + 20, convCursor + 24)} @ 140°C</span></div>` + tPlan(
+            'Separate slot — do not mix with 150°C!.',
             'আগে কম তাপ: 100°C × 20m, তারপর 140°C × 4m (150°C ব্যাচের সাথে দেবেন না)।',
             'पहले कम ताप: 100°C × 20m, फिर 140°C × 4m (150°C बैच के साथ न रखें)।'
           ),
@@ -4338,8 +4378,14 @@ WATER, 176, GM"></textarea>
           role: 's1',
           cls: 'temp-150',
           title: `Slot 2 • 150°C Combined (${combined150Trays}/6 trays${loads > 1 ? ` • ${loads} loads` : ' together'})`,
-          timeTxt: fmtWin(convCursor, convCursor + dur150),
-          body: pullParts.join(' • '),
+          timeTxt: `Bake: ${fmtWin(convCursor, convCursor + dur150)}`,
+          body: (() => {
+            const pChips = [];
+            if (softRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Soft Rolls (${softOrd}→${softRec}, ${softTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 25, convCursor)} (20–25m)</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 13)} (150°C, 10–13m)</span></div></div>`);
+            if (burgerRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Burger Buns (${burgerOrd}→${burgerRec}, ${burgerTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 40, convCursor)} (35–40m)</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 15)} (150°C, 13–15m)</span></div></div>`);
+            if (shokuQty > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Shokupan (${shokuQty}, ${shokuTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 80, convCursor)} (75–80m)</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 18)} (150°C, 18m)</span></div></div>`);
+            return pChips.join('');
+          })(),
           remakeMin: 80,
           remakeLabel: '150°C Buns / Soft Rolls'
         });
@@ -4348,17 +4394,38 @@ WATER, 176, GM"></textarea>
       }
 
       if (otherBreadQty > 0) {
-        const names = otherBreadItems.map(x => `${x.name} (${x.qty})`).join(', ');
+        const proofInfo = (nm) => {
+          if (/brioche\s*bread/i.test(nm)) return { pMin: 75, pTxt: '70–80m', bMin: 20, bTxt: '18–20m' };
+          if (/multigrain\s*flour|gluten/i.test(nm)) return { pMin: 60, pTxt: '60m+', bMin: 20, bTxt: '18–20m' };
+          if (/focaccia/i.test(nm)) return { pMin: 35, pTxt: '30–40m', bMin: 18, bTxt: '15–20m' };
+          if (/bagel/i.test(nm)) return { pMin: 30, pTxt: '30m + poach', bMin: 18, bTxt: '15–20m' };
+          if (/french\s*loaf|hot\s*dog/i.test(nm)) return { pMin: 18, pTxt: '15–20m', bMin: 18, bTxt: '15–20m' };
+          return { pMin: 30, pTxt: '30m', bMin: 18, bTxt: '15–20m' };
+        };
+        const sortedOthers = [...otherBreadItems].sort((a, b) => proofInfo(b.name).pMin - proofInfo(a.name).pMin);
+        const slot3Rows = sortedOthers.map((it, idx) => {
+          const info = proofInfo(it.name);
+          const bSt = convCursor + idx * 5; // slightly staggered or same oven load
+          const pSt = bSt - info.pMin - (/bagel/i.test(it.name) ? 10 : 0);
+          return `<div class="v96-subitem">
+            <div class="v96-sub-title">${idx + 1}. ${it.name} (${it.qty} pcs)</div>
+            <div class="v96-chips">
+              <span class="v96-chip proof">Proof: ${fmtWin(pSt, pSt + info.pMin)} (${info.pTxt})</span>
+              <span class="v96-chip bake">Bake: ${fmtWin(bSt, bSt + info.bMin)} (${info.bTxt})</span>
+            </div>
+          </div>`;
+        }).join('');
+        const slot3Dur = 20 + Math.max(0, sortedOthers.length - 1) * 5;
         convHtml += stepHtml({
           id: 'conv_other',
           role: 'both',
-          title: `Slot 3 • Other Breads (${otherBreadQty} pcs)`,
-          timeTxt: fmtWin(convCursor, convCursor + 20),
-          body: `${names} • Proof 30–40m (Bagels: poach first) • Bake 15–20m`,
+          title: `Slot 3 • Other Breads — Exact Order (${otherBreadQty} pcs)`,
+          timeTxt: `Bake: ${fmtWin(convCursor, convCursor + slot3Dur)}`,
+          body: slot3Rows,
           remakeMin: 90,
-          remakeLabel: 'Bagel / Focaccia'
+          remakeLabel: 'Bagel / Focaccia / French Loaf'
         });
-        convCursor += 25;
+        convCursor += slot3Dur + 5;
         bumpEnd(convCursor - 5);
       }
 
@@ -4369,9 +4436,9 @@ WATER, 176, GM"></textarea>
           role: 'both',
           cls: 'temp-cool',
           title: `Slot 4 • 26°C Proofer LAST: Viennoiserie (${vienTotal} pcs)`,
-          timeTxt: fmtWin(vStart, vStart + 25),
+          timeTxt: `Bake: ${fmtWin(vStart, vStart + 25)}`,
           body: tPlan(
-            `Shape ${fmtWin(tStart + 140, tStart + 200)} → Proof 26°C ${fmtWin(tStart + 200, vStart)} → Bake (Croissant ${croisQty}: 20–25m, Danish ${danishQty}: 15–25m).`,
+            `<div class="v96-chips"><span class="v96-chip shape">Shape: ${fmtWin(tStart + 140, tStart + 200)}</span><span class="v96-chip proof">Proof 26°C: ${fmtWin(tStart + 200, vStart)}</span><span class="v96-chip bake">Bake: ${fmtWin(vStart, vStart + 25)} (Cr ${croisQty}: 20–25m, Dn ${danishQty}: 15–25m)</span></div>`,
             `শেপিং ${fmtWin(tStart + 140, tStart + 200)} → প্রুফার 26°C ${fmtWin(tStart + 200, vStart)} → বেকিং (ক্রোজো ${croisQty}, ড্যানিশ ${danishQty})।`,
             `शेपिंग ${fmtWin(tStart + 140, tStart + 200)} → प्रूफर 26°C ${fmtWin(tStart + 200, vStart)} → बेकिंग (क्रोसॉन्ट ${croisQty}, डेनिश ${danishQty})।`
           ),
