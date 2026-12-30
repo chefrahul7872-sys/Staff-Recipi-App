@@ -1223,7 +1223,7 @@
         <label class="today-upload-btn" for="todayZipInput">
           📤 Upload ZIP File
         </label>
-        <input type="file" id="todayZipInput" accept=".zip,.txt" style="display:none;" />
+        <input type="file" id="todayZipInput" accept=".zip,.txt,.md,application/zip,application/x-zip-compressed,text/plain" style="display:none;" />
         <div id="todayUploadStatus" style="margin-top:10px;font-size:0.84rem;color:var(--text-muted);"></div>
       </div>
 
@@ -2351,52 +2351,104 @@ WATER, 176, GM"></textarea>
     }
     setInterval(updateTimerDOM, 1000);
 
+    function readFileAsArrayBuffer(file) {
+      if (file.arrayBuffer) return file.arrayBuffer();
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = () => reject(new Error('Could not read file bytes'));
+        fr.readAsArrayBuffer(file);
+      });
+    }
+
+    async function inflateRawBytes(bytes) {
+      if (typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const outBuf = await new Response(ds.readable).arrayBuffer();
+        return new Uint8Array(outBuf);
+      }
+      throw new Error('Browser cannot decompress Deflate ZIP — please upload chat.txt directly.');
+    }
+
     async function extractTextFromZip(file) {
-      if (file.name.toLowerCase().endsWith('.txt')) {
+      const fname = (file.name || '').toLowerCase();
+      if (fname.endsWith('.txt') || fname.endsWith('.md')) {
         return await file.text();
       }
-      const buf = new Uint8Array(await file.arrayBuffer());
+      const ab = await readFileAsArrayBuffer(file);
+      const buf = new Uint8Array(ab);
+      if (buf.length < 22) throw new Error('File is empty or too small.');
       const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-      let pos = 0;
-      const candidates = [];
       const dec = new TextDecoder('utf-8');
-      while (pos + 30 <= buf.length) {
-        const sig = dv.getUint32(pos, true);
-        if (sig !== 0x04034b50) break;
-        const method = dv.getUint16(pos + 8, true);
-        const compSize = dv.getUint32(pos + 18, true);
-        const nameLen = dv.getUint16(pos + 26, true);
-        const extraLen = dv.getUint16(pos + 28, true);
-        const name = dec.decode(buf.subarray(pos + 30, pos + 30 + nameLen));
-        const dataStart = pos + 30 + nameLen + extraLen;
-        let dataEnd = dataStart + compSize;
-        if (compSize === 0 && (dv.getUint16(pos + 6, true) & 0x08)) {
-          let scan = dataStart;
-          while (scan + 4 <= buf.length && dv.getUint32(scan, true) !== 0x04034b50 && dv.getUint32(scan, true) !== 0x02014b50) scan++;
-          dataEnd = scan;
-        }
-        if (name.toLowerCase().endsWith('.txt') && !name.startsWith('__MACOSX')) {
-          const slice = buf.subarray(dataStart, Math.min(dataEnd, buf.length));
-          candidates.push({ name, method, slice });
-        }
-        pos = dataEnd;
+      const candidates = [];
+
+      // Method A: Read ZIP Central Directory (100% immune to data descriptors & mixed media!)
+      let eocd = -1;
+      for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65558); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
       }
-      if (!candidates.length) throw new Error('No chat.txt found inside the ZIP file.');
-      candidates.sort((a, b) => (a.name.toLowerCase().includes('chat') ? -1 : 1));
+      if (eocd !== -1) {
+        const cdCount = dv.getUint16(eocd + 10, true);
+        let cdOff = dv.getUint32(eocd + 16, true);
+        for (let k = 0; k < cdCount && cdOff + 46 <= buf.length; k++) {
+          if (dv.getUint32(cdOff, true) !== 0x02014b50) break;
+          const method = dv.getUint16(cdOff + 10, true);
+          const compSize = dv.getUint32(cdOff + 20, true);
+          const nlen = dv.getUint16(cdOff + 28, true);
+          const elen = dv.getUint16(cdOff + 30, true);
+          const clen = dv.getUint16(cdOff + 32, true);
+          const lho = dv.getUint32(cdOff + 42, true);
+          const name = dec.decode(buf.subarray(cdOff + 46, cdOff + 46 + nlen));
+          const ln = name.toLowerCase();
+          if ((ln.endsWith('.txt') || ln.endsWith('.md')) && !ln.startsWith('__macosx')) {
+            if (lho + 30 <= buf.length && dv.getUint32(lho, true) === 0x04034b50) {
+              const lnlen = dv.getUint16(lho + 26, true);
+              const lelen = dv.getUint16(lho + 28, true);
+              const start = lho + 30 + lnlen + lelen;
+              candidates.push({ name, method, slice: buf.subarray(start, Math.min(start + compSize, buf.length)) });
+            }
+          }
+          cdOff += 46 + nlen + elen + clen;
+        }
+      }
+
+      // Method B: Fallback local header scan
+      if (!candidates.length) {
+        let pos = 0;
+        while (pos + 30 <= buf.length && dv.getUint32(pos, true) === 0x04034b50) {
+          const method = dv.getUint16(pos + 8, true);
+          const compSize = dv.getUint32(pos + 18, true);
+          const nlen = dv.getUint16(pos + 26, true);
+          const elen = dv.getUint16(pos + 28, true);
+          const name = dec.decode(buf.subarray(pos + 30, pos + 30 + nlen));
+          const start = pos + 30 + nlen + elen;
+          const end = compSize > 0 ? start + compSize : buf.length;
+          const ln = name.toLowerCase();
+          if ((ln.endsWith('.txt') || ln.endsWith('.md')) && !ln.startsWith('__macosx')) {
+            candidates.push({ name, method, slice: buf.subarray(start, Math.min(end, buf.length)) });
+          }
+          if (compSize === 0) break;
+          pos = end;
+        }
+      }
+
+      if (!candidates.length) {
+        throw new Error('No chat.txt found inside ZIP. Try exporting WhatsApp chat "Without Media".');
+      }
+      candidates.sort((a, b) => {
+        const score = (x) => (x.name.toLowerCase().endsWith('.txt') ? 0 : 10) + (x.name.toLowerCase().includes('chat') ? 0 : 2);
+        return score(a) - score(b);
+      });
       const target = candidates[0];
       if (target.method === 0) return dec.decode(target.slice);
       if (target.method === 8) {
-        if (typeof DecompressionStream === 'undefined') {
-          throw new Error('Browser does not support ZIP extraction — please upload chat.txt directly.');
-        }
-        const ds = new DecompressionStream('deflate-raw');
-        const writer = ds.writable.getWriter();
-        writer.write(target.slice);
-        writer.close();
-        const outBuf = await new Response(ds.readable).arrayBuffer();
-        return dec.decode(new Uint8Array(outBuf));
+        const out = await inflateRawBytes(target.slice);
+        return dec.decode(out);
       }
-      throw new Error('Unsupported ZIP compression.');
+      throw new Error(`Unsupported ZIP method (${target.method}). Upload chat.txt directly.`);
     }
 
     function normalizeOrderDate(raw) {
@@ -2519,7 +2571,7 @@ WATER, 176, GM"></textarea>
     }
 
     function parseWhatsAppOrders(chatText) {
-      const msgHeaderRe = /^\[(\d{1,2}\/\d{1,2}\/\d{2,4}),\s*([^\]]+)\]\s*[^:]+:\s*(.*)$/;
+      const msgHeaderRe = /^\[?(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}),\s*([^\]\-]+?)(?:\]\s*|\s*-\s*)[^:]+:\s*(.*)$/;
       const messages = [];
       let cur = null;
       for (const raw of chatText.split(/\r?\n/)) {
@@ -3084,7 +3136,7 @@ WATER, 176, GM"></textarea>
         renderTodayOrderView();
         showToast(`${keys[0]} orders loaded!`);
       } catch (err) {
-        status.textContent = '❌ ' + (err.message || 'Failed to read file.');
+        status.textContent = '❌ Error: ' + (err && err.message ? err.message : String(err));
       } finally {
         e.target.value = '';
       }
@@ -4148,7 +4200,7 @@ WATER, 176, GM"></textarea>
         renderTodayOrderView();
         showToast(`${keys[0]} orders loaded!`);
       } catch (err) {
-        status.textContent = '❌ ' + (err.message || 'Failed to read file.');
+        status.textContent = '❌ Error: ' + (err && err.message ? err.message : String(err));
       } finally {
         e.target.value = '';
       }
