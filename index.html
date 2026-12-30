@@ -1163,6 +1163,107 @@
     .today-stage-tab.s-done {
       background: #DC2626; border-color: #991B1B; color: #fff;
     }
+
+/* v9.0 Inline Order Edit & Late Order Add UI */
+.today-edit-btn {
+  background: #FFFDF9;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.today-edit-btn:hover { background: #F6EFE6; color: var(--text); }
+.today-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #FAF5EE;
+  border: 1px dashed #D8C5B0;
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+.today-edit-bar input[type="number"] {
+  width: 64px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 800;
+  text-align: center;
+  background: #fff;
+}
+.today-add-panel {
+  margin: 10px 0 12px;
+  background: #FFFDF9;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.today-add-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.today-add-toggle {
+  background: #3B281E;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.today-add-form {
+  display: grid;
+  grid-template-columns: 1fr 84px auto;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+.today-add-form input, .today-add-form select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  background: #fff;
+  color: var(--text);
+  width: 100%;
+  box-sizing: border-box;
+}
+.today-add-save {
+  background: #2E7D32;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.today-manual-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  background: #E8F5E9;
+  color: #2E7D32;
+  border: 1px solid #C8E6C9;
+  vertical-align: middle;
+}
+@media (max-width: 560px) {
+  .today-add-form { grid-template-columns: 1fr 1fr; }
+  .today-add-form .today-add-full { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
@@ -2276,28 +2377,65 @@ WATER, 176, GM"></textarea>
 
     function mapOrderToRecipeId(prodName) {
       const s = prodName.toLowerCase();
-      if (/black\s*wheat.*sourdough/.test(s)) return { id: 'black-wheat-sourdough', variantMatch: /700/.test(s) ? '700' : '400' };
-      if (/tinned\s*sourdough/.test(s)) return { id: 'tin-sourdough', variantMatch: '' };
-      if (/country\s*loaf|sourdough/.test(s)) return { id: 'country-loaf', variantMatch: /700/.test(s) ? '700' : '400' };
-      if (/focaccia/.test(s)) return { id: 'focaccia', variantMatch: '' };
-      if (/shokupan/.test(s)) return { id: 'shokupan', variantMatch: '' };
-      if (/multigrain\s*flour\s*bread/.test(s)) return { id: 'multigrain-bread', variantMatch: '' };
-      if (/gluten.?free/.test(s)) return { id: 'gluten-free-bread', variantMatch: '' };
-      if (/baguette/.test(s)) return { id: 'baguette', variantMatch: '' };
-      if (/brioche.*bun/.test(s)) return { id: 'brioche-bun', variantMatch: '' };
-      if (/veg\s*burger|burger/.test(s)) return { id: 'burger-bun', variantMatch: '' };
-      if (/soft\s*roll/.test(s)) return { id: 'soft-roll', variantMatch: '' };
-      if (/french\s*loaf|hot\s*dog/.test(s)) return { id: 'hot-dog-french-loaf', variantMatch: '' };
-      if (/bagel/.test(s)) return { id: 'bagel', variantMatch: '' };
-      if (/pita/.test(s)) return { id: 'pita-dough', variantMatch: '' };
-      if (/croissant|pain\s*au/.test(s)) return { id: 'croissant', variantMatch: '' };
-      if (/danish/.test(s)) return { id: 'danish', variantMatch: '' };
-      if (/bambolini|doughnut/.test(s)) return { id: 'bomboloni', variantMatch: '' };
-      if (/biscotti/.test(s)) return { id: 'chocolate-biscotti', variantMatch: '' };
-      if (/chocolate\s*tart/.test(s)) return { id: 'chocolate-tart', variantMatch: '' };
-      if (/blueberry\s*tart/.test(s)) return { id: 'blueberry-tart', variantMatch: '' };
-      if (/tiramisu/.test(s)) return { id: 'tiramisu', variantMatch: '' };
-      if (/brownie/.test(s)) return { id: 'regular-brownie', variantMatch: '' };
+      const detectSourdoughFlav = () => {
+        if (/corn\s*pepper|mozzarella/.test(s)) return 'Corn Pepper';
+        if (/cranberry|walnut/.test(s)) return 'Cranberry';
+        if (/jalapeno|jalapeño/.test(s)) return 'Jalapenos';
+        if (/multigrain/.test(s)) return 'Multigrain';
+        if (/rosemary|kalamata/.test(s)) return 'Rosemary';
+        if (/za.?atar|zatar|feta/.test(s)) return 'Zaatar';
+        return 'Plain';
+      };
+      if (/half\s*atta/.test(s)) return { id: 'half-atta-maida', variantMatch: /700/.test(s) ? '700' : '400', flavourMatch: '' };
+      if (/black\s*wheat.*sourdough/.test(s)) return { id: 'black-wheat-sourdough', variantMatch: /700/.test(s) ? '700' : '400', flavourMatch: detectSourdoughFlav() };
+      if (/tinned\s*sourdough/.test(s)) return { id: 'tin-sourdough', variantMatch: '', flavourMatch: '' };
+      if (/country\s*loaf|sourdough/.test(s)) {
+        return { id: 'country-loaf', variantMatch: /700/.test(s) ? '700' : '400', flavourMatch: detectSourdoughFlav() };
+      }
+      if (/focaccia/.test(s)) {
+        let flav = 'Plain';
+        if (/confit|garlic|cherry\s*tomato/.test(s)) flav = 'Confit Garlic';
+        else if (/caramel|cheddar/.test(s)) flav = 'Caramelised Onion';
+        else if (/onion.*tomato|capsicum/.test(s)) flav = 'Onion Tomato';
+        return { id: 'focaccia', variantMatch: '', flavourMatch: flav };
+      }
+      if (/shokupan/.test(s)) return { id: 'shokupan', variantMatch: '', flavourMatch: '' };
+      if (/multigrain\s*flour\s*bread/.test(s)) return { id: 'multigrain-bread', variantMatch: '', flavourMatch: '' };
+      if (/multigrain.*gluten.?free/.test(s)) return { id: 'multigrain-gf-bread', variantMatch: '', flavourMatch: '' };
+      if (/gluten.?free/.test(s)) return { id: 'gluten-free-bread', variantMatch: '', flavourMatch: '' };
+      if (/baguette/.test(s)) return { id: 'baguette', variantMatch: '', flavourMatch: '' };
+      if (/brioche.*bun/.test(s)) return { id: 'brioche-bun', variantMatch: '', flavourMatch: '' };
+      if (/veg\s*burger|burger/.test(s)) return { id: 'burger-bun', variantMatch: '', flavourMatch: '' };
+      if (/soft\s*roll/.test(s)) return { id: 'soft-roll', variantMatch: '', flavourMatch: '' };
+      if (/french\s*loaf|hot\s*dog/.test(s)) return { id: 'hot-dog-french-loaf', variantMatch: '', flavourMatch: '' };
+      if (/bagel/.test(s)) {
+        let flav = 'Plain Dough Only';
+        if (/everything/.test(s)) flav = 'Everything';
+        else if (/multigrain/.test(s)) flav = 'Multigrain';
+        else if (/blueberry/.test(s)) flav = 'Blueberry';
+        else if (/cinnamon|raisin/.test(s)) flav = 'Cinnamon';
+        else if (/topping|topped/.test(s)) flav = 'Plain Bagel Topping';
+        return { id: 'bagel', variantMatch: '', flavourMatch: flav };
+      }
+      if (/pita/.test(s)) return { id: 'pita-dough', variantMatch: '', flavourMatch: '' };
+      if (/croissant|pain\s*au/.test(s)) {
+        const flav = /choco|pain\s*au\s*chocolat/.test(s) ? 'Chocolate' : 'Classic';
+        return { id: 'croissant', variantMatch: '', flavourMatch: flav };
+      }
+      if (/danish/.test(s)) {
+        let flav = 'Dough Only';
+        if (/blueberry/.test(s)) flav = 'Blueberry';
+        else if (/biscoff/.test(s)) flav = 'Biscoff';
+        else if (/strawberry/.test(s)) flav = 'Strawberry';
+        return { id: 'danish', variantMatch: '', flavourMatch: flav };
+      }
+      if (/bambolini|doughnut/.test(s)) return { id: 'bomboloni', variantMatch: '', flavourMatch: '' };
+      if (/biscotti/.test(s)) return { id: 'chocolate-biscotti', variantMatch: '', flavourMatch: '' };
+      if (/chocolate\s*tart/.test(s)) return { id: 'chocolate-tart', variantMatch: '', flavourMatch: '' };
+      if (/blueberry\s*tart/.test(s)) return { id: 'blueberry-tart', variantMatch: '', flavourMatch: '' };
+      if (/tiramisu/.test(s)) return { id: 'tiramisu', variantMatch: '', flavourMatch: '' };
+      if (/callebaut|callebut/.test(s) && /brownie/.test(s)) return { id: 'callebaut-brownie', variantMatch: '', flavourMatch: '' };
+      if (/brownie/.test(s)) return { id: 'regular-brownie', variantMatch: '', flavourMatch: '' };
       return null;
     }
 
@@ -2305,7 +2443,7 @@ WATER, 176, GM"></textarea>
 
     function renderTodayModalIngredients(makeQty) {
       if (!todayModalContext) return;
-      const { prod, recipe, variant, vIdx, targetQty, hasBuf } = todayModalContext;
+      const { prod, recipe, variant, vIdx, fIdx, targetQty, hasBuf } = todayModalContext;
       const bodyEl = document.getElementById('todayRmBody');
       const remEl = document.getElementById('todayRmRemText');
       const qty = Math.max(1, Math.min(999, parseInt(makeQty, 10) || targetQty));
@@ -2325,14 +2463,34 @@ WATER, 176, GM"></textarea>
         return `<div class="today-rm-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
       }).join('');
 
+      let flavHtml = '';
+      let flavLabel = '';
+      if (recipe.flavours && recipe.flavours[fIdx] && recipe.flavours[fIdx].items && recipe.flavours[fIdx].items.length) {
+        const flav = recipe.flavours[fIdx];
+        flavLabel = ` • ${flav.label}`;
+        const is700 = /700/.test(variant.label || '') || /700/.test(prod.name || '');
+        const fRows = flav.items.map(fi => {
+          const perUnit = is700 ? (fi.qty700 ?? fi.qty400 ?? fi.qty ?? 0) : (fi.qty400 ?? fi.qty ?? 0);
+          const scaled = perUnit * mult;
+          const txt = scaled >= 10 ? Math.round(scaled * 10) / 10 : Math.round(scaled * 100) / 100;
+          return `<div class="today-rm-ing"><span>+ ${fi.name}</span><strong>${txt} ${fi.unit || 'GM'}</strong></div>`;
+        }).join('');
+        flavHtml = `
+          <div style="margin-top:10px;padding:8px 10px;background:#FFF7EB;border:1px solid #F0D2A2;border-radius:10px;">
+            <div style="font-size:0.75rem;font-weight:800;color:#9A4B00;margin-bottom:4px;">✨ Flavour Mix-In: ${flav.label}</div>
+            ${fRows}
+          </div>`;
+      }
+
       bodyEl.innerHTML = `
         <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;font-weight:700;">
-          ${recipe.name} • ${variant.label} • <b>${qty} pcs</b> (${mult.toFixed(2)}× batch)
+          ${recipe.name} • ${variant.label}${flavLabel} • <b>${qty} pcs</b> (${mult.toFixed(2)}× batch)
         </div>
         ${rowsHtml}
+        ${flavHtml}
         ${recipe.note ? `<div style="margin-top:10px;padding:8px 10px;background:#FAF5EE;border-radius:8px;font-size:0.8rem;color:#5A4638;">💡 ${recipe.note}</div>` : ''}
       `;
-      todayModalTarget = { recipeId: recipe.id, variantIdx: vIdx, qty };
+      todayModalTarget = { recipeId: recipe.id, variantIdx: vIdx, flavourIdx: fIdx, qty };
     }
 
     function openTodayRecipeModal(prod) {
@@ -2383,7 +2541,12 @@ WATER, 176, GM"></textarea>
       }
       const variant = recipe.variants[vIdx] || recipe.variants[0];
 
-      todayModalContext = { prod, recipe, variant, vIdx, targetQty, hasBuf };
+      let fIdx = 0;
+      if (mapping.flavourMatch && recipe.flavours && recipe.flavours.length) {
+        const ff = recipe.flavours.findIndex(fl => (fl.label || '').toLowerCase().includes(mapping.flavourMatch.toLowerCase()));
+        if (ff !== -1) fIdx = ff;
+      }
+      todayModalContext = { prod, recipe, variant, vIdx, fIdx, targetQty, hasBuf };
       batchBar.style.display = 'flex';
       batchInp.value = targetQty;
       renderTodayModalIngredients(targetQty);
@@ -2655,86 +2818,112 @@ WATER, 176, GM"></textarea>
       const s = rawLine.toLowerCase().replace(/\s+/g, ' ').trim();
       const has400 = /400\s*(g|gm|gms|gram)?/.test(s);
       const has700 = /700\s*(g|gm|gms|gram)?/.test(s);
+      const sz = has700 ? '700gms' : '400gms';
+      const szSort = has700 ? 1 : 0;
+
+      // Helper for sourdough flavour label
+      const detectSourdoughFlavour = () => {
+        if (/cranberry|walnut/.test(s) && !/brownie|cookie|cake/.test(s)) return { label: 'Cranberry & Walnut', sort: 11 };
+        if (/rosemary|kalamata/.test(s) && !/focaccia/.test(s)) return { label: 'Rosemary & Kalamata Olive', sort: 15 };
+        if (/jalapeno|jalapeño/.test(s) && !/focaccia|bagel/.test(s)) return { label: 'Fresh Jalapeños & Cheddar', sort: 17 };
+        if (/za'?atar|zatar|feta/.test(s) && !/focaccia/.test(s)) return { label: 'Olive Za’atar & Feta', sort: 19 };
+        if (/corn.*pepper|pepper.*corn|mozzarella/.test(s) && !/focaccia/.test(s)) return { label: 'Corn Pepper & Mozzarella', sort: 21 };
+        if (/multigrain/.test(s) && !/bagel|flour\s*bread|gluten|focaccia/.test(s)) return { label: 'Multigrain Seed', sort: 9 };
+        return null;
+      };
+
+      // 1. Half Atta Half Maida Country Loaf
+      if (/half\s*atta|50[\s\-\/]*50.*(atta|maida|country|sourdough)/.test(s)) {
+        return { name: `Half Atta Half Maida Country Loaf ${sz}`, cat: 'sourdough', sort: 26 + szSort };
+      }
+
+      // 2. Black Wheat Sourdough (check BEFORE generic flavour keywords so flavoured Black Wheat stays Black Wheat!)
+      if (/black\s*wheat/.test(s) && !/focaccia/.test(s)) {
+        const fl = detectSourdoughFlavour();
+        if (fl) {
+          return { name: `${fl.label} Black Wheat Sourdough ${sz}`, cat: 'sourdough', sort: fl.sort + 12 + szSort };
+        }
+        return { name: `Black Wheat Sourdough ${sz}`, cat: 'sourdough', sort: 13 + szSort };
+      }
+
+      // 3. Tinned Sourdough
+      if (/tinned.*(sourdough|sourg|shardo|sour\s*dough)|tin\s*sourdough/.test(s)) {
+        return { name: 'Tinned Sourdough', cat: 'sourdough', sort: 25 };
+      }
+
+      // 4. All Flavoured Country Loaf / Sourdoughs (check BEFORE plain Country Loaf!)
+      if (!/focaccia|bagel|flour\s*bread|gluten|brownie|cookie|cake/.test(s)) {
+        const fl = detectSourdoughFlavour();
+        if (fl) {
+          const dispName = fl.label === 'Multigrain Seed' && has700
+            ? 'Multigrain Sourdough 700gms'
+            : `${fl.label} Sourdough ${sz}`;
+          return { name: dispName, cat: 'sourdough', sort: fl.sort + szSort };
+        }
+      }
+
+      // 5. Plain Country Loaf AFTER all flavoured sourdough checks
       if (/country\s*loaf/.test(s)) {
         if (has400) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
         if (has700) return { name: 'Country Loaf Sourdough 700gms', cat: 'sourdough', sort: 2 };
         if (custKey && /shelf|artth|taza|salad|nirali/.test(custKey)) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
         return { name: 'Country Loaf Sourdough 700gms', cat: 'sourdough', sort: 2 };
       }
-      if (/multigrain.*(sourdough|sour\s*dough)/.test(s)) {
-        return has700
-          ? { name: 'Multigrain Sourdough 700gms', cat: 'sourdough', sort: 10 }
-          : { name: 'Multigrain Seed Sourdough 400gms', cat: 'sourdough', sort: 9 };
-      }
-      if (/cranberry/.test(s)) {
-        return has700
-          ? { name: 'Cranberry & Walnut Sourdough 700gms', cat: 'sourdough', sort: 12 }
-          : { name: 'Cranberry & Walnut Sourdough 400gms', cat: 'sourdough', sort: 11 };
-      }
-      if (/black\s*wheat.*(sourdough|loaf)?/.test(s) && !/focaccia/.test(s)) {
-        return has700
-          ? { name: 'Black Wheat Sourdough 700gms', cat: 'sourdough', sort: 14 }
-          : { name: 'Black Wheat Sourdough 400gms', cat: 'sourdough', sort: 13 };
-      }
-      if (/rosemary|kalamata/.test(s)) {
-        return has700
-          ? { name: 'Rosemary & Kalamata Olive Sourdough 700gms', cat: 'sourdough', sort: 16 }
-          : { name: 'Rosemary & Kalamata Olive Sourdough 400gms', cat: 'sourdough', sort: 15 };
-      }
-      if (/jalapeno|jalapeño/.test(s)) {
-        return has700
-          ? { name: 'Fresh Jalapeños & Cheddar Sourdough 700gms', cat: 'sourdough', sort: 18 }
-          : { name: 'Fresh Jalapeños & Cheddar Sourdough 400gms', cat: 'sourdough', sort: 17 };
-      }
-      if (/za'?atar|feta/.test(s)) {
-        return has700
-          ? { name: 'Olive Za’atar & Feta Sourdough 700gms', cat: 'sourdough', sort: 20 }
-          : { name: 'Olive Za’atar & Feta Sourdough 400gms', cat: 'sourdough', sort: 19 };
-      }
-      if (/corn.*pepper|mozzarella/.test(s)) {
-        return has700
-          ? { name: 'Corn Pepper & Mozzarella Sourdough 700gms', cat: 'sourdough', sort: 22 }
-          : { name: 'Corn Pepper & Mozzarella Sourdough 400gms', cat: 'sourdough', sort: 21 };
-      }
-      if (/tinned.*(sourdough|sourg)/.test(s)) return { name: 'Tinned Sourdough', cat: 'sourdough', sort: 25 };
 
+      // 6. Breads, Buns, Rolls & Flavoured Breads (word-order independent!)
       if (/baguette/.test(s)) return { name: 'Baguette', cat: 'bread', sort: 30 };
       if (/shoku\s*pan/.test(s)) return { name: 'Shokupan Bread 500gms', cat: 'bread', sort: 31 };
       if (/brioche\s*bread|brioche\s*loaf/.test(s)) return { name: 'Brioche Bread 500gms', cat: 'bread', sort: 32 };
       if (/multigrain\s*flour\s*bread/.test(s)) return { name: 'Multigrain Flour Bread 500gms', cat: 'bread', sort: 33 };
-      if (/gluten.?free/.test(s)) return { name: 'Gluten-Free Bread 350gms', cat: 'bread', sort: 34 };
-      if (/french\s*loaf/.test(s)) return { name: 'French Loaf', cat: 'bread', sort: 35 };
-      if (/brioche.*bun|brioche/.test(s)) return { name: 'Brioche Burger Buns', cat: 'bread', sort: 36 };
-      if (/veg\s*burger/.test(s)) return { name: 'Veg Burger Buns', cat: 'bread', sort: 37 };
-      if (/burger/.test(s)) return { name: 'Burger Buns', cat: 'bread', sort: 38 };
-      if (/soft\s*ro+l/.test(s)) return { name: 'Soft Rolls', cat: 'bread', sort: 39 };
-      if (/slider/.test(s)) return { name: 'Slider Buns', cat: 'bread', sort: 40 };
-      if (/hot\s*dog/.test(s)) return { name: 'Hot Dog', cat: 'bread', sort: 41 };
-      if (/korean/.test(s)) return { name: 'Korean Cream Cheese Buns', cat: 'bread', sort: 42 };
-      if (/papparoti/.test(s)) return { name: 'Papparoti', cat: 'bread', sort: 43 };
-      if (/pita/.test(s)) return { name: 'Pita Dough', cat: 'bread', sort: 44 };
-      if (/multigrain.*bagel/.test(s)) return { name: 'Multigrain Bagel', cat: 'bread', sort: 45 };
-      if (/everything.*bagel/.test(s)) return { name: 'Everything Bagel', cat: 'bread', sort: 46 };
-      if (/cinnamon.*bagel/.test(s)) return { name: 'Cinnamon Raisin Bagel', cat: 'bread', sort: 47 };
-      if (/blueberry.*bagel/.test(s)) return { name: 'Blueberry Bagel', cat: 'bread', sort: 48 };
-      if (/bagel/.test(s)) return { name: 'Plain Bagel', cat: 'bread', sort: 49 };
-      if (/confit.*focaccia|garlic.*focaccia/.test(s)) return { name: 'Confit Garlic Cherry Tomato Olive Focaccia', cat: 'bread', sort: 50 };
-      if (/caramel.*focaccia/.test(s)) return { name: 'Caramelised Onion Olive Cheddar Focaccia', cat: 'bread', sort: 51 };
-      if (/onion.*tomato.*focaccia/.test(s)) return { name: 'Onion Tomato Capsicum Focaccia', cat: 'bread', sort: 52 };
-      if (/black\s*wheat.*focaccia/.test(s)) return { name: 'Black Wheat Focaccia', cat: 'bread', sort: 53 };
-      if (/focaccia/.test(s)) return { name: 'Plain Focaccia', cat: 'bread', sort: 54 };
+      if (/multigrain.*gluten.?free|gluten.?free.*multigrain/.test(s)) return { name: 'Multigrain Gluten-Free Bread', cat: 'bread', sort: 34 };
+      if (/gluten.?free/.test(s)) return { name: 'Gluten-Free Bread 350gms', cat: 'bread', sort: 35 };
+      if (/french\s*loaf/.test(s)) return { name: 'French Loaf', cat: 'bread', sort: 36 };
+      if (/brioche.*bun|brioche/.test(s)) return { name: 'Brioche Burger Buns', cat: 'bread', sort: 37 };
+      if (/veg\s*burger/.test(s)) return { name: 'Veg Burger Buns', cat: 'bread', sort: 38 };
+      if (/burger/.test(s)) return { name: 'Burger Buns', cat: 'bread', sort: 39 };
+      if (/soft\s*ro+l/.test(s)) return { name: 'Soft Rolls', cat: 'bread', sort: 40 };
+      if (/slider/.test(s)) return { name: 'Slider Buns', cat: 'bread', sort: 41 };
+      if (/hot\s*dog/.test(s)) return { name: 'Hot Dog', cat: 'bread', sort: 42 };
+      if (/korean/.test(s)) return { name: 'Korean Cream Cheese Buns', cat: 'bread', sort: 43 };
+      if (/papparoti/.test(s)) return { name: 'Papparoti', cat: 'bread', sort: 44 };
+      if (/pita/.test(s)) return { name: 'Pita Dough', cat: 'bread', sort: 45 };
 
+      // Flavoured Bagels (word-order independent)
+      if (/bagel/.test(s)) {
+        if (/multigrain/.test(s)) return { name: 'Multigrain Bagel', cat: 'bread', sort: 46 };
+        if (/everything/.test(s)) return { name: 'Everything Bagel', cat: 'bread', sort: 47 };
+        if (/cinnamon|raisin/.test(s)) return { name: 'Cinnamon Raisin Bagel', cat: 'bread', sort: 48 };
+        if (/blueberry/.test(s)) return { name: 'Blueberry Bagel', cat: 'bread', sort: 49 };
+        if (/topping|topped|sesame|seed/.test(s)) return { name: 'Plain Bagel Topping', cat: 'bread', sort: 50 };
+        return { name: 'Plain Bagel', cat: 'bread', sort: 51 };
+      }
+
+      // Flavoured Focaccias (word-order independent)
+      if (/focaccia/.test(s)) {
+        if (/confit|garlic|cherry\s*tomato/.test(s)) return { name: 'Confit Garlic Cherry Tomato Olive Focaccia', cat: 'bread', sort: 52 };
+        if (/caramel|cheddar/.test(s)) return { name: 'Caramelised Onion Olive Cheddar Focaccia', cat: 'bread', sort: 53 };
+        if (/onion.*tomato|capsicum|bell\s*pepper/.test(s)) return { name: 'Onion Tomato Capsicum Focaccia', cat: 'bread', sort: 54 };
+        if (/rosemary|kalamata/.test(s)) return { name: 'Rosemary & Kalamata Olive Focaccia', cat: 'bread', sort: 55 };
+        if (/jalapeno|jalapeño/.test(s)) return { name: 'Jalapeño Focaccia', cat: 'bread', sort: 56 };
+        if (/black\s*wheat/.test(s)) return { name: 'Black Wheat Focaccia', cat: 'bread', sort: 57 };
+        return { name: 'Plain Focaccia', cat: 'bread', sort: 58 };
+      }
+
+      // 7. Viennoiserie (word-order independent)
+      if (/pain\s*au\s*chocolat|chocolate\s*croissant|choco.*croissant|croissant.*choco/.test(s)) return { name: 'Chocolate Croissant', cat: 'viennoiserie', sort: 61 };
       if (/croissant/.test(s)) return { name: 'Croissant', cat: 'viennoiserie', sort: 60 };
-      if (/pain\s*au\s*chocolat/.test(s)) return { name: 'Pain au Chocolat', cat: 'viennoiserie', sort: 61 };
       if (/pain\s*au\s*suisse/.test(s)) return { name: 'Pain au Suisse', cat: 'viennoiserie', sort: 62 };
       if (/cinnamon\s*roll/.test(s)) return { name: 'Cinnamon Roll', cat: 'viennoiserie', sort: 63 };
-      if (/fruit\s*danish/.test(s)) return { name: 'Fruit Danish', cat: 'viennoiserie', sort: 64 };
-      if (/strawberry.*danish/.test(s)) return { name: 'Strawberry Danish', cat: 'viennoiserie', sort: 65 };
-      if (/blueberry.*danish/.test(s)) return { name: 'Blueberry Danish', cat: 'viennoiserie', sort: 66 };
-      if (/biscoff.*danish|danish.*biscoff/.test(s)) return { name: 'Biscoff Danish', cat: 'viennoiserie', sort: 67 };
-      if (/danish\s*shell/.test(s)) return { name: 'Danish Shell', cat: 'viennoiserie', sort: 68 };
-      if (/danish/.test(s)) return { name: 'Danish', cat: 'viennoiserie', sort: 69 };
+      if (/danish/.test(s)) {
+        if (/fruit/.test(s)) return { name: 'Fruit Danish', cat: 'viennoiserie', sort: 64 };
+        if (/strawberry/.test(s)) return { name: 'Strawberry Danish', cat: 'viennoiserie', sort: 65 };
+        if (/blueberry/.test(s)) return { name: 'Blueberry Danish', cat: 'viennoiserie', sort: 66 };
+        if (/biscoff/.test(s)) return { name: 'Biscoff Danish', cat: 'viennoiserie', sort: 67 };
+        if (/shell/.test(s)) return { name: 'Danish Shell', cat: 'viennoiserie', sort: 68 };
+        return { name: 'Danish', cat: 'viennoiserie', sort: 69 };
+      }
 
+      // 8. Desserts
       if (/tiramisu/.test(s)) return { name: 'Tiramisu', cat: 'dessert', sort: 80 };
       if (/apple\s*pie|pot\s*pie/.test(s)) return { name: 'Apple Pie', cat: 'dessert', sort: 81 };
       if (/biscoff.*cheesecake/.test(s)) return { name: 'Biscoff Cheesecake', cat: 'dessert', sort: 82 };
@@ -2744,10 +2933,11 @@ WATER, 176, GM"></textarea>
       if (/blueberry\s*tart/.test(s)) return { name: 'Blueberry Tart', cat: 'dessert', sort: 86 };
       if (/mango\s*tart/.test(s)) return { name: 'Mango Tart', cat: 'dessert', sort: 87 };
       if (/biscotti/.test(s)) return { name: 'Chocolate Biscotti', cat: 'dessert', sort: 88 };
-      if (/brownie/.test(s)) return { name: 'Brownie', cat: 'dessert', sort: 89 };
-      if (/cookie/.test(s)) return { name: 'Chocolate Cookies', cat: 'dessert', sort: 90 };
-      if (/bambolini/.test(s)) return { name: 'Bambolini', cat: 'dessert', sort: 91 };
-      if (/doughnut|donut/.test(s)) return { name: 'Doughnut', cat: 'dessert', sort: 92 };
+      if (/callebaut.*brownie|brownie.*callebaut|callebut.*brownie|brownie.*callebut/.test(s)) return { name: 'Callebaut Brownie', cat: 'dessert', sort: 89 };
+      if (/brownie/.test(s)) return { name: 'Brownie', cat: 'dessert', sort: 90 };
+      if (/cookie/.test(s)) return { name: 'Chocolate Cookies', cat: 'dessert', sort: 91 };
+      if (/bambolini/.test(s)) return { name: 'Bambolini', cat: 'dessert', sort: 92 };
+      if (/doughnut|donut/.test(s)) return { name: 'Doughnut', cat: 'dessert', sort: 93 };
       if (/christmas\s*box/.test(s)) return { name: 'Christmas box', cat: 'viennoiserie', sort: 75 };
       return null;
     }
@@ -2824,13 +3014,92 @@ WATER, 176, GM"></textarea>
         }
         for (const m of picked) {
           for (const it of m.items) {
-            if (!products[it.name]) products[it.name] = { name: it.name, cat: it.cat, sort: it.sort, qty: 0 };
+            if (!products[it.name]) products[it.name] = { name: it.name, cat: it.cat, sort: it.sort, qty: 0, manual: false };
             products[it.name].qty += it.qty;
+          }
+        }
+      }
+      // Apply manual late-order additions & inline quantity overrides
+      const edits = dayObj.manualEdits || {};
+      if (Array.isArray(edits.added)) {
+        for (const ad of edits.added) {
+          if (!ad || !ad.name || !ad.qty) continue;
+          if (!products[ad.name]) {
+            products[ad.name] = { name: ad.name, cat: ad.cat || 'bread', sort: ad.sort || 59, qty: 0, manual: true };
+          }
+          products[ad.name].qty += ad.qty;
+          products[ad.name].manual = true;
+        }
+      }
+      if (edits.overrides && typeof edits.overrides === 'object') {
+        for (const [pName, newQty] of Object.entries(edits.overrides)) {
+          const q = parseInt(newQty, 10);
+          if (isNaN(q) || q <= 0) {
+            delete products[pName];
+          } else if (products[pName]) {
+            products[pName].qty = q;
+            products[pName].manual = true;
           }
         }
       }
       return Object.values(products).sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
     }
+
+    const TODAY_QUICK_ITEMS = [
+      'Country Loaf 400 gms',
+      'Country Loaf Sourdough 700gms',
+      'Multigrain Seed Sourdough 400gms',
+      'Multigrain Sourdough 700gms',
+      'Cranberry & Walnut Sourdough 400gms',
+      'Cranberry & Walnut Sourdough 700gms',
+      'Rosemary & Kalamata Olive Sourdough 400gms',
+      'Rosemary & Kalamata Olive Sourdough 700gms',
+      'Fresh Jalapeños & Cheddar Sourdough 400gms',
+      'Fresh Jalapeños & Cheddar Sourdough 700gms',
+      'Olive Za’atar & Feta Sourdough 400gms',
+      'Olive Za’atar & Feta Sourdough 700gms',
+      'Corn Pepper & Mozzarella Sourdough 400gms',
+      'Corn Pepper & Mozzarella Sourdough 700gms',
+      'Black Wheat Sourdough 400gms',
+      'Black Wheat Sourdough 700gms',
+      'Tinned Sourdough',
+      'Baguette',
+      'Shokupan Bread 500gms',
+      'Brioche Bread 500gms',
+      'Multigrain Flour Bread 500gms',
+      'Gluten-Free Bread 350gms',
+      'Multigrain Gluten-Free Bread',
+      'Brioche Burger Buns',
+      'Veg Burger Buns',
+      'Burger Buns',
+      'Soft Rolls',
+      'French Loaf',
+      'Plain Bagel',
+      'Plain Bagel Topping',
+      'Multigrain Bagel',
+      'Everything Bagel',
+      'Blueberry Bagel',
+      'Cinnamon Raisin Bagel',
+      'Pita Dough',
+      'Plain Focaccia',
+      'Confit Garlic Cherry Tomato Olive Focaccia',
+      'Caramelised Onion Olive Cheddar Focaccia',
+      'Onion Tomato Capsicum Focaccia',
+      'Croissant',
+      'Chocolate Croissant',
+      'Pain au Chocolat',
+      'Cinnamon Roll',
+      'Fruit Danish',
+      'Blueberry Danish',
+      'Biscoff Danish',
+      'Strawberry Danish',
+      'Tiramisu',
+      'Brownie',
+      'Callebaut Brownie',
+      'Apple Pie'
+    ];
+    let todayEditingItem = null;
+    let todayAddPanelOpen = false;
 
     function buildProductionPlan(productsList) {
       const sumMatch = (fn) => productsList.filter(fn).reduce((a, b) => a + b.qty, 0);
@@ -3020,7 +3289,7 @@ WATER, 176, GM"></textarea>
         let gHtml = `
           <div class="today-dup-card">
             <h3>⚠️ Duplicate Order Confirmation Needed (${activeDate})</h3>
-            <p>Multiple messages were found for the same order. Select which one to count below:</p>
+            <p>The same customer sent multiple order messages on <b>${activeDate}</b> inside this zip file. Select which one to count below:</p>
         `;
         dupEntries.forEach(([custKey, msgs], idx) => {
           const msgCards = msgs.map((m, mi) => `
@@ -3094,13 +3363,31 @@ WATER, 176, GM"></textarea>
       const timers = loadTimers();
       const now = Date.now();
       const catDefs = [
-        { key: 'sourdough', title: '1. Sourdough (Country Loaf  top)' },
+        { key: 'sourdough', title: '1. Sourdough (Country Loaf first)' },
         { key: 'bread', title: '2. Breads, Buns, Rolls & Bagels' },
-        { key: 'viennoiserie', title: '3. Viennoiserie (Viennoiserie)' },
-        { key: 'dessert', title: '4. Desserts (Desserts)' }
+        { key: 'viennoiserie', title: '3. Viennoiserie' },
+        { key: 'dessert', title: '4. Desserts' }
       ];
 
-      let sumHtml = `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;font-weight:700;">💡 Tap any bread name for its scaled recipe &amp; alarm • Use <b>⏱ Timer</b> for independent parallel alarms.</div>`;
+      const hasManualEdits = !!(day.manualEdits && ((day.manualEdits.added && day.manualEdits.added.length) || (day.manualEdits.overrides && Object.keys(day.manualEdits.overrides).length)));
+      const quickOpts = TODAY_QUICK_ITEMS.map(nm => `<option value="${nm}"></option>`).join('');
+      let sumHtml = `
+        <div class="today-add-panel">
+          <div class="today-add-head">
+            <span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">💡 Tap any bread for recipe &amp; alarm • Use <b>✏️</b> to edit qty or add late orders.</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${hasManualEdits ? `<button type="button" class="today-edit-btn" id="todayResetEditsBtn">Reset Edits</button>` : ''}
+              <button type="button" class="today-add-toggle" id="todayAddToggleBtn">${todayAddPanelOpen ? '✕ Close' : '+ Add Late Order'}</button>
+            </div>
+          </div>
+          ${todayAddPanelOpen ? `
+          <div class="today-add-form">
+            <input type="text" id="todayAddItemInput" list="todayQuickItemsList" placeholder="Search or type item (e.g. Rosemary Sourdough 400g)" class="today-add-full" />
+            <datalist id="todayQuickItemsList">${quickOpts}</datalist>
+            <input type="number" id="todayAddQtyInput" min="1" max="500" value="1" aria-label="Quantity" />
+            <button type="button" class="today-add-save" id="todayAddSaveBtn">+ Add</button>
+          </div>` : ''}
+        </div>`;
       for (const cd of catDefs) {
         const items = products.filter(p => p.cat === cd.key);
         if (!items.length) continue;
@@ -3141,14 +3428,25 @@ WATER, 176, GM"></textarea>
             <div class="today-cat-item ${anyRinging ? 'alarm-ringing' : ''}" id="trow_${safeId}">
               <div class="today-item-top">
                 <button type="button" class="today-item-link" data-prod="${encodeURIComponent(JSON.stringify(it))}">
-                  <span class="today-item-name">${it.name}${hasBuf ? `<span class="today-buf-tag">+2 recipe (${it.qty + 2})</span>` : ''}</span>
+                  <span class="today-item-name">${it.name}${hasBuf ? `<span class="today-buf-tag">+2 recipe (${it.qty + 2})</span>` : ''}${it.manual ? `<span class="today-manual-badge">Edited</span>` : ''}</span>
                   <span class="today-item-sub">Tap to view recipe</span>
                 </button>
                 <div class="today-item-right">
                   <button type="button" class="today-timer-toggle ${togCls}" id="ttog_${safeId}" data-prodkey="${encodeURIComponent(it.name)}">${activeLabel}</button>
+                  <button type="button" class="today-edit-btn" data-editkey="${encodeURIComponent(it.name)}" title="Edit quantity">✏️</button>
                   <span class="today-qty-pill">${it.qty}</span>
                 </div>
               </div>
+              ${todayEditingItem === it.name ? `
+              <div class="today-edit-bar">
+                <span style="font-weight:800;">Edit Qty:</span>
+                <button type="button" class="today-qbtn" data-edstep="-1" data-edkey="${encodeURIComponent(it.name)}">−1</button>
+                <input type="number" min="0" max="999" value="${it.qty}" id="edinp_${safeId}" aria-label="New quantity" />
+                <button type="button" class="today-qbtn" data-edstep="1" data-edkey="${encodeURIComponent(it.name)}">+1</button>
+                <button type="button" class="today-add-save" style="padding:5px 10px;font-size:0.76rem;" data-edsave="${encodeURIComponent(it.name)}">Save</button>
+                <button type="button" class="today-edit-btn" style="color:#B42318;border-color:#F5C2C0;" data-eddel="${encodeURIComponent(it.name)}">Remove</button>
+                <button type="button" class="today-edit-btn" data-edcancel="1">Cancel</button>
+              </div>` : ''}
               ${isOpen ? `
               <div class="today-timer-bar">
                 <div class="today-stage-tabs">${stageTabsHtml}</div>
@@ -3170,6 +3468,110 @@ WATER, 176, GM"></textarea>
       }
       const listEl = document.getElementById('todaySummaryList');
       listEl.innerHTML = sumHtml;
+
+      const addTogBtn = document.getElementById('todayAddToggleBtn');
+      if (addTogBtn) {
+        addTogBtn.addEventListener('click', () => {
+          todayAddPanelOpen = !todayAddPanelOpen;
+          renderTodayOrderView();
+        });
+      }
+      const resetEditsBtn = document.getElementById('todayResetEditsBtn');
+      if (resetEditsBtn) {
+        resetEditsBtn.addEventListener('click', () => {
+          const latest = loadTodayState();
+          if (latest && latest.dates && latest.dates[activeDate]) {
+            delete latest.dates[activeDate].manualEdits;
+            saveTodayState(latest);
+            todayEditingItem = null;
+            showToast('Manual edits cleared');
+            renderTodayOrderView();
+          }
+        });
+      }
+      const addSaveBtn = document.getElementById('todayAddSaveBtn');
+      if (addSaveBtn) {
+        addSaveBtn.addEventListener('click', () => {
+          const nmRaw = (document.getElementById('todayAddItemInput')?.value || '').trim();
+          const qty = parseInt(document.getElementById('todayAddQtyInput')?.value || '0', 10);
+          if (!nmRaw || !qty || qty < 1) {
+            showToast('Enter an item name and valid qty');
+            return;
+          }
+          const canon = canonicalizeProduct(nmRaw, '');
+          const prodObj = canon
+            ? { name: canon.name, cat: canon.cat, sort: canon.sort, qty }
+            : { name: nmRaw, cat: 'bread', sort: 59, qty };
+          const latest = loadTodayState();
+          const dObj = latest.dates[activeDate];
+          dObj.manualEdits = dObj.manualEdits || { overrides: {}, added: [] };
+          dObj.manualEdits.added = dObj.manualEdits.added || [];
+          dObj.manualEdits.overrides = dObj.manualEdits.overrides || {};
+          // If item was previously overridden/removed, update override by adding qty
+          if (Object.prototype.hasOwnProperty.call(dObj.manualEdits.overrides, prodObj.name)) {
+            const cur = parseInt(dObj.manualEdits.overrides[prodObj.name], 10) || 0;
+            dObj.manualEdits.overrides[prodObj.name] = cur + qty;
+          } else {
+            dObj.manualEdits.added.push(prodObj);
+          }
+          saveTodayState(latest);
+          todayAddPanelOpen = false;
+          showToast(`Added ${prodObj.name} × ${qty}`);
+          renderTodayOrderView();
+        });
+      }
+      listEl.querySelectorAll('.today-edit-btn[data-editkey]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nm = decodeURIComponent(btn.dataset.editkey);
+          todayEditingItem = todayEditingItem === nm ? null : nm;
+          renderTodayOrderView();
+        });
+      });
+      listEl.querySelectorAll('[data-edcancel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          todayEditingItem = null;
+          renderTodayOrderView();
+        });
+      });
+      listEl.querySelectorAll('[data-edstep]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nm = decodeURIComponent(btn.dataset.edkey);
+          const inp = document.getElementById(`edinp_${nm.replace(/[^a-z0-9]/gi, '_')}`);
+          if (!inp) return;
+          const next = Math.max(0, (parseInt(inp.value, 10) || 0) + parseInt(btn.dataset.edstep, 10));
+          inp.value = next;
+        });
+      });
+      listEl.querySelectorAll('[data-edsave]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nm = decodeURIComponent(btn.dataset.edsave);
+          const inp = document.getElementById(`edinp_${nm.replace(/[^a-z0-9]/gi, '_')}`);
+          const next = Math.max(0, parseInt(inp?.value || '0', 10) || 0);
+          const latest = loadTodayState();
+          const dObj = latest.dates[activeDate];
+          dObj.manualEdits = dObj.manualEdits || { overrides: {}, added: [] };
+          dObj.manualEdits.overrides = dObj.manualEdits.overrides || {};
+          dObj.manualEdits.overrides[nm] = next;
+          saveTodayState(latest);
+          todayEditingItem = null;
+          showToast(next === 0 ? `Removed ${nm}` : `Updated ${nm} → ${next}`);
+          renderTodayOrderView();
+        });
+      });
+      listEl.querySelectorAll('[data-eddel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nm = decodeURIComponent(btn.dataset.eddel);
+          const latest = loadTodayState();
+          const dObj = latest.dates[activeDate];
+          dObj.manualEdits = dObj.manualEdits || { overrides: {}, added: [] };
+          dObj.manualEdits.overrides = dObj.manualEdits.overrides || {};
+          dObj.manualEdits.overrides[nm] = 0;
+          saveTodayState(latest);
+          todayEditingItem = null;
+          showToast(`Removed ${nm}`);
+          renderTodayOrderView();
+        });
+      });
 
       listEl.querySelectorAll('.today-item-link').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3463,6 +3865,7 @@ WATER, 176, GM"></textarea>
       if (!todayModalTarget) return;
       state.activeRecipeId = todayModalTarget.recipeId;
       state.variantIdx = todayModalTarget.variantIdx || 0;
+      state.flavourIdx = todayModalTarget.flavourIdx || 0;
       state.orders = todayModalTarget.qty;
       const inp = document.getElementById('orderInput');
       if (inp) inp.value = todayModalTarget.qty;
