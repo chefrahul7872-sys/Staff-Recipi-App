@@ -1627,6 +1627,48 @@
   color: #fff;
   border-color: #3B281E;
 }
+
+/* v10.0 Combined Master Dough Inline Recipe Card */
+.v100-md-card {
+  background: #FFFDF7;
+  border: 1px solid #E5C18A;
+  border-left: 4px solid #9A4B00;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.v100-md-title {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #6B3A00;
+  margin-bottom: 2px;
+}
+.v100-md-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7D5A36;
+  margin-bottom: 7px;
+}
+.v100-md-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  background: #FFF7EB;
+  border-radius: 8px;
+  padding: 7px 9px;
+  margin-bottom: 7px;
+}
+.v100-md-ing {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  color: #3B281E;
+}
+.v100-md-ing strong { font-weight: 800; }
+.mobile-bottom-nav .bottom-nav-btn {
+  padding: 6px 4px !important;
+  font-size: 0.68rem !important;
+}
 </style>
 </head>
 <body>
@@ -1817,16 +1859,20 @@
 
   <!-- MOBILE BOTTOM NAV -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-    <button class="bottom-nav-btn" id="mobTodayBtn">
-      <span style="font-size:1.2rem;">📅</span>
-      <span>Today's Order</span>
-    </button>
     <button class="bottom-nav-btn active" id="mobCalcBtn">
-      <span style="font-size:1.2rem;">🧮</span>
+      <span style="font-size:1.15rem;">🧮</span>
       <span>Calculator</span>
     </button>
+    <button class="bottom-nav-btn" id="mobTodayBtn">
+      <span style="font-size:1.15rem;">📅</span>
+      <span>Today's Order</span>
+    </button>
+    <button class="bottom-nav-btn" id="mobRoadmapBtn">
+      <span style="font-size:1.15rem;">📋</span>
+      <span>Roadmap</span>
+    </button>
     <button class="bottom-nav-btn" id="mobPrepBtn">
-      <span style="font-size:1.2rem;">📋</span>
+      <span style="font-size:1.15rem;">📝</span>
       <span>Prep (<span id="mobPrepCount">0</span>)</span>
     </button>
   </nav>
@@ -3973,6 +4019,25 @@ WATER, 176, GM"></textarea>
         sumHtml += `</div>`;
       }
       const listEl = document.getElementById('todaySummaryList');
+      const _bOrd = products.filter(p => /burger/i.test(p.name) && !/brioche/i.test(p.name)).reduce((a, b) => a + b.qty, 0);
+      const _sOrd = products.filter(p => /soft\s*roll/i.test(p.name)).reduce((a, b) => a + b.qty, 0);
+      if (_bOrd > 0 && _sOrd > 0) {
+        const _bRec = _bOrd + 2, _sRec = _sOrd + 2;
+        const _bRecipe = recipes.find(r => r.id === 'burger-bun');
+        const _cg = _bRec * 117 + _sRec * 40;
+        const _by = (_bRecipe && _bRecipe.variants && _bRecipe.variants[0] && _bRecipe.variants[0].baseYield) ? _bRecipe.variants[0].baseYield : 9;
+        const _mult = (_cg / 117) / _by;
+        const _ings = (_bRecipe && _bRecipe.variants && _bRecipe.variants[0] ? _bRecipe.variants[0].ingredients : []).map(ing => {
+          const val = ing.qty * _mult;
+          const txt = val >= 10 ? Math.round(val * 10) / 10 : Math.round(val * 100) / 100;
+          return `<div class="v100-md-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
+        }).join('');
+        sumHtml += `<div class="v100-md-card">
+          <div class="v100-md-title">If you choose to mix together — Burger Buns + Soft Rolls</div>
+          <div class="v100-md-sub">${_bRec} Burger Buns (${_bOrd}+2, 117g) + ${_sRec} Soft Rolls (${_sOrd}+2, 40g) = <b>${_cg} g</b> total dough</div>
+          <div class="v100-md-grid">${_ings}</div>
+        </div>`;
+      }
       listEl.innerHTML = sumHtml;
 
       const addTogBtn = document.getElementById('todayAddToggleBtn');
@@ -4394,13 +4459,26 @@ WATER, 176, GM"></textarea>
       if (burgerRec > 0 && softRec > 0) {
         const bProd = findProd(p => /burger/i.test(p.name) && !/brioche/i.test(p.name));
         const sProd = findProd(p => /soft\s*roll/i.test(p.name));
+        const bRecipe = recipes.find(r => r.id === 'burger-bun');
         const combGrams = burgerRec * 117 + softRec * 40;
-        const combBunsEquiv = Math.max(1, Math.round((combGrams / 117) * 10) / 10);
-        const combProd = { name: `Burger Buns + Soft Rolls (Master Dough)`, cat: 'bread', sort: 39, qty: combBunsEquiv, _masterComb: true, _combGrams: combGrams };
-        masterDoughHtml = `<div class="v99-md-row">
-          <button type="button" class="v99-md-btn" data-wprod="${encodeURIComponent(JSON.stringify(bProd))}">Burger Buns (${burgerRec})</button>
-          <button type="button" class="v99-md-btn" data-wprod="${encodeURIComponent(JSON.stringify(sProd))}">Soft Rolls (${softRec})</button>
-          <button type="button" class="v99-md-btn combined" data-mdcomb="${encodeURIComponent(JSON.stringify(combProd))}">Burger + Soft Rolls</button>
+        const combBunsEquiv = Math.max(1, Math.round((combGrams / 117) * 100) / 100);
+        const baseYield = (bRecipe && bRecipe.variants && bRecipe.variants[0] && bRecipe.variants[0].baseYield) ? bRecipe.variants[0].baseYield : 9;
+        const mult = combBunsEquiv / baseYield;
+        const combIngHtml = (bRecipe && bRecipe.variants && bRecipe.variants[0] ? bRecipe.variants[0].ingredients : []).map(ing => {
+          const val = ing.qty * mult;
+          const txt = val >= 10 ? Math.round(val * 10) / 10 : Math.round(val * 100) / 100;
+          return `<div class="v100-md-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
+        }).join('');
+        const combProd = { name: 'Burger Buns + Soft Rolls (Master Dough)', cat: 'bread', sort: 39, qty: combBunsEquiv, _masterComb: true, _combGrams: combGrams };
+        masterDoughHtml = `<div class="v100-md-card">
+          <div class="v100-md-title">If you choose to mix together — Burger Buns + Soft Rolls</div>
+          <div class="v100-md-sub">${burgerRec} Burger Buns (${burgerOrd}+2, 117g) + ${softRec} Soft Rolls (${softOrd}+2, 40g) = <b>${combGrams} g</b> total dough</div>
+          <div class="v100-md-grid">${combIngHtml}</div>
+          <div class="v99-md-row">
+            <button type="button" class="v99-md-btn" data-wprod="${encodeURIComponent(JSON.stringify(bProd))}">Burger Buns (${burgerRec})</button>
+            <button type="button" class="v99-md-btn" data-wprod="${encodeURIComponent(JSON.stringify(sProd))}">Soft Rolls (${softRec})</button>
+            <button type="button" class="v99-md-btn combined" data-mdcomb="${encodeURIComponent(JSON.stringify(combProd))}">Open Combined Popup</button>
+          </div>
         </div>`;
       }
       bowlHtml += stepHtml({
