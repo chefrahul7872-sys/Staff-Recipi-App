@@ -1584,6 +1584,49 @@
   cursor: pointer;
 }
 .v97-tplay:hover { background: #1B5E20; }
+
+/* v9.9 Compact Weigh Pills & 3-Option Master Dough */
+.v97-weigh-list {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin-top: 5px !important;
+}
+.v97-weigh-btn {
+  width: auto !important;
+  padding: 4px 8px !important;
+  font-size: 0.72rem !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+.v97-weigh-btn span.arrow {
+  display: none !important;
+}
+.v99-md-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+.v99-md-btn {
+  background: #FFF7EB;
+  border: 1px solid #E5C18A;
+  color: #6B3A00;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v99-md-btn:hover { background: #FFEDD1; }
+.v99-md-btn.combined {
+  background: #3B281E;
+  color: #fff;
+  border-color: #3B281E;
+}
 </style>
 </head>
 <body>
@@ -1599,6 +1642,7 @@
       <div class="header-actions">
         <div class="nav-tabs" role="tablist">
           <button class="nav-tab" id="tabTodayBtn" role="tab" aria-selected="false">📅 Today's Order</button>
+      <button class="nav-tab" id="tabRoadmapBtn" role="tab" aria-selected="false">📋 Roadmap</button>
           <button class="nav-tab active" id="tabCalcBtn" role="tab" aria-selected="true">Calculator</button>
           <button class="nav-tab" id="tabPrepBtn" role="tab" aria-selected="false">
             Prep List <span class="badge" id="prepBadge">0</span>
@@ -1871,9 +1915,6 @@ WATER, 176, GM"></textarea>
         <span style="font-size:1.15rem;">⏰</span>
         <input type="number" id="todayRmAlarmMin" min="1" max="600" value="30" aria-label="Alarm minutes" />
         <span style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">min</span>
-        <button type="button" class="today-qbtn" id="todayRmSub5">−5</button>
-        <button type="button" class="today-qbtn" id="todayRmAdd5">+5</button>
-        <button type="button" class="today-qbtn" id="todayRmAdd10">+10</button>
         <button type="button" class="today-tbtn start" id="todayRmAlarmStartBtn">▶ Start Alarm</button>
         <button type="button" class="today-ics-btn" id="todayRmIcsBtn" title="Save lock-screen notification">📱 Lock-Screen</button>
       </div>
@@ -3917,7 +3958,7 @@ WATER, 176, GM"></textarea>
                 <div class="today-stage-tabs">${stageTabsHtml}</div>
                 <input type="number" min="1" max="600" value="${tState && tState.setMin ? tState.setMin : defMin}" id="tmin_${safeStageId}" aria-label="Minutes" ${tState && tState.running ? 'disabled' : ''} />
                 <span style="font-weight:700;color:var(--text-muted);">min</span>
-                ${tState && tState.running ? '' : `<button type="button" class="today-qbtn" data-tadd="5" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">+5</button><button type="button" class="today-qbtn" data-tadd="10" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">+10</button>`}
+                
                 <span class="today-timer-display" id="tdisp_${safeStageId}">${formatTimerMMSS(remSec)}</span>
                 ${tState && tState.ringing
                   ? `<button type="button" class="today-tbtn stop-alarm" data-tact="stop" data-prodkey="${encodeURIComponent(it.name)}" data-stage="${selStage}">🔕 Stop</button>`
@@ -4350,12 +4391,18 @@ WATER, 176, GM"></textarea>
       sideItems.forEach(p => weighItems.push(weighRow(wIdx++, `${p.name} (${p.qty})`, p)));
 
       let masterDoughHtml = '';
-      if (burgerRec > 0 || softRec > 0) {
-        const totalG = burgerRec * 117 + softRec * 40;
-        const mult = (totalG / 1069).toFixed(2);
-        masterDoughHtml = `<div class="v97-master-box">🥣 Combined Master Dough: ${burgerRec > 0 ? `${burgerRec} Burger × 117g` : ''}${burgerRec > 0 && softRec > 0 ? ' + ' : ''}${softRec > 0 ? `${softRec} Soft Roll × 40g` : ''} = <b>${totalG} g total</b> (${mult}× base batch)</div>`;
+      if (burgerRec > 0 && softRec > 0) {
+        const bProd = findProd(p => /burger/i.test(p.name) && !/brioche/i.test(p.name));
+        const sProd = findProd(p => /soft\s*roll/i.test(p.name));
+        const combGrams = burgerRec * 117 + softRec * 40;
+        const combBunsEquiv = Math.max(1, Math.round((combGrams / 117) * 10) / 10);
+        const combProd = { name: `Burger Buns + Soft Rolls (Master Dough)`, cat: 'bread', sort: 39, qty: combBunsEquiv, _masterComb: true, _combGrams: combGrams };
+        masterDoughHtml = `<div class="v99-md-row">
+          <button type="button" class="v99-md-btn" data-wprod="${encodeURIComponent(JSON.stringify(bProd))}">Burger Buns (${burgerRec})</button>
+          <button type="button" class="v99-md-btn" data-wprod="${encodeURIComponent(JSON.stringify(sProd))}">Soft Rolls (${softRec})</button>
+          <button type="button" class="v99-md-btn combined" data-mdcomb="${encodeURIComponent(JSON.stringify(combProd))}">Burger + Soft Rolls</button>
+        </div>`;
       }
-
       bowlHtml += stepHtml({
         id: 'scale_all',
         title: tPlan('Weigh recipes in order (tap to open)', 'ঠিক এই ক্রমে রেসিপি ওজন করুন (ট্যাপ করে দেখুন)', 'इसी क्रम में रेसिपी तौलें (टैप करके देखें)'),
@@ -4622,10 +4669,28 @@ WATER, 176, GM"></textarea>
           showToast(`${onTime ? '✅' : '⚠️'} Re-make ${lbl}: start now → ready ${fmtMin(readyAt)}`);
         });
       });
-      planContainer.querySelectorAll('.v97-weigh-btn[data-wprod]').forEach(btn => {
+      planContainer.querySelectorAll('[data-wprod]').forEach(btn => {
         btn.addEventListener('click', () => {
           const prod = JSON.parse(decodeURIComponent(btn.dataset.wprod));
           openTodayRecipeModal(prod);
+        });
+      });
+      planContainer.querySelectorAll('[data-mdcomb]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const meta = JSON.parse(decodeURIComponent(btn.dataset.mdcomb));
+          const bRecipe = recipes.find(r => r.id === 'burger-bun');
+          if (!bRecipe) { showToast('Burger Bun recipe not found'); return; }
+          const vIdx = 0;
+          const variant = bRecipe.variants[vIdx];
+          const baseDoughG = (variant.baseYield || 9) * 117;
+          const targetEquiv = Math.max(1, Math.round((meta._combGrams / 117) * 100) / 100);
+          todayModalContext = { prod: { name: 'Burger Buns + Soft Rolls', qty: targetEquiv }, recipe: bRecipe, variant, vIdx, fIdx: 0, targetQty: targetEquiv, hasBuf: false };
+          document.getElementById('todayRmTitle').textContent = 'Burger Buns + Soft Rolls';
+          document.getElementById('todayRmSub').textContent = `${burgerRec} Burger + ${softRec} Soft Rolls • Combined Master Dough`;
+          const bi = document.getElementById('todayRmBatchInput');
+          if (bi) bi.value = Math.round(targetEquiv);
+          renderTodayModalIngredients(targetEquiv);
+          document.getElementById('todayRecipeModalBg').classList.remove('hidden');
         });
       });
       planContainer.querySelectorAll('.v97-tplay').forEach(btn => {
@@ -4669,9 +4734,9 @@ WATER, 176, GM"></textarea>
     document.getElementById('todayRmDiv2').addEventListener('click', () => todayModalContext && setBatchQty(Math.ceil(todayModalContext.targetQty / 2)));
     document.getElementById('todayRmDiv3').addEventListener('click', () => todayModalContext && setBatchQty(Math.ceil(todayModalContext.targetQty / 3)));
     document.getElementById('todayRmDiv4').addEventListener('click', () => todayModalContext && setBatchQty(Math.ceil(todayModalContext.targetQty / 4)));
-    document.getElementById('todayRmSub5').addEventListener('click', () => adjustModalMin(-5));
-    document.getElementById('todayRmAdd5').addEventListener('click', () => adjustModalMin(5));
-    document.getElementById('todayRmAdd10').addEventListener('click', () => adjustModalMin(10));
+    document.getElementById('todayRmSub5')?.addEventListener('click', () => adjustModalMin(-5));
+    document.getElementById('todayRmAdd5')?.addEventListener('click', () => adjustModalMin(5));
+    document.getElementById('todayRmAdd10')?.addEventListener('click', () => adjustModalMin(10));
     document.querySelectorAll('#todayRmStageTabs .today-stage-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         todayModalStage = btn.dataset.mstage;
@@ -4736,1072 +4801,21 @@ WATER, 176, GM"></textarea>
       if (typeof renderCalculator === 'function') renderCalculator();
     });
 
-    document.getElementById('tabTodayBtn').addEventListener('click', () => switchTab('today'));
-    document.getElementById('mobTodayBtn').addEventListener('click', () => switchTab('today'));
-    document.getElementById('topTodayBannerBtn').addEventListener('click', () => switchTab('today'));
-    document.getElementById('todayDateSelect').addEventListener('change', (e) => {
-      const data = loadTodayState();
-      if (!data) return;
-      data.selectedDate = e.target.value;
-      saveTodayState(data);
-      renderTodayOrderView();
+    document.getElementById('tabTodayBtn').addEventListener('click', () => {
+      localStorage.setItem('bakery_today_subtab_v97', 'orders');
+      switchTab('today');
+      if (typeof renderTodayOrderView === 'function') renderTodayOrderView();
     });
-    document.getElementById('todayClearBtn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_TODAY);
-      document.getElementById('todayUploadStatus').textContent = '';
-      renderTodayOrderView();
-    });
-    document.getElementById('todayZipInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const status = document.getElementById('todayUploadStatus');
-      status.textContent = 'Reading file...';
-      try {
-        const text = await extractTextFromZip(file);
-        const dates = parseWhatsAppOrders(text);
-        const keys = Object.keys(dates).sort().reverse();
-        if (!keys.length) throw new Error('No valid order dates found.');
-        saveTodayState({ fileName: file.name, selectedDate: keys[0], dates });
-        renderTodayOrderView();
-        showToast(`${keys[0]} orders loaded!`);
-      } catch (err) {
-        status.textContent = '❌ Error: ' + (err && err.message ? err.message : String(err));
-      } finally {
-        e.target.value = '';
-      }
-    });
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').then((reg) => {
-        setInterval(() => reg.update(), 5 * 60 * 1000);
-      }).catch(() => {});
-      let swReloading = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!swReloading) { swReloading = true; window.location.reload(); }
-      });
-    }
-    syncAlarmSound();
-
-    // Init
-    renderCategories();
-    renderRecipeList();
-    renderCalculator();
-    renderPrepList();
-  </script>
-</body>\n</html>';
-        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'bakery_staff_app.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Staff App downloaded! Share it on WhatsApp.');
-      } catch (e) {
-        showToast('Could not export Staff App');
-      }
-    });
-
-
-    // === TODAY'S ORDER (Today's Order) — v8.1 (DUPLICATE GATE + CLICKABLE RECIPES +2 + PARALLEL TIMERS) ===
-    const STORAGE_TODAY = 'bakery_today_order_v2';
-    const STORAGE_TIMERS = 'bakery_today_timers_v1';
-    let todayActiveAlarmInterval = null;
-    let todayAudioCtx = null;
-    let todayModalTarget = null;
-    let todayExpandedTimers = {};
-
-    function getAudioCtx() {
-      if (!todayAudioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) todayAudioCtx = new AC();
-      }
-      if (todayAudioCtx && todayAudioCtx.state === 'suspended') {
-        todayAudioCtx.resume().catch(() => {});
-      }
-      return todayAudioCtx;
-    }
-
-    function playBeepBurst() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      for (let i = 0; i < 3; i++) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(880, now + i * 0.22);
-        gain.gain.setValueAtTime(0.18, now + i * 0.22);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.16);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + i * 0.22);
-        osc.stop(now + i * 0.22 + 0.17);
-      }
-    }
-
-    function loadTimers() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_TIMERS) || '{}'); } catch (e) { return {}; }
-    }
-    function saveTimers(obj) {
-      try { localStorage.setItem(STORAGE_TIMERS, JSON.stringify(obj)); } catch (e) {}
-    }
-
-    function getDefaultTimerMinutes(prodName) {
-      const s = prodName.toLowerCase();
-      if (/shokupan/.test(s)) return 75;
-      if (/brioche.*bread/.test(s)) return 75;
-      if (/brioche/.test(s)) return 65;
-      if (/multigrain.*flour|gluten/.test(s)) return 60;
-      if (/veg\s*burger|burger/.test(s)) return 35;
-      if (/soft\s*roll/.test(s)) return 22;
-      if (/french/.test(s)) return 18;
-      if (/bagel/.test(s)) return 30;
-      if (/focaccia/.test(s)) return 35;
-      if (/croissant|pain\s*au/.test(s)) return 25;
-      if (/danish|cinnamon\s*roll/.test(s)) return 20;
-      if (/baguette/.test(s)) return 30;
-      if (/sourdough|country\s*loaf/.test(s)) return 30;
-      return 30;
-    }
-
-    function isPlusTwoBufferProduct(prodName) {
-      return /^(Veg Burger Buns|Burger Buns|Brioche Burger Buns|Soft Rolls)$/i.test(prodName);
-    }
-
-    function getRecipeQtyWithBuffer(prod) {
-      return isPlusTwoBufferProduct(prod.name) ? prod.qty + 2 : prod.qty;
-    }
-
-    function mapOrderToRecipeId(prodName) {
-      const s = prodName.toLowerCase();
-      if (/black\s*wheat.*sourdough/.test(s)) return { id: 'black-wheat-sourdough', variantMatch: /700/.test(s) ? '700' : '400' };
-      if (/tinned\s*sourdough/.test(s)) return { id: 'tin-sourdough', variantMatch: '' };
-      if (/country\s*loaf|sourdough/.test(s)) return { id: 'country-loaf', variantMatch: /700/.test(s) ? '700' : '400' };
-      if (/focaccia/.test(s)) return { id: 'focaccia', variantMatch: '' };
-      if (/shokupan/.test(s)) return { id: 'shokupan', variantMatch: '' };
-      if (/multigrain\s*flour\s*bread/.test(s)) return { id: 'multigrain-bread', variantMatch: '' };
-      if (/gluten.?free/.test(s)) return { id: 'gluten-free-bread', variantMatch: '' };
-      if (/baguette/.test(s)) return { id: 'baguette', variantMatch: '' };
-      if (/brioche.*bun/.test(s)) return { id: 'brioche-bun', variantMatch: '' };
-      if (/veg\s*burger|burger/.test(s)) return { id: 'burger-bun', variantMatch: '' };
-      if (/soft\s*roll/.test(s)) return { id: 'soft-roll', variantMatch: '' };
-      if (/french\s*loaf|hot\s*dog/.test(s)) return { id: 'hot-dog-french-loaf', variantMatch: '' };
-      if (/bagel/.test(s)) return { id: 'bagel', variantMatch: '' };
-      if (/pita/.test(s)) return { id: 'pita-dough', variantMatch: '' };
-      if (/croissant|pain\s*au/.test(s)) return { id: 'croissant', variantMatch: '' };
-      if (/danish/.test(s)) return { id: 'danish', variantMatch: '' };
-      if (/bambolini|doughnut/.test(s)) return { id: 'bomboloni', variantMatch: '' };
-      if (/biscotti/.test(s)) return { id: 'chocolate-biscotti', variantMatch: '' };
-      if (/chocolate\s*tart/.test(s)) return { id: 'chocolate-tart', variantMatch: '' };
-      if (/blueberry\s*tart/.test(s)) return { id: 'blueberry-tart', variantMatch: '' };
-      if (/tiramisu/.test(s)) return { id: 'tiramisu', variantMatch: '' };
-      if (/brownie/.test(s)) return { id: 'regular-brownie', variantMatch: '' };
-      return null;
-    }
-
-    function openTodayRecipeModal(prod) {
-      const mapping = mapOrderToRecipeId(prod.name);
-      const modalBg = document.getElementById('todayRecipeModalBg');
-      const titleEl = document.getElementById('todayRmTitle');
-      const subEl = document.getElementById('todayRmSub');
-      const bodyEl = document.getElementById('todayRmBody');
-      const calcBtn = document.getElementById('todayRmOpenCalcBtn');
-
-      const hasBuf = isPlusTwoBufferProduct(prod.name);
-      const targetQty = getRecipeQtyWithBuffer(prod);
-      titleEl.textContent = prod.name;
-      subEl.textContent = hasBuf
-        ? `Order: ${prod.qty} pcs → Recipe: ${targetQty} pcs (+2 extra)`
-        : `Order & Recipe: ${targetQty} pcs`;
-
-      if (!mapping) {
-        bodyEl.innerHTML = `<div style="padding:14px 0;color:var(--text-muted);font-size:0.9rem;">No separate recipe found in Calculator for this item.</div>`;
-        calcBtn.style.display = 'none';
-        todayModalTarget = null;
-        modalBg.classList.remove('hidden');
-        return;
-      }
-
-      const recipe = (typeof recipes !== 'undefined' ? recipes : []).find(r => r.id === mapping.id);
-      if (!recipe) {
-        bodyEl.innerHTML = `<div style="padding:14px 0;color:var(--text-muted);font-size:0.9rem;">Recipe not found.</div>`;
-        calcBtn.style.display = 'none';
-        todayModalTarget = null;
-        modalBg.classList.remove('hidden');
-        return;
-      }
-
-      let vIdx = 0;
-      if (mapping.variantMatch && recipe.variants && recipe.variants.length > 1) {
-        const found = recipe.variants.findIndex(v => (v.label || '').includes(mapping.variantMatch));
-        if (found !== -1) vIdx = found;
-      }
-      const variant = recipe.variants[vIdx] || recipe.variants[0];
-      const baseYield = variant.baseYield || 1;
-      const mult = targetQty / baseYield;
-
-      const rowsHtml = variant.ingredients.map(ing => {
-        const scaled = ing.qty * mult;
-        const txt = scaled >= 10 ? Math.round(scaled * 10) / 10 : Math.round(scaled * 100) / 100;
-        return `<div class="today-rm-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
-      }).join('');
-
-      bodyEl.innerHTML = `
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;font-weight:700;">
-          ${recipe.name} • ${variant.label} (${mult.toFixed(2)}× batch)
-        </div>
-        ${rowsHtml}
-        ${recipe.note ? `<div style="margin-top:10px;padding:8px 10px;background:#FAF5EE;border-radius:8px;font-size:0.8rem;color:#5A4638;">💡 ${recipe.note}</div>` : ''}
-      `;
-      calcBtn.style.display = 'inline-flex';
-      todayModalTarget = { recipeId: recipe.id, variantIdx: vIdx, qty: targetQty };
-      const am = document.getElementById('todayRmAlarmMin');
-      todayModalStage = 'Proofing'; document.querySelectorAll('#todayRmStageTabs .today-stage-tab').forEach(b => b.classList.toggle('active', b.dataset.mstage === 'Proofing')); if (am) am.value = getStageDefaultMinutes(prod.name, 'Proofing');
-      modalBg.classList.remove('hidden');
-    }
-
-    function requestNotifPerm() {
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission().catch(() => {});
-      }
-    }
-
-    function showNativeTimerNotification(breadName, mins) {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        const opts = {
-          body: `${mins} min complete!`,
-          vibrate: [300, 150, 300, 150, 400],
-          requireInteraction: true,
-          tag: 'bakery-timer-' + breadName
-        };
-        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-          navigator.serviceWorker.ready.then(reg => reg.showNotification(`🔔 ${breadName}`, opts)).catch(() => {
-            try { new Notification(`🔔 ${breadName}`, opts); } catch (e) {}
-          });
-        } else {
-          try { new Notification(`🔔 ${breadName}`, opts); } catch (e) {}
-        }
-      }
-    }
-
-    function downloadLockScreenIcs(breadName, mins) {
-      const start = new Date(Date.now() + mins * 60 * 1000);
-      const end = new Date(start.getTime() + 5 * 60 * 1000);
-      const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-      const ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Bakery Recipe App//Timer//EN',
-        'BEGIN:VEVENT',
-        `UID:${Date.now()}@bakery-timer`,
-        `DTSTAMP:${fmt(new Date())}`,
-        `DTSTART:${fmt(start)}`,
-        `DTEND:${fmt(end)}`,
-        `SUMMARY:🔔 ${breadName} — ${mins} min complete!`,
-        'BEGIN:VALARM',
-        'TRIGGER:PT0M',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:${breadName} (${mins} min proofing/mixing finished)`,
-        'END:VALARM',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${breadName.replace(/[^a-z0-9]/gi, '_')}_${mins}min.ics`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Calendar alarm file ready — open it and tap Save!');
-    }
-
-    function formatTimerMMSS(sec) {
-      const s = Math.max(0, Math.ceil(sec));
-      const mm = Math.floor(s / 60);
-      const ss = s % 60;
-      return `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
-    }
-
-    function syncAlarmSound() {
-      const timers = loadTimers();
-      const ringingEntries = Object.entries(timers).filter(([_, t]) => t.ringing);
-      const fsEl = document.getElementById('todayFsAlarm');
-      if (ringingEntries.length > 0) {
-        if (fsEl) {
-          const [bName, bObj] = ringingEntries[0];
-          document.getElementById('todayFsAlarmTitle').textContent = formatTimerLabel(bName);
-          document.getElementById('todayFsAlarmSub').textContent = `${bObj.setMin || ''} min complete!${ringingEntries.length > 1 ? ` (+${ringingEntries.length - 1} more)` : ''}`;
-          fsEl.classList.remove('hidden');
-        }
-        if (!todayActiveAlarmInterval) {
-          playBeepBurst();
-          todayActiveAlarmInterval = setInterval(playBeepBurst, 1500);
-        }
-      } else {
-        if (fsEl) fsEl.classList.add('hidden');
-        if (todayActiveAlarmInterval) {
-          clearInterval(todayActiveAlarmInterval);
-          todayActiveAlarmInterval = null;
-        }
-      }
-    }
-
-    function updateTimerDOM() {
-      const timers = loadTimers();
-      const now = Date.now();
-      let changed = false;
-      for (const key of Object.keys(timers)) {
-        const t = timers[key];
-        if (t.running && t.endTime <= now) {
-          t.running = false;
-          t.remainingSec = 0;
-          t.ringing = true;
-          changed = true;
-          showNativeTimerNotification(formatTimerLabel(key), t.setMin || getStageDefaultMinutes(key.split('::')[0], key.split('::')[1] || 'Proofing'));
-        }
-        const safeId = key.replace(/[^a-z0-9]/gi, '_');
-        const disp = document.getElementById(`tdisp_${safeId}`);
-        const tog = document.getElementById(`ttog_${safeId}`);
-        const row = document.getElementById(`trow_${safeId}`);
-        const rem = t.running ? Math.max(0, (t.endTime - now) / 1000) : (t.remainingSec || 0);
-        const label = formatTimerMMSS(rem);
-        if (disp) disp.textContent = label;
-        if (tog) {
-          if (t.ringing) {
-            tog.textContent = '🔔 Close';
-            tog.className = 'today-timer-toggle done';
-          } else if (t.running) {
-            tog.textContent = `⏱ ${label}`;
-            tog.className = 'today-timer-toggle running';
-          } else {
-            tog.textContent = '⏱ Timer';
-            tog.className = 'today-timer-toggle';
-          }
-        }
-        if (row) row.classList.toggle('alarm-ringing', !!t.ringing);
-      }
-      if (changed) {
-        saveTimers(timers);
-        syncAlarmSound();
-        // Re-render open bar buttons so "Close" appears immediately
-        if (document.getElementById('todayView') && !document.getElementById('todayView').classList.contains('hidden')) {
-          renderTodayOrderView();
-        }
-      }
-    }
-    setInterval(updateTimerDOM, 1000);
-
-    async function extractTextFromZip(file) {
-      if (file.name.toLowerCase().endsWith('.txt')) {
-        return await file.text();
-      }
-      const buf = new Uint8Array(await file.arrayBuffer());
-      const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-      let pos = 0;
-      const candidates = [];
-      const dec = new TextDecoder('utf-8');
-      while (pos + 30 <= buf.length) {
-        const sig = dv.getUint32(pos, true);
-        if (sig !== 0x04034b50) break;
-        const method = dv.getUint16(pos + 8, true);
-        const compSize = dv.getUint32(pos + 18, true);
-        const nameLen = dv.getUint16(pos + 26, true);
-        const extraLen = dv.getUint16(pos + 28, true);
-        const name = dec.decode(buf.subarray(pos + 30, pos + 30 + nameLen));
-        const dataStart = pos + 30 + nameLen + extraLen;
-        let dataEnd = dataStart + compSize;
-        if (compSize === 0 && (dv.getUint16(pos + 6, true) & 0x08)) {
-          let scan = dataStart;
-          while (scan + 4 <= buf.length && dv.getUint32(scan, true) !== 0x04034b50 && dv.getUint32(scan, true) !== 0x02014b50) scan++;
-          dataEnd = scan;
-        }
-        if (name.toLowerCase().endsWith('.txt') && !name.startsWith('__MACOSX')) {
-          const slice = buf.subarray(dataStart, Math.min(dataEnd, buf.length));
-          candidates.push({ name, method, slice });
-        }
-        pos = dataEnd;
-      }
-      if (!candidates.length) throw new Error('No chat.txt found inside the ZIP file.');
-      candidates.sort((a, b) => (a.name.toLowerCase().includes('chat') ? -1 : 1));
-      const target = candidates[0];
-      if (target.method === 0) return dec.decode(target.slice);
-      if (target.method === 8) {
-        if (typeof DecompressionStream === 'undefined') {
-          throw new Error('Browser does not support ZIP extraction — please upload chat.txt directly.');
-        }
-        const ds = new DecompressionStream('deflate-raw');
-        const writer = ds.writable.getWriter();
-        writer.write(target.slice);
-        writer.close();
-        const outBuf = await new Response(ds.readable).arrayBuffer();
-        return dec.decode(new Uint8Array(outBuf));
-      }
-      throw new Error('Unsupported ZIP compression.');
-    }
-
-    function normalizeOrderDate(raw) {
-      const m = raw.trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-      if (!m) return null;
-      let dd = parseInt(m[1], 10), mm = parseInt(m[2], 10), yy = parseInt(m[3], 10);
-      if (yy < 100) yy += 2000;
-      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
-      return `${yy}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
-    }
-
-    function canonicalizeProduct(rawLine, custKey) {
-      const s = rawLine.toLowerCase().replace(/\s+/g, ' ').trim();
-      const has400 = /400\s*(g|gm|gms|gram)?/.test(s);
-      const has700 = /700\s*(g|gm|gms|gram)?/.test(s);
-      if (/country\s*loaf/.test(s)) {
-        if (has400) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
-        if (has700) return { name: 'Country Loaf Sourdough 700gms', cat: 'sourdough', sort: 2 };
-        if (custKey && /shelf|artth|taza|salad|nirali/.test(custKey)) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
-        return { name: 'Country Loaf Sourdough 700gms', cat: 'sourdough', sort: 2 };
-      }
-      if (/multigrain.*(sourdough|sour\s*dough)/.test(s)) {
-        return has700
-          ? { name: 'Multigrain Sourdough 700gms', cat: 'sourdough', sort: 10 }
-          : { name: 'Multigrain Seed Sourdough 400gms', cat: 'sourdough', sort: 9 };
-      }
-      if (/cranberry/.test(s)) {
-        return has700
-          ? { name: 'Cranberry & Walnut Sourdough 700gms', cat: 'sourdough', sort: 12 }
-          : { name: 'Cranberry & Walnut Sourdough 400gms', cat: 'sourdough', sort: 11 };
-      }
-      if (/black\s*wheat.*(sourdough|loaf)?/.test(s) && !/focaccia/.test(s)) {
-        return has700
-          ? { name: 'Black Wheat Sourdough 700gms', cat: 'sourdough', sort: 14 }
-          : { name: 'Black Wheat Sourdough 400gms', cat: 'sourdough', sort: 13 };
-      }
-      if (/rosemary|kalamata/.test(s)) {
-        return has700
-          ? { name: 'Rosemary & Kalamata Olive Sourdough 700gms', cat: 'sourdough', sort: 16 }
-          : { name: 'Rosemary & Kalamata Olive Sourdough 400gms', cat: 'sourdough', sort: 15 };
-      }
-      if (/jalapeno|jalapeño/.test(s)) {
-        return has700
-          ? { name: 'Fresh Jalapeños & Cheddar Sourdough 700gms', cat: 'sourdough', sort: 18 }
-          : { name: 'Fresh Jalapeños & Cheddar Sourdough 400gms', cat: 'sourdough', sort: 17 };
-      }
-      if (/za'?atar|feta/.test(s)) {
-        return has700
-          ? { name: 'Olive Za’atar & Feta Sourdough 700gms', cat: 'sourdough', sort: 20 }
-          : { name: 'Olive Za’atar & Feta Sourdough 400gms', cat: 'sourdough', sort: 19 };
-      }
-      if (/corn.*pepper|mozzarella/.test(s)) {
-        return has700
-          ? { name: 'Corn Pepper & Mozzarella Sourdough 700gms', cat: 'sourdough', sort: 22 }
-          : { name: 'Corn Pepper & Mozzarella Sourdough 400gms', cat: 'sourdough', sort: 21 };
-      }
-      if (/tinned.*(sourdough|sourg)/.test(s)) return { name: 'Tinned Sourdough', cat: 'sourdough', sort: 25 };
-
-      if (/baguette/.test(s)) return { name: 'Baguette', cat: 'bread', sort: 30 };
-      if (/shoku\s*pan/.test(s)) return { name: 'Shokupan Bread 500gms', cat: 'bread', sort: 31 };
-      if (/brioche\s*bread|brioche\s*loaf/.test(s)) return { name: 'Brioche Bread 500gms', cat: 'bread', sort: 32 };
-      if (/multigrain\s*flour\s*bread/.test(s)) return { name: 'Multigrain Flour Bread 500gms', cat: 'bread', sort: 33 };
-      if (/gluten.?free/.test(s)) return { name: 'Gluten-Free Bread 350gms', cat: 'bread', sort: 34 };
-      if (/french\s*loaf/.test(s)) return { name: 'French Loaf', cat: 'bread', sort: 35 };
-      if (/brioche.*bun|brioche/.test(s)) return { name: 'Brioche Burger Buns', cat: 'bread', sort: 36 };
-      if (/veg\s*burger/.test(s)) return { name: 'Veg Burger Buns', cat: 'bread', sort: 37 };
-      if (/burger/.test(s)) return { name: 'Burger Buns', cat: 'bread', sort: 38 };
-      if (/soft\s*ro+l/.test(s)) return { name: 'Soft Rolls', cat: 'bread', sort: 39 };
-      if (/slider/.test(s)) return { name: 'Slider Buns', cat: 'bread', sort: 40 };
-      if (/hot\s*dog/.test(s)) return { name: 'Hot Dog', cat: 'bread', sort: 41 };
-      if (/korean/.test(s)) return { name: 'Korean Cream Cheese Buns', cat: 'bread', sort: 42 };
-      if (/papparoti/.test(s)) return { name: 'Papparoti', cat: 'bread', sort: 43 };
-      if (/pita/.test(s)) return { name: 'Pita Dough', cat: 'bread', sort: 44 };
-      if (/multigrain.*bagel/.test(s)) return { name: 'Multigrain Bagel', cat: 'bread', sort: 45 };
-      if (/everything.*bagel/.test(s)) return { name: 'Everything Bagel', cat: 'bread', sort: 46 };
-      if (/cinnamon.*bagel/.test(s)) return { name: 'Cinnamon Raisin Bagel', cat: 'bread', sort: 47 };
-      if (/blueberry.*bagel/.test(s)) return { name: 'Blueberry Bagel', cat: 'bread', sort: 48 };
-      if (/bagel/.test(s)) return { name: 'Plain Bagel', cat: 'bread', sort: 49 };
-      if (/confit.*focaccia|garlic.*focaccia/.test(s)) return { name: 'Confit Garlic Cherry Tomato Olive Focaccia', cat: 'bread', sort: 50 };
-      if (/caramel.*focaccia/.test(s)) return { name: 'Caramelised Onion Olive Cheddar Focaccia', cat: 'bread', sort: 51 };
-      if (/onion.*tomato.*focaccia/.test(s)) return { name: 'Onion Tomato Capsicum Focaccia', cat: 'bread', sort: 52 };
-      if (/black\s*wheat.*focaccia/.test(s)) return { name: 'Black Wheat Focaccia', cat: 'bread', sort: 53 };
-      if (/focaccia/.test(s)) return { name: 'Plain Focaccia', cat: 'bread', sort: 54 };
-
-      if (/croissant/.test(s)) return { name: 'Croissant', cat: 'viennoiserie', sort: 60 };
-      if (/pain\s*au\s*chocolat/.test(s)) return { name: 'Pain au Chocolat', cat: 'viennoiserie', sort: 61 };
-      if (/pain\s*au\s*suisse/.test(s)) return { name: 'Pain au Suisse', cat: 'viennoiserie', sort: 62 };
-      if (/cinnamon\s*roll/.test(s)) return { name: 'Cinnamon Roll', cat: 'viennoiserie', sort: 63 };
-      if (/fruit\s*danish/.test(s)) return { name: 'Fruit Danish', cat: 'viennoiserie', sort: 64 };
-      if (/strawberry.*danish/.test(s)) return { name: 'Strawberry Danish', cat: 'viennoiserie', sort: 65 };
-      if (/blueberry.*danish/.test(s)) return { name: 'Blueberry Danish', cat: 'viennoiserie', sort: 66 };
-      if (/biscoff.*danish|danish.*biscoff/.test(s)) return { name: 'Biscoff Danish', cat: 'viennoiserie', sort: 67 };
-      if (/danish\s*shell/.test(s)) return { name: 'Danish Shell', cat: 'viennoiserie', sort: 68 };
-      if (/danish/.test(s)) return { name: 'Danish', cat: 'viennoiserie', sort: 69 };
-
-      if (/tiramisu/.test(s)) return { name: 'Tiramisu', cat: 'dessert', sort: 80 };
-      if (/apple\s*pie|pot\s*pie/.test(s)) return { name: 'Apple Pie', cat: 'dessert', sort: 81 };
-      if (/biscoff.*cheesecake/.test(s)) return { name: 'Biscoff Cheesecake', cat: 'dessert', sort: 82 };
-      if (/cheesecake/.test(s)) return { name: 'Plain Cheesecake', cat: 'dessert', sort: 83 };
-      if (/chocolate\s*tart/.test(s)) return { name: 'Chocolate Tart', cat: 'dessert', sort: 84 };
-      if (/lemon\s*tart/.test(s)) return { name: 'Lemon Tart', cat: 'dessert', sort: 85 };
-      if (/blueberry\s*tart/.test(s)) return { name: 'Blueberry Tart', cat: 'dessert', sort: 86 };
-      if (/mango\s*tart/.test(s)) return { name: 'Mango Tart', cat: 'dessert', sort: 87 };
-      if (/biscotti/.test(s)) return { name: 'Chocolate Biscotti', cat: 'dessert', sort: 88 };
-      if (/brownie/.test(s)) return { name: 'Brownie', cat: 'dessert', sort: 89 };
-      if (/cookie/.test(s)) return { name: 'Chocolate Cookies', cat: 'dessert', sort: 90 };
-      if (/bambolini/.test(s)) return { name: 'Bambolini', cat: 'dessert', sort: 91 };
-      if (/doughnut|donut/.test(s)) return { name: 'Doughnut', cat: 'dessert', sort: 92 };
-      if (/christmas\s*box/.test(s)) return { name: 'Christmas box', cat: 'viennoiserie', sort: 75 };
-      return null;
-    }
-
-    function extractQtyAndClean(line) {
-      let clean = line.replace(/\b\d{3,4}\s*(g|gm|gms|gram|grams|ml)\b/gi, ' ').trim();
-      let m = clean.match(/^(\d+)\s*(?:pcs?|pieces?|pic|pics|pkt|packet|packets|nos?|boxes?|box)?\s*[-:]?\s*(.+)$/i);
-      if (m) return { qty: parseInt(m[1], 10), text: m[2] };
-      m = clean.match(/^(.+?)\s*[-:]?\s*(\d+)\s*(?:pcs?|pieces?|pic|pics|pkt|packet|packets|nos?|boxes?|box)?$/i);
-      if (m) return { qty: parseInt(m[2], 10), text: m[1] };
-      return null;
-    }
-
-    function parseWhatsAppOrders(chatText) {
-      const msgHeaderRe = /^\[(\d{1,2}\/\d{1,2}\/\d{2,4}),\s*([^\]]+)\]\s*[^:]+:\s*(.*)$/;
-      const messages = [];
-      let cur = null;
-      for (const raw of chatText.split(/\r?\n/)) {
-        const line = raw.replace(/\u200e|\u200f/g, '');
-        const hm = line.match(msgHeaderRe);
-        if (hm) {
-          if (cur) messages.push(cur);
-          cur = { msgDate: hm[1], msgTime: hm[2], body: [hm[3]] };
-        } else if (cur) {
-          cur.body.push(line);
-        }
-      }
-      if (cur) messages.push(cur);
-
-      const byDate = {};
-      for (const msg of messages) {
-        const lines = msg.body.map(l => l.trim()).filter(Boolean);
-        if (!lines.length) continue;
-        const orderDate = normalizeOrderDate(lines[0]);
-        if (!orderDate) continue;
-        const custKey = (lines[1] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (!custKey) continue;
-        const items = [];
-        for (let i = 2; i < lines.length; i++) {
-          const parsed = extractQtyAndClean(lines[i]);
-          if (!parsed || !parsed.qty || parsed.qty > 500) continue;
-          const prod = canonicalizeProduct(lines[i], custKey);
-          if (!prod) continue;
-          items.push({ name: prod.name, cat: prod.cat, sort: prod.sort, qty: parsed.qty });
-        }
-        if (!items.length) continue;
-        if (!byDate[orderDate]) byDate[orderDate] = { groups: {}, resolved: false, choices: {} };
-        if (!byDate[orderDate].groups[custKey]) byDate[orderDate].groups[custKey] = [];
-        byDate[orderDate].groups[custKey].push({
-          ts: `${msg.msgDate} ${msg.msgTime}`,
-          items
-        });
-      }
-
-      // Mark dates with no duplicate customers as auto-resolved
-      for (const d of Object.keys(byDate)) {
-        const hasDup = Object.values(byDate[d].groups).some(arr => arr.length > 1);
-        if (!hasDup) byDate[d].resolved = true;
-      }
-      return byDate;
-    }
-
-    function aggregateProductsForDay(dayObj) {
-      const products = {};
-      const choices = dayObj.choices || {};
-      for (const custKey of Object.keys(dayObj.groups || {})) {
-        const msgs = dayObj.groups[custKey];
-        let picked = msgs;
-        if (msgs.length > 1) {
-          const ch = choices[custKey] || 'second';
-          if (ch === 'first') picked = [msgs[0]];
-          else if (ch === 'second') picked = [msgs[msgs.length - 1]];
-          else picked = msgs; // 'both'
-        }
-        for (const m of picked) {
-          for (const it of m.items) {
-            if (!products[it.name]) products[it.name] = { name: it.name, cat: it.cat, sort: it.sort, qty: 0 };
-            products[it.name].qty += it.qty;
-          }
-        }
-      }
-      return Object.values(products).sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
-    }
-
-    function buildProductionPlan(productsList) {
-      const sumMatch = (fn) => productsList.filter(fn).reduce((a, b) => a + b.qty, 0);
-      const getItems = (fn) => productsList.filter(fn);
-
-      const deckSteps = [];
-      const convSteps = [];
-      const sideSteps = [];
-
-      const baguettes = sumMatch(p => p.name === 'Baguette');
-      const sdItems = getItems(p => p.cat === 'sourdough');
-      const sd400 = sumMatch(p => p.cat === 'sourdough' && /400/.test(p.name));
-      const sd700 = sumMatch(p => p.cat === 'sourdough' && /700/.test(p.name));
-      const sdPlain = getItems(p => /Country Loaf/.test(p.name));
-      const sdOther = getItems(p => p.cat === 'sourdough' && !/Country Loaf/.test(p.name));
-
-      if (baguettes > 0) {
-        deckSteps.push({
-          cls: 'deck',
-          title: `1. Baguette (${baguettes} pcs) — Proof & Bake First`,
-          badges: [['Deck Oven', ''], ['Before Sourdough', 'bake']],
-          reason: 'Reason: Proof Baguette right after mixing sourdough and bake first so the Deck Oven frees up on time.'
-        });
-      }
-      if (sdItems.length > 0) {
-        const mixOrder = [...sdPlain, ...sdOther].map(p => `${p.name} (${p.qty})`).join(' → ');
-        const totalBatches = Math.max(1, Math.ceil((sd400 / 12) + (sd700 / 6)));
-        const moldWarn = (sd400 > 20 || sd700 > 20) ? ' ⚠️ Exceeds 20-mold limit!' : '';
-        deckSteps.push({
-          cls: 'deck',
-          title: `Sourdough Mixing & Baking — ${sd400} small (400g) + ${sd700} large (700g)${moldWarn}`,
-          badges: [['Deck Oven', ''], [`~${totalBatches} batch × 35 min = ${totalBatches * 35} min`, 'bake'], [`Molds: ${sd400}/20 & ${sd700}/20`, '']],
-          reason: `Reason: Mix in one bowl from plain to flavored/fruit (${mixOrder}) to avoid rewashing; Deck Oven fits 6 large or 12 small per 35-min batch.`
-        });
-      }
-
-      const vien = getItems(p => p.cat === 'viennoiserie' && !/Christmas box/i.test(p.name));
-      const croiss = sumMatch(p => p.name === 'Croissant' || p.name === 'Pain au Chocolat' || p.name === 'Pain au Suisse');
-      const danish = sumMatch(p => /Danish/i.test(p.name));
-      const cinn = sumMatch(p => /Cinnamon Roll/i.test(p.name));
-      const shokupan = sumMatch(p => p.name === 'Shokupan Bread 500gms');
-      const briocheLoaf = sumMatch(p => p.name === 'Brioche Bread 500gms');
-      const mgGf = sumMatch(p => /Multigrain Flour Bread|Gluten-Free/.test(p.name));
-      const briocheBun = sumMatch(p => p.name === 'Brioche Burger Buns');
-      const vegBun = sumMatch(p => p.name === 'Veg Burger Buns' || p.name === 'Burger Buns');
-      const softRoll = sumMatch(p => p.name === 'Soft Rolls');
-      const focaccia = sumMatch(p => /Focaccia/.test(p.name));
-      const bagels = sumMatch(p => /Bagel/.test(p.name));
-      const french = sumMatch(p => p.name === 'French Loaf');
-      const pita = sumMatch(p => p.name === 'Pita Dough');
-      const desserts = getItems(p => p.cat === 'dessert');
-
-      let step = 1;
-      if (vien.length > 0) {
-        convSteps.push({
-          cls: 'cool',
-          title: `${step++}. Early Dough & Butter Prep — ${vien.map(v => `${v.name} (${v.qty})`).join(', ')}`,
-          badges: [['First 2h prep + 1h shaping', 'temp']],
-          reason: 'Reason: Finish lamination and shaping early so items hit the 26°C proofer by 12:00 PM.'
-        });
-      }
-      if (shokupan > 0) {
-        convSteps.push({
-          cls: '',
-          title: `${step++}. Shokupan Bread (${shokupan} pcs)`,
-          badges: [['Proof: 75–80 min', ''], ['Big Proofer (hot water) 29–30°C', 'temp'], ['Bake: 15–25 min', 'bake']],
-          reason: 'Reason: Longest proofing time (1h 15–20m); mix and load first so it finishes ahead of shorter breads.'
-        });
-      }
-      if (briocheLoaf > 0) {
-        convSteps.push({
-          cls: '',
-          title: `${step++}. Brioche Bread (${briocheLoaf} pcs)`,
-          badges: [['Proof: ~70–80 min', ''], ['Big Proofer 29–30°C', 'temp'], ['Bake: ~25–30 min', 'bake']],
-          reason: 'Reason: Long proofing and baking time; load right after Shokupan.'
-        });
-      }
-      if (mgGf > 0) {
-        convSteps.push({
-          cls: '',
-          title: `${step++}. Multigrain / Gluten-Free Bread (${mgGf} pcs)`,
-          badges: [['Proof: 60+ min', ''], ['Big Proofer 29–30°C', 'temp'], ['Bake: 15–25 min', 'bake']],
-          reason: 'Reason: Heavy loaves take 60+ min to proof, so mix and load early.'
-        });
-      }
-      if (briocheBun > 0) {
-        const recQty = briocheBun + 2;
-        const split = recQty > 32 ? ` (Split into 2 batches: 32 + ${recQty - 32} or Big Proofer)` : '';
-        convSteps.push({
-          cls: '',
-          title: `${step++}. Brioche Burger Buns (${briocheBun} ordered → Recipe ${recQty})${split}`,
-          badges: [['Proof: 60–70 min', ''], ['Mini Proofer 29–30°C', 'mini'], ['Bake: 30 min (max)', 'bake']],
-          reason: 'Reason: 60–70 min proof and longest bake (30 min); includes +2 extra buffer.'
-        });
-      }
-      if (vegBun > 0 || softRoll > 0) {
-        const lbl = [vegBun ? `Burger/Veg Buns (${vegBun} → Recipe ${vegBun + 2})` : '', softRoll ? `Soft Rolls (${softRoll} → Recipe ${softRoll + 2})` : ''].filter(Boolean).join(' + ');
-        const totMini = (vegBun ? vegBun + 2 : 0) + (softRoll ? softRoll + 2 : 0);
-        const split = totMini > 32 ? ' (Split 2 batches or overflow to Big Proofer)' : '';
-        convSteps.push({
-          cls: '',
-          title: `${step++}. ${lbl}${split}`,
-          badges: [['Same Master Dough (+2 buffer)', 'mini'], ['Proof: Soft 20–25 min / Bun 35–40 min', ''], ['Bake: 15–16 min max', 'bake']],
-          reason: 'Reason: Both use the same master dough (Soft Roll 40g, Bun 117g) with +2 buffer; mix together and bake fast.'
-        });
-      }
-      if (focaccia > 0) {
-        convSteps.push({
-          cls: '',
-          title: `${step++}. Focaccia (${focaccia} pcs)`,
-          badges: [['Proof: 30–40 min', ''], ['Big Proofer 29–30°C', 'temp'], ['Bake: 15–25 min', 'bake']],
-          reason: 'Reason: Normally baked in Convection Oven; can use Deck Oven in emergencies if free.'
-        });
-      }
-      if (bagels > 0) {
-        convSteps.push({
-          cls: '',
-          title: `${step++}. Bagels (${bagels} pcs)`,
-          badges: [['Proof: ~30 min + poaching', ''], ['Bake: 15–25 min', 'bake']],
-          reason: 'Reason: Poached and baked hotter, so baking after soft buns saves oven temp swings.'
-        });
-      }
-      if (french > 0) {
-        convSteps.push({
-          cls: '',
-          title: `${step++}. French Loaf (${french} pcs)`,
-          badges: [['Proof: 15–20 min (fastest)', ''], ['Bake: 15–25 min', 'bake']],
-          reason: 'Reason: Proofs in just 15–20 min — easy to slot in quickly whenever space opens.'
-        });
-      }
-      if (vien.length > 0) {
-        const parts = [croiss ? `Croissant/Pain (${croiss}): Bake 20–25 min` : '', danish ? `Danish (${danish}): Bake 15–25 min` : '', cinn ? `Cinnamon Roll (${cinn}): Bake 15–25 min` : ''].filter(Boolean).join(' · ');
-        convSteps.push({
-          cls: 'cool',
-          title: `${step++}. Last (~12:00 PM) — Viennoiserie Proof & Bake`,
-          badges: [['Proofer: 26°C (last)', 'temp'], [parts || 'Bake: 15–25 min', 'bake']],
-          reason: 'Reason: Drop proofer to 26°C after all 29–30°C breads finish so butter never melts.'
-        });
-      }
-
-      if (pita > 0) {
-        sideSteps.push({
-          cls: 'no-oven',
-          title: `Pita Dough (${pita} pcs)`,
-          badges: [['Dough Prep', 'mini']],
-          reason: 'Reason: Dough prep only — does not block ovens or proofer; finish in parallel.'
-        });
-      }
-      if (desserts.length > 0) {
-        sideSteps.push({
-          cls: 'no-oven',
-          title: `Desserts (${desserts.map(d => `${d.name} (${d.qty})`).join(', ')})`,
-          badges: [['No Proofing', 'mini']],
-          reason: 'Reason: Needs no proofer — assemble or bake in parallel between oven batches.'
-        });
-      }
-      return { deckSteps, convSteps, sideSteps };
-    }
-
-    function loadTodayState() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_TODAY) || 'null'); } catch (e) { return null; }
-    }
-    function saveTodayState(obj) {
-      try { localStorage.setItem(STORAGE_TODAY, JSON.stringify(obj)); } catch (e) {}
-    }
-
-    function renderTodayOrderView() {
-      const data = loadTodayState();
-      const dupBox = document.getElementById('todayDupGateContainer');
-      const resBox = document.getElementById('todayResultsContainer');
-      const status = document.getElementById('todayUploadStatus');
-      if (!data || !data.dates || !Object.keys(data.dates).length) {
-        dupBox.classList.add('hidden');
-        resBox.classList.add('hidden');
-        return;
-      }
-
-      const dates = Object.keys(data.dates).sort().reverse();
-      const activeDate = data.dates[data.selectedDate] ? data.selectedDate : dates[0];
-      const day = data.dates[activeDate];
-      const dupEntries = Object.entries(day.groups || {}).filter(([_, msgs]) => msgs.length > 1);
-
-      // DUPLICATE ORDER CONFIRMATION GATE
-      if (dupEntries.length > 0 && !day.resolved) {
-        resBox.classList.add('hidden');
-        dupBox.classList.remove('hidden');
-        let gHtml = `
-          <div class="today-dup-card">
-            <h3>⚠️ Duplicate Order Confirmation Needed (${activeDate})</h3>
-            <p>Multiple messages were found for the same order. Select which one to count below:</p>
-        `;
-        dupEntries.forEach(([custKey, msgs], idx) => {
-          const msgCards = msgs.map((m, mi) => `
-            <div class="today-dup-msg">
-              <strong>Order #${mi + 1}</strong> (${m.ts}):<br/>
-              ${m.items.map(it => `${it.name} × <b>${it.qty}</b>`).join(', ')}
-            </div>`).join('');
-          const chosen = (day.choices && day.choices[custKey]) || 'second';
-          gHtml += `
-            <div class="today-dup-group">
-              <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">Possible Duplicate #${idx + 1}</div>
-              ${msgCards}
-              <div class="today-dup-opts">
-                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="first" ${chosen === 'first' ? 'checked' : ''} /> Keep 1st Order (#1)</label>
-                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="second" ${chosen === 'second' ? 'checked' : ''} /> Keep 2nd / Latest Order (#${msgs.length})</label>
-                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="both" ${chosen === 'both' ? 'checked' : ''} /> Separate Orders — Add Both Together</label>
-              </div>
-            </div>`;
-        });
-        gHtml += `<button type="button" class="today-confirm-btn" id="todayConfirmDupBtn">✔ Confirm & Show Order List</button></div>`;
-        dupBox.innerHTML = gHtml;
-        document.getElementById('todayConfirmDupBtn').addEventListener('click', () => {
-          const latest = loadTodayState();
-          const dObj = latest.dates[activeDate];
-          dObj.choices = dObj.choices || {};
-          dupBox.querySelectorAll('input[type="radio"]:checked').forEach(inp => {
-            dObj.choices[inp.dataset.cust] = inp.value;
-          });
-          dObj.resolved = true;
-          saveTodayState(latest);
-          renderTodayOrderView();
-        });
-        status.textContent = `Awaiting confirmation: ${activeDate}`;
-        return;
-      }
-
-      dupBox.classList.add('hidden');
-      resBox.classList.remove('hidden');
-      document.getElementById('todayFileName').textContent = data.fileName || '';
-      const sel = document.getElementById('todayDateSelect');
-      sel.innerHTML = dates.map(d => `<option value="${d}" ${d === activeDate ? 'selected' : ''}>${d}</option>`).join('');
-
-      const products = aggregateProductsForDay(day);
-      const warn = document.getElementById('todayWarnBox');
-      if (dupEntries.length > 0) {
-        warn.innerHTML = `✅ Duplicate orders confirmed. <button type="button" id="todayRecheckDupBtn" style="margin-left:6px;background:#fff;border:1px solid #E5A000;border-radius:6px;padding:2px 8px;font-weight:700;cursor:pointer;">Change</button>`;
-        warn.classList.remove('hidden');
-        document.getElementById('todayRecheckDupBtn').addEventListener('click', () => {
-          const latest = loadTodayState();
-          latest.dates[activeDate].resolved = false;
-          saveTodayState(latest);
-          renderTodayOrderView();
-        });
-      } else {
-        warn.classList.add('hidden');
-      }
-
-      const sdTot = products.filter(p => p.cat === 'sourdough').reduce((a, b) => a + b.qty, 0);
-      const brTot = products.filter(p => p.cat === 'bread').reduce((a, b) => a + b.qty, 0);
-      const vnTot = products.filter(p => p.cat === 'viennoiserie').reduce((a, b) => a + b.qty, 0);
-      const dsTot = products.filter(p => p.cat === 'dessert').reduce((a, b) => a + b.qty, 0);
-
-      document.getElementById('todayKpiRow').innerHTML = `
-        <div class="today-kpi"><div class="num">${sdTot + brTot + vnTot + dsTot}</div><div class="lbl">Total Pcs</div></div>
-        <div class="today-kpi"><div class="num">${sdTot}</div><div class="lbl">Sourdough</div></div>
-        <div class="today-kpi"><div class="num">${brTot}</div><div class="lbl">Bread / Buns</div></div>
-        <div class="today-kpi"><div class="num">${vnTot}</div><div class="lbl">Viennoiserie</div></div>
-        <div class="today-kpi"><div class="num">${dsTot}</div><div class="lbl">Desserts</div></div>
-      `;
-
-      const timers = loadTimers();
-      const now = Date.now();
-      const catDefs = [
-        { key: 'sourdough', title: '1. Sourdough (Country Loaf  top)' },
-        { key: 'bread', title: '2. Breads, Buns, Rolls & Bagels' },
-        { key: 'viennoiserie', title: '3. Viennoiserie (Viennoiserie)' },
-        { key: 'dessert', title: '4. Desserts (Desserts)' }
-      ];
-
-      let sumHtml = `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;font-weight:700;">💡 Tap any bread name for its scaled recipe &amp; alarm • Use <b>⏱ Timer</b> for independent parallel alarms.</div>`;
-      for (const cd of catDefs) {
-        const items = products.filter(p => p.cat === cd.key);
-        if (!items.length) continue;
-        const tot = items.reduce((a, b) => a + b.qty, 0);
-        sumHtml += `<div class="today-cat-card"><div class="today-cat-head"><span>${cd.title}</span><span>Total ${tot}</span></div>`;
-        for (const it of items) {
-          const safeId = it.name.replace(/[^a-z0-9]/gi, '_');
-          const hasBuf = isPlusTwoBufferProduct(it.name);
-          const tState = timers[it.name];
-          const defMin = getDefaultTimerMinutes(it.name);
-          const remSec = tState
-            ? (tState.running ? Math.max(0, (tState.endTime - now) / 1000) : (tState.remainingSec ?? defMin * 60))
-            : defMin * 60;
-          const isOpen = !!todayExpandedTimers[it.name] || (tState && (tState.running || tState.ringing));
-          const togCls = tState && tState.ringing ? 'done' : (tState && tState.running ? 'running' : '');
-          const togTxt = tState && tState.ringing ? '🔔 Close' : (tState && tState.running ? `⏱ ${formatTimerMMSS(remSec)}` : '⏱ Timer');
-
-          sumHtml += `
-            <div class="today-cat-item ${tState && tState.ringing ? 'alarm-ringing' : ''}" id="trow_${safeId}">
-              <div class="today-item-top">
-                <button type="button" class="today-item-link" data-prod="${encodeURIComponent(JSON.stringify(it))}">
-                  <span class="today-item-name">${it.name}${hasBuf ? `<span class="today-buf-tag">+2 recipe (${it.qty + 2})</span>` : ''}</span>
-                  <span class="today-item-sub">Tap to view recipe</span>
-                </button>
-                <div class="today-item-right">
-                  <button type="button" class="today-timer-toggle ${togCls}" id="ttog_${safeId}" data-tkey="${encodeURIComponent(it.name)}">${togTxt}</button>
-                  <span class="today-qty-pill">${it.qty}</span>
-                </div>
-              </div>
-              ${isOpen ? `
-              <div class="today-timer-bar">
-                <input type="number" min="1" max="600" value="${tState && tState.setMin ? tState.setMin : defMin}" id="tmin_${safeId}" aria-label="Minutes" ${tState && tState.running ? 'disabled' : ''} />
-                <span style="font-weight:700;color:var(--text-muted);">min</span>
-                ${tState && tState.running ? '' : `<button type="button" class="today-qbtn" data-tadd="5" data-tkey="${encodeURIComponent(it.name)}">+5</button><button type="button" class="today-qbtn" data-tadd="10" data-tkey="${encodeURIComponent(it.name)}">+10</button>`}
-                <span class="today-timer-display" id="tdisp_${safeId}">${formatTimerMMSS(remSec)}</span>
-                ${tState && tState.ringing
-                  ? `<button type="button" class="today-tbtn stop-alarm" data-tact="stop" data-tkey="${encodeURIComponent(it.name)}">🔕 Stop</button>`
-                  : (tState && tState.running
-                    ? `<button type="button" class="today-tbtn pause" data-tact="pause" data-tkey="${encodeURIComponent(it.name)}">⏸ Pause</button>`
-                    : `<button type="button" class="today-tbtn start" data-tact="start" data-tkey="${encodeURIComponent(it.name)}">▶ Start</button>`)
-                }
-                <button type="button" class="today-tbtn reset" data-tact="reset" data-tkey="${encodeURIComponent(it.name)}">↺</button>
-              </div>` : ''}
-            </div>`;
-        }
-        sumHtml += `</div>`;
-      }
-      const listEl = document.getElementById('todaySummaryList');
-      listEl.innerHTML = sumHtml;
-
-      // Wire clickable product recipe modals
-      listEl.querySelectorAll('.today-item-link').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const prod = JSON.parse(decodeURIComponent(btn.dataset.prod));
-          openTodayRecipeModal(prod);
-        });
-      });
-
-      // Wire timer toggle buttons
-      listEl.querySelectorAll('.today-timer-toggle').forEach(btn => {
-        btn.addEventListener('click', () => {
-          getAudioCtx();
-          const key = decodeURIComponent(btn.dataset.tkey);
-          const ts = loadTimers();
-          if (ts[key] && ts[key].ringing) {
-            ts[key].ringing = false;
-            ts[key].remainingSec = (ts[key].setMin || getDefaultTimerMinutes(key)) * 60;
-            saveTimers(ts);
-            syncAlarmSound();
-          } else {
-            todayExpandedTimers[key] = !todayExpandedTimers[key];
-          }
-          renderTodayOrderView();
-        });
-      });
-
-      // Wire inline +5/+10 quick buttons
-      listEl.querySelectorAll('.today-qbtn[data-tadd]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = decodeURIComponent(btn.dataset.tkey);
-          const safeId = key.replace(/[^a-z0-9]/gi, '_');
-          const add = parseInt(btn.dataset.tadd, 10) || 5;
-          const inp = document.getElementById(`tmin_${safeId}`);
-          const next = Math.min(600, (parseInt(inp ? inp.value : getDefaultTimerMinutes(key), 10) || 0) + add);
-          if (inp) inp.value = next;
-          const ts = loadTimers();
-          ts[key] = { running: false, ringing: false, setMin: next, endTime: 0, remainingSec: next * 60 };
-          saveTimers(ts);
-          renderTodayOrderView();
-        });
-      });
-
-      // Wire timer action buttons (start/pause/reset/stop)
-      listEl.querySelectorAll('.today-tbtn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          getAudioCtx();
-          const key = decodeURIComponent(btn.dataset.tkey);
-          const safeId = key.replace(/[^a-z0-9]/gi, '_');
-          const act = btn.dataset.tact;
-          const ts = loadTimers();
-          const inp = document.getElementById(`tmin_${safeId}`);
-          const setMin = Math.max(1, parseInt(inp ? inp.value : getDefaultTimerMinutes(key), 10) || getDefaultTimerMinutes(key));
-          if (act === 'start') {
-            const cur = ts[key];
-            const rem = cur && !cur.ringing && cur.setMin === setMin && cur.remainingSec > 0 ? cur.remainingSec : setMin * 60;
-            ts[key] = { running: true, ringing: false, setMin, endTime: Date.now() + rem * 1000, remainingSec: rem };
-            todayExpandedTimers[key] = true;
-          } else if (act === 'pause') {
-            if (ts[key]) {
-              ts[key].remainingSec = Math.max(0, (ts[key].endTime - Date.now()) / 1000);
-              ts[key].running = false;
-            }
-          } else if (act === 'stop' || act === 'reset') {
-            ts[key] = { running: false, ringing: false, setMin, endTime: 0, remainingSec: setMin * 60 };
-          }
-          saveTimers(ts);
-          syncAlarmSound();
-          renderTodayOrderView();
-        });
-      });
-
-      const plan = buildProductionPlan(products);
-      const renderSteps = (arr) => arr.map(st => `
-        <div class="today-step ${st.cls}">
-          <div class="today-step-title">${st.title}</div>
-          <div class="today-badges">${st.badges.map(([t, c]) => `<span class="today-badge ${c}">${t}</span>`).join('')}</div>
-          <div class="today-reason">${st.reason}</div>
-        </div>`).join('');
-
-      let planHtml = '';
-      if (plan.deckSteps.length) planHtml += `<div class="today-plan-section"><h3>🔥 Deck Oven Sequence (Sourdough &amp; Baguette)</h3>${renderSteps(plan.deckSteps)}</div>`;
-      if (plan.convSteps.length) planHtml += `<div class="today-plan-section"><h3>🌬️ Convection Oven &amp; Proofer (29–30°C First → 26°C Last)</h3>${renderSteps(plan.convSteps)}</div>`;
-      if (plan.sideSteps.length) planHtml += `<div class="today-plan-section"><h3>🧁 Parallel Prep (No Oven / Proofer)</h3>${renderSteps(plan.sideSteps)}</div>`;
-      document.getElementById('todayPlanList').innerHTML = planHtml;
-      status.textContent = `Loaded: ${activeDate} (${products.length} products)`;
-    }
-
-    // Modal alarm & full-screen stop controls (v8.2)
-    const adjustModalMin = (delta) => {
-      const inp = document.getElementById('todayRmAlarmMin');
-      if (!inp) return;
-      inp.value = Math.max(1, Math.min(600, (parseInt(inp.value, 10) || 30) + delta));
+    const openTopRoadmap = () => {
+      localStorage.setItem('bakery_today_subtab_v97', 'roadmap');
+      switchTab('today');
+      if (typeof renderTodayOrderView === 'function') renderTodayOrderView();
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.id === 'tabRoadmapBtn'));
+      document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.toggle('active', b.id === 'mobRoadmapBtn'));
     };
-    document.getElementById('todayRmSub5').addEventListener('click', () => adjustModalMin(-5));
-    document.getElementById('todayRmAdd5').addEventListener('click', () => adjustModalMin(5));
-    document.getElementById('todayRmAdd10').addEventListener('click', () => adjustModalMin(10));
-    document.getElementById('todayRmAlarmStartBtn').addEventListener('click', () => {
-      getAudioCtx();
-      requestNotifPerm();
-      const bName = document.getElementById('todayRmTitle').textContent || 'Bread';
-      const setMin = Math.max(1, parseInt(document.getElementById('todayRmAlarmMin').value, 10) || 30);
-      const ts = loadTimers();
-      ts[bName] = { running: true, ringing: false, setMin, endTime: Date.now() + setMin * 60 * 1000, remainingSec: setMin * 60 };
-      todayExpandedTimers[bName] = true;
-      saveTimers(ts);
-      showToast(`⏰ ${bName}: ${setMin} min alarm started!`);
-      closeTodayModal();
-      renderTodayOrderView();
-    });
-    document.getElementById('todayRmIcsBtn').addEventListener('click', () => {
-      const bName = document.getElementById('todayRmTitle').textContent || 'Bread';
-      const setMin = Math.max(1, parseInt(document.getElementById('todayRmAlarmMin').value, 10) || 30);
-      downloadLockScreenIcs(`${bName} - ${todayModalStage || 'Proofing'}`, setMin);
-    });
-    document.getElementById('todayFsStopBtn').addEventListener('click', () => {
-      const ts = loadTimers();
-      for (const k of Object.keys(ts)) {
-        if (ts[k].ringing) {
-          ts[k].ringing = false;
-          ts[k].remainingSec = (ts[k].setMin || getDefaultTimerMinutes(k)) * 60;
-        }
-      }
-      saveTimers(ts);
-      syncAlarmSound();
-      renderTodayOrderView();
-    });
-
-    // Modal controls
-    const closeTodayModal = () => document.getElementById('todayRecipeModalBg').classList.add('hidden');
-    document.getElementById('todayRmCloseBtn').addEventListener('click', closeTodayModal);
-    document.getElementById('todayRmCloseBtn2').addEventListener('click', closeTodayModal);
-    document.getElementById('todayRecipeModalBg').addEventListener('click', (e) => {
-      if (e.target.id === 'todayRecipeModalBg') closeTodayModal();
-    });
-    document.getElementById('todayRmOpenCalcBtn').addEventListener('click', () => {
-      if (!todayModalTarget) return;
-      state.activeRecipeId = todayModalTarget.recipeId;
-      state.variantIdx = todayModalTarget.variantIdx || 0;
-      state.orders = todayModalTarget.qty;
-      const inp = document.getElementById('orderInput');
-      if (inp) inp.value = todayModalTarget.qty;
-      closeTodayModal();
-      switchTab('calc');
-      if (typeof renderRecipeList === 'function') renderRecipeList();
-      if (typeof renderCalculator === 'function') renderCalculator();
-    });
-
-    document.getElementById('tabTodayBtn').addEventListener('click', () => switchTab('today'));
-    document.getElementById('mobTodayBtn').addEventListener('click', () => switchTab('today'));
+    document.getElementById('tabRoadmapBtn')?.addEventListener('click', openTopRoadmap);
+    document.getElementById('mobRoadmapBtn')?.addEventListener('click', openTopRoadmap);
+    document.getElementById('mobTodayBtn').addEventListener('click', () => { localStorage.setItem('bakery_today_subtab_v97', 'orders'); switchTab('today'); if (typeof renderTodayOrderView === 'function') renderTodayOrderView(); });
     document.getElementById('topTodayBannerBtn').addEventListener('click', () => switchTab('today'));
     document.getElementById('todayDateSelect').addEventListener('change', (e) => {
       const data = loadTodayState();
