@@ -1513,6 +1513,77 @@
 }
 .v96-subitem:first-child { border-top: none; padding-top: 0; margin-top: 0; }
 .v96-sub-title { font-size: 0.78rem; font-weight: 800; color: #2B1E17; }
+
+/* v9.7 Sub-Tabs, Clickable Weighing List, One-Tap Roadmap Timers & Master Dough Card */
+.v97-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #EFE7DC;
+  padding: 4px;
+  border-radius: 11px;
+  margin: 10px 0 12px;
+}
+.v97-subtab {
+  border: none;
+  background: transparent;
+  color: #5A4638;
+  font-size: 0.84rem;
+  font-weight: 800;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.v97-subtab.active {
+  background: #3B281E;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(59,40,30,0.18);
+}
+.v97-weigh-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+}
+.v97-weigh-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #E5D9CA;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: #2B1E17;
+  cursor: pointer;
+}
+.v97-weigh-btn:hover { background: #FFF7EB; border-color: #E0B97F; }
+.v97-weigh-btn span.arrow { color: #9A4B00; font-weight: 900; font-size: 0.74rem; white-space: nowrap; margin-left: 6px; }
+.v97-master-box {
+  background: #FFF7EB;
+  border: 1px solid #F0D2A2;
+  border-radius: 9px;
+  padding: 7px 10px;
+  margin: 6px 0;
+  font-size: 0.76rem;
+  color: #6B3A00;
+  font-weight: 700;
+}
+.v97-tplay {
+  background: #2E7D32;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 0.66rem;
+  font-weight: 900;
+  margin-left: 4px;
+  cursor: pointer;
+}
+.v97-tplay:hover { background: #1B5E20; }
 </style>
 </head>
 <body>
@@ -1690,6 +1761,10 @@
 
         <div id="todayWarnBox" class="today-warn hidden"></div>
         <div id="todayKpiRow" class="today-kpi-row"></div>
+        <div class="v97-subtabs" id="v97SubTabs">
+          <button type="button" class="v97-subtab active" data-vtab="orders">📦 Order List</button>
+          <button type="button" class="v97-subtab" data-vtab="roadmap">📋 Roadmap</button>
+        </div>
         <div id="todaySummaryList"></div>
         <div id="todayPlanList"></div>
       </div>
@@ -3764,7 +3839,7 @@ WATER, 176, GM"></textarea>
       let sumHtml = `
         <div class="today-add-panel">
           <div class="today-add-head">
-            <span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">💡 Tap any bread for recipe &amp; alarm • Use <b>✏️</b> to edit qty or add late orders.</span>
+            <span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">Tap bread for recipe • <b>✏️</b> to edit</span>
             <div style="display:flex;gap:6px;align-items:center;">
               ${hasManualEdits ? `<button type="button" class="today-edit-btn" id="todayResetEditsBtn">Reset Edits</button>` : ''}
               <button type="button" class="today-add-toggle" id="todayAddToggleBtn">${todayAddPanelOpen ? '✕ Close' : '+ Add Late Order'}</button>
@@ -4144,7 +4219,22 @@ WATER, 176, GM"></textarea>
         </div>`;
       }).join('');
 
-      // === v9.4 Compact 4-Card 2-Staff Production Roadmap ===
+      // === v9.7 Clean Sub-Tabs + Dynamic Roadmap + Clickable Weighing + One-Tap Timers ===
+      const activeSubTab = localStorage.getItem('bakery_today_subtab_v97') || 'orders';
+      const applySubTab = (tab) => {
+        const listDiv = document.getElementById('todaySummaryList');
+        const planDiv = document.getElementById('todayPlanList');
+        if (listDiv) listDiv.style.display = tab === 'orders' ? '' : 'none';
+        if (planDiv) planDiv.style.display = tab === 'roadmap' ? '' : 'none';
+        document.querySelectorAll('#v97SubTabs .v97-subtab').forEach(b => b.classList.toggle('active', b.dataset.vtab === tab));
+      };
+      document.querySelectorAll('#v97SubTabs .v97-subtab').forEach(btn => {
+        btn.onclick = () => {
+          localStorage.setItem('bakery_today_subtab_v97', btn.dataset.vtab);
+          applySubTab(btn.dataset.vtab);
+        };
+      });
+
       const toMin = (hhmm) => {
         const [h, mi] = String(hhmm || '09:00').split(':').map(n => parseInt(n, 10) || 0);
         return h * 60 + mi;
@@ -4167,14 +4257,13 @@ WATER, 176, GM"></textarea>
 
       const startHHMM = localStorage.getItem('bakery_shift_start_v94') || '09:00';
       const dispHHMM = localStorage.getItem('bakery_shift_disp_v94') || '15:00';
-      const roleFilter = localStorage.getItem('bakery_role_filter_v94') || 'all';
       const doneStoreKey = `bakery_done_steps_v94_${activeDate}`;
       let doneMap = {};
       try { doneMap = JSON.parse(localStorage.getItem(doneStoreKey) || '{}') || {}; } catch (e) { doneMap = {}; }
 
       const tStart = toMin(startHHMM);
       const tDisp = toMin(dispHHMM);
-      const tBakeTarget = tDisp - 60; // All baked 1h before dispatch (02:00 PM for 03:00 PM dispatch)
+      const tBakeTarget = tDisp - 60;
 
       const sumQ = (fn) => products.filter(fn).reduce((a, b) => a + b.qty, 0);
       const getQ = (fn) => products.filter(fn);
@@ -4206,15 +4295,15 @@ WATER, 176, GM"></textarea>
       const otherBreadQty = otherBreadItems.reduce((a, b) => a + b.qty, 0);
       const sideItems = getQ(p => p.cat === 'dessert' || /pita/i.test(p.name));
 
-      const showRole = () => true;
-      const roleTag = () => '';
-      const stepHtml = ({ id, role, title, timeTxt, body, cls = '', remakeMin = 0, remakeLabel = '' }) => {
-        if (!showRole(role)) return '';
+      const tPlay = (label, stage, mins) =>
+        `<button type="button" class="v97-tplay" data-ptlbl="${encodeURIComponent(label)}" data-ptstage="${stage}" data-ptmin="${mins}" title="Start ${stage} timer">▶</button>`;
+
+      const stepHtml = ({ id, title, timeTxt, body, cls = '', remakeMin = 0, remakeLabel = '' }) => {
         const isDone = !!doneMap[id];
         return `
           <div class="v94-step ${cls} ${isDone ? 'done' : ''}">
             <div class="v94-step-top">
-              <div>${roleTag(role)}${title}</div>
+              <div>${title}</div>
               ${timeTxt ? `<span class="v94-time-badge">${timeTxt}</span>` : ''}
             </div>
             ${body ? `<div class="v94-step-body">${body}</div>` : ''}
@@ -4225,44 +4314,60 @@ WATER, 176, GM"></textarea>
           </div>`;
       };
 
-      let maxEnd = tStart + 60;
-      const bumpEnd = (v) => { if (v > maxEnd) maxEnd = v; };
+      const findProd = (fn) => products.find(fn) || null;
+      const weighRow = (idx, label, prodObj) => {
+        if (!prodObj) return `<div class="v97-weigh-btn" style="cursor:default;"><span><b>${idx}.</b> ${label}</span></div>`;
+        return `<button type="button" class="v97-weigh-btn" data-wprod="${encodeURIComponent(JSON.stringify(prodObj))}"><span><b>${idx}.</b> ${label}</span><span class="arrow">Recipe →</span></button>`;
+      };
 
-      // Card 1: 2 Bowls & Scaling
+      // Proofing/Baking DB helper (v9.7 updated exact durations!)
+      const proofInfo = (nm) => {
+        if (/brioche\s*bread/i.test(nm)) return { pMin: 75, pTxt: '70–80m', bMin: 20, bTxt: '18–20m' };
+        if (/multigrain\s*flour|gluten/i.test(nm)) return { pMin: 60, pTxt: '60m+', bMin: 20, bTxt: '18–20m' };
+        if (/focaccia/i.test(nm)) return { pMin: 35, pTxt: '30–40m', bMin: 19, bTxt: '15–22m' };
+        if (/bagel/i.test(nm)) return { pMin: 30, pTxt: '30m + poach', bMin: 18, bTxt: '18m' };
+        if (/french\s*loaf|hot\s*dog/i.test(nm)) return { pMin: 18, pTxt: '15–20m', bMin: 17, bTxt: '15–18m' };
+        return { pMin: 30, pTxt: '30m', bMin: 18, bTxt: '15–18m' };
+      };
+      const sortedOthers = [...otherBreadItems].sort((a, b) => proofInfo(b.name).pMin - proofInfo(a.name).pMin);
+
+      // Card 1: Mix First (2 Bowls) with clickable weighing list & Combined Master Dough card
       let bowlHtml = '';
-      const scaleSeq = [];
-      if (croisQty > 0) scaleSeq.push(`Croissant (${croisQty}) — 2h fridge rest`);
-      if (bagQty > 0) scaleSeq.push(`Baguette (${bagQty}) — Deck FIRST, 30m proof`);
-      if (sdTotal > 0) scaleSeq.push(`Sourdough (${sdTotal}) — same-day folds & proof`);
-      if (shokuQty > 0) scaleSeq.push(`Shokupan (${shokuQty}) — 75–80m proof`);
-      if (briocheRec > 0) scaleSeq.push(`Brioche Buns (${briocheOrd}→${briocheRec} rec) — 60–70m proof`);
-      if (burgerRec > 0 || softRec > 0) scaleSeq.push(`Burger/Soft Roll Master Dough (${burgerRec + softRec} rec)`);
-      const otherSorted = [...otherBreadItems].sort((a, b) => {
-        const pf = (nm) => /brioche\s*bread/i.test(nm) ? 75 : (/multigrain\s*flour|gluten/i.test(nm) ? 60 : (/focaccia/i.test(nm) ? 35 : (/bagel/i.test(nm) ? 30 : (/french\s*loaf|hot\s*dog/i.test(nm) ? 18 : 30))));
-        return pf(b.name) - pf(a.name);
-      });
-      if (otherSorted.length) scaleSeq.push(otherSorted.map(x => `${x.name} (${x.qty})`).join(' → '));
-      if (sideItems.length) scaleSeq.push(sideItems.map(x => `${x.name} (${x.qty})`).join(', '));
-      const scaleBody = scaleSeq.map((s, i) => `<b>${i + 1}.</b> ${s}`).join('<br/>');
+      const weighItems = [];
+      let wIdx = 1;
+      if (croisQty > 0) weighItems.push(weighRow(wIdx++, `Croissant (${croisQty}) — 2h fridge rest`, findProd(p => /croissant/i.test(p.name))));
+      if (bagQty > 0) weighItems.push(weighRow(wIdx++, `Baguette (${bagQty}) — Deck FIRST, 30m proof`, findProd(p => /baguette/i.test(p.name))));
+      if (sdTotal > 0) {
+        getQ(p => p.cat === 'sourdough').forEach(p => {
+          weighItems.push(weighRow(wIdx++, `${p.name} (${p.qty})`, p));
+        });
+      }
+      if (shokuQty > 0) weighItems.push(weighRow(wIdx++, `Shokupan (${shokuQty}) — 75–80m proof`, findProd(p => /shokupan/i.test(p.name))));
+      if (briocheRec > 0) weighItems.push(weighRow(wIdx++, `Brioche Buns (${briocheOrd}→${briocheRec} rec) — 60–70m proof`, findProd(p => /brioche.*bun/i.test(p.name))));
+      if (burgerRec > 0) weighItems.push(weighRow(wIdx++, `Burger Buns (${burgerOrd}→${burgerRec} rec) — Master Dough`, findProd(p => /burger/i.test(p.name) && !/brioche/i.test(p.name))));
+      if (softRec > 0) weighItems.push(weighRow(wIdx++, `Soft Rolls (${softOrd}→${softRec} rec) — Master Dough`, findProd(p => /soft\s*roll/i.test(p.name))));
+      sortedOthers.forEach(p => weighItems.push(weighRow(wIdx++, `${p.name} (${p.qty})`, p)));
+      sideItems.forEach(p => weighItems.push(weighRow(wIdx++, `${p.name} (${p.qty})`, p)));
+
+      let masterDoughHtml = '';
+      if (burgerRec > 0 || softRec > 0) {
+        const totalG = burgerRec * 117 + softRec * 40;
+        const mult = (totalG / 1069).toFixed(2);
+        masterDoughHtml = `<div class="v97-master-box">🥣 Combined Master Dough: ${burgerRec > 0 ? `${burgerRec} Burger × 117g` : ''}${burgerRec > 0 && softRec > 0 ? ' + ' : ''}${softRec > 0 ? `${softRec} Soft Roll × 40g` : ''} = <b>${totalG} g total</b> (${mult}× base batch)</div>`;
+      }
 
       bowlHtml += stepHtml({
         id: 'scale_all',
-        role: 's1',
-        title: tPlan('Weigh recipes in this exact order', 'ঠিক এই ক্রমে রেসিপি ওজন করুন', 'इसी क्रम में रेसिपी तौलें'),
-        timeTxt: `Scale: ${fmtWin(tStart, tStart + 50)}`,
-        body: scaleBody
+        title: tPlan('Weigh recipes in order (tap to open)', 'ঠিক এই ক্রমে রেসিপি ওজন করুন (ট্যাপ করে দেখুন)', 'इसी क्रम में रेसिपी तौलें (टैप करके देखें)'),
+        timeTxt: `Scale: ${fmtWin(tStart, tStart + 45)}`,
+        body: `${masterDoughHtml}<div class="v97-weigh-list">${weighItems.join('')}</div>`
       });
       if (croisQty > 0) {
         bowlHtml += stepHtml({
           id: 'mix_crois',
-          role: 's2',
           title: `Bowl 2: Croissant (${croisQty}) FIRST → 2h Fridge`,
-          timeTxt: fmtWin(tStart, tStart + 20),
-          body: tPlan(
-            `Rest in fridge ${fmtWin(tStart + 20, tStart + 140)} before butter lamination & shaping.`,
-            `বাটার ল্যামিনেশনের আগে ${fmtWin(tStart + 20, tStart + 140)} ফ্রিজে সেট করুন।`,
-            `बटर लैमिनेशन से पहले ${fmtWin(tStart + 20, tStart + 140)} फ्रिज में रखें।`
-          ),
+          timeTxt: `Mix: ${fmtWin(tStart, tStart + 20)}`,
+          body: `<div class="v96-chips"><span class="v96-chip mix">Fridge: ${fmtWin(tStart + 20, tStart + 140)} (2h)</span></div>`,
           remakeMin: 180,
           remakeLabel: 'Croissant'
         });
@@ -4270,57 +4375,56 @@ WATER, 176, GM"></textarea>
       if (sdTotal > 0) {
         bowlHtml += stepHtml({
           id: 'mix_sd',
-          role: 's2',
-          title: croisQty > 0
-            ? `Bowl 1: Sourdough (${sdTotal}) → Both bowls after Croissant`
-            : `Both Bowls: Sourdough (${sdTotal} pcs)`,
-          timeTxt: fmtWin(tStart, tStart + 30),
-          body: tPlan(
-            'Mix capacity: 6 small (400g) or 5 large (700g) per bowl.',
-            'প্রতি বাউলে ৬টি ছোট (400g) অথবা ৫টি বড় (700g) ঘুরবে।',
-            'हर बाउल में 6 छोटे (400g) या 5 बड़े (700g) घूमते हैं।'
-          ),
+          title: croisQty > 0 ? `Bowl 1: Sourdough (${sdTotal}) → Both bowls after Croissant` : `Both Bowls: Sourdough (${sdTotal} pcs)`,
+          timeTxt: `Mix: ${fmtWin(tStart, tStart + 30)}`,
+          body: `6 small (400g) or 5 large (700g) per bowl.`,
           remakeMin: 155,
           remakeLabel: 'Sourdough'
         });
       }
 
-      // Card 2: Deck Oven (Same-Day Sourdough & Baguette)
+      // Dynamic Timing Engine (v9.7 — calculated strictly from TODAY's actual items!)
+      let maxEnd = tStart + 45;
+      const bumpEnd = (v) => { if (v > maxEnd) maxEnd = v; };
+
+      // Card 2: Deck Oven (dynamic)
       let deckHtml = '';
-      let deckCursor = tStart + 145; // Same-day sourdough ready ~2h25m after 09:00 start (11:25 AM)
       if (bagQty > 0) {
-        const bStart = tStart + 45;
+        const bStart = tStart + 60; // 15m mix + 15m shape + 30m proof
         deckHtml += stepHtml({
           id: 'deck_bag',
-          role: 'both',
           cls: 'alert-first',
-          title: `Baguette FIRST (${bagQty} pcs) — 30m proof`,
-          timeTxt: `Bake: ${fmtWin(bStart, bStart + 25)}`,
-          body: `<div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(bStart - 30, bStart)} (30m)</span><span class="v96-chip bake">Bake: ${fmtWin(bStart, bStart + 25)} (Deck FIRST)</span></div>` + tPlan(
-            'Bake Baguette BEFORE sourdough so it never interrupts deck batches.',
-            'সার্ডোর মাঝখানে যেন না ঢোকে, তাই সবার আগে বাগেট বেক করে নিন।',
-            'सारडो के बीच न आए, इसलिए बागेट सबसे पहले बेक करें।'
-          ),
+          title: `Baguette FIRST (${bagQty} pcs)`,
+          timeTxt: `Bake: ${fmtWin(bStart, bStart + 22)}`,
+          body: `<div class="v96-chips">
+            <span class="v96-chip proof">Proof: ${fmtWin(bStart - 30, bStart)} (30m) ${tPlay('Baguette', 'Proofing', 30)}</span>
+            <span class="v96-chip bake">Bake: ${fmtWin(bStart, bStart + 22)} (Deck) ${tPlay('Baguette', 'Baking', 22)}</span>
+          </div>`,
           remakeMin: 75,
           remakeLabel: 'Baguette'
         });
-        bumpEnd(bStart + 25);
+        bumpEnd(bStart + 22);
       }
       if (sdTotal > 0) {
+        let deckCursor = Math.max(tStart + 125, bagQty > 0 ? tStart + 90 : tStart + 125); // 30m mix + 30m folds + 30m proof + 35m shape = 125m
         let rem400 = sd400, rem700 = sd700, bNo = 1;
         while (rem400 > 0) {
           const take = Math.min(12, rem400);
           rem400 -= take;
           deckHtml += stepHtml({
             id: `deck_b${bNo}`,
-            role: 'both',
             title: `Batch ${bNo}: ${take} × 400g Sourdough`,
             timeTxt: `Bake: ${fmtWin(deckCursor, deckCursor + 35)}`,
-            body: `<div class="v96-chips"><span class="v96-chip mix">3 Folds: 30m</span><span class="v96-chip proof">Proof: ${fmtWin(deckCursor - 65, deckCursor - 35)} (25–30m)</span><span class="v96-chip shape">Shape: ${fmtWin(deckCursor - 35, deckCursor)} (30–40m)</span><span class="v96-chip bake">Bake: ${fmtWin(deckCursor, deckCursor + 35)} (35m)</span></div>`,
+            body: `<div class="v96-chips">
+              <span class="v96-chip mix">3 Folds: 30m ${tPlay(`Sourdough B${bNo}`, 'Kneading', 10)}</span>
+              <span class="v96-chip proof">Proof: ${fmtWin(deckCursor - 65, deckCursor - 35)} (25–30m) ${tPlay(`Sourdough B${bNo}`, 'Proofing', 30)}</span>
+              <span class="v96-chip shape">Shape: ${fmtWin(deckCursor - 35, deckCursor)} (30–40m)</span>
+              <span class="v96-chip bake">Bake: ${fmtWin(deckCursor, deckCursor + 35)} (35m) ${tPlay(`Sourdough B${bNo}`, 'Baking', 35)}</span>
+            </div>`,
             remakeMin: 155,
             remakeLabel: `Sourdough 400g (${take})`
           });
-          deckCursor += 40; // +5m swap gap
+          deckCursor += 40;
           bumpEnd(deckCursor - 5);
           bNo++;
         }
@@ -4329,10 +4433,14 @@ WATER, 176, GM"></textarea>
           rem700 -= take;
           deckHtml += stepHtml({
             id: `deck_b${bNo}`,
-            role: 'both',
             title: `Batch ${bNo}: ${take} × 700g Sourdough`,
             timeTxt: `Bake: ${fmtWin(deckCursor, deckCursor + 35)}`,
-            body: `<div class="v96-chips"><span class="v96-chip mix">3 Folds: 30m</span><span class="v96-chip proof">Proof: ${fmtWin(deckCursor - 65, deckCursor - 35)} (25–30m)</span><span class="v96-chip shape">Shape: ${fmtWin(deckCursor - 35, deckCursor)} (30–40m)</span><span class="v96-chip bake">Bake: ${fmtWin(deckCursor, deckCursor + 35)} (35m)</span></div>`,
+            body: `<div class="v96-chips">
+              <span class="v96-chip mix">3 Folds: 30m ${tPlay(`Sourdough B${bNo}`, 'Kneading', 10)}</span>
+              <span class="v96-chip proof">Proof: ${fmtWin(deckCursor - 65, deckCursor - 35)} (25–30m) ${tPlay(`Sourdough B${bNo}`, 'Proofing', 30)}</span>
+              <span class="v96-chip shape">Shape: ${fmtWin(deckCursor - 35, deckCursor)} (30–40m)</span>
+              <span class="v96-chip bake">Bake: ${fmtWin(deckCursor, deckCursor + 35)} (35m) ${tPlay(`Sourdough B${bNo}`, 'Baking', 35)}</span>
+            </div>`,
             remakeMin: 155,
             remakeLabel: `Sourdough 700g (${take})`
           });
@@ -4342,50 +4450,45 @@ WATER, 176, GM"></textarea>
         }
       }
 
-      // Card 3: Convection Oven (6 Trays Max — Grouped by Temp, LOW -> HIGH!)
+      // Card 3: Convection Oven (dynamic start from earliest proof-ready item!)
       let convHtml = '';
-      let convCursor = tStart + 175; // ~11:55 AM for 09:00 start
-
+      let convCursor = tStart + 50; // base fallback
       if (briocheRec > 0) {
+        convCursor = tStart + 30 + 65; // 15m mix + 15m shape + 65m proof
         convHtml += stepHtml({
           id: 'conv_brioche',
-          role: 's1',
           cls: 'temp-low',
-          title: `Slot 1 • 100°C → 140°C: Brioche Buns (${briocheOrd} ord → ${briocheRec} rec • ${briocheTrays} tray)`,
+          title: `Slot 1 • 100°C → 140°C: Brioche Buns (${briocheOrd}→${briocheRec} rec • ${briocheTrays}T)`,
           timeTxt: `Bake: ${fmtWin(convCursor, convCursor + 24)}`,
-          body: `<div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 65, convCursor)} (60–70m)</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 20)} @ 100°C → ${fmtWin(convCursor + 20, convCursor + 24)} @ 140°C</span></div>` + tPlan(
-            'Separate slot — do not mix with 150°C!.',
-            'আগে কম তাপ: 100°C × 20m, তারপর 140°C × 4m (150°C ব্যাচের সাথে দেবেন না)।',
-            'पहले कम ताप: 100°C × 20m, फिर 140°C × 4m (150°C बैच के साथ न रखें)।'
-          ),
+          body: `<div class="v96-chips">
+            <span class="v96-chip proof">Proof: ${fmtWin(convCursor - 65, convCursor)} (60–70m) ${tPlay('Brioche Buns', 'Proofing', 65)}</span>
+            <span class="v96-chip bake">Bake: 20m @ 100°C → 4m @ 140°C ${tPlay('Brioche Buns', 'Baking', 20)}</span>
+          </div>`,
           remakeMin: 120,
           remakeLabel: 'Brioche Burger Buns'
         });
-        convCursor += 24;
-        bumpEnd(convCursor);
+        convCursor += 28;
+        bumpEnd(convCursor - 4);
       }
 
       const combined150Trays = softTrays + burgerTrays + shokuTrays;
       if (combined150Trays > 0) {
-        const pullParts = [];
-        if (softRec > 0) pullParts.push(`10–13m pull: Soft Rolls (${softOrd}→${softRec}, ${softTrays}T)`);
-        if (burgerRec > 0) pullParts.push(`13–15m pull: Burger Buns (${burgerOrd}→${burgerRec}, ${burgerTrays}T)`);
-        if (shokuQty > 0) pullParts.push(`18m pull: Shokupan (${shokuQty}, ${shokuTrays}T)`);
+        const neededProof = shokuQty > 0 ? 80 : (burgerRec > 0 ? 40 : 25);
+        const earliest150 = tStart + 30 + neededProof;
+        convCursor = Math.max(convCursor, earliest150);
         const loads = Math.ceil(combined150Trays / 6);
-        const dur150 = loads * 18 + (loads - 1) * 5;
+        const maxBake = shokuQty > 0 ? 18 : 15;
+        const dur150 = loads * maxBake + (loads - 1) * 5;
+        const pChips = [];
+        if (softRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Soft Rolls (${softOrd}→${softRec}, ${softTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 25, convCursor)} (20–25m) ${tPlay('Soft Rolls', 'Proofing', 25)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 15)} (150°C, 15m) ${tPlay('Soft Rolls', 'Baking', 15)}</span></div></div>`);
+        if (burgerRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Burger Buns (${burgerOrd}→${burgerRec}, ${burgerTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 40, convCursor)} (35–40m) ${tPlay('Burger Buns', 'Proofing', 38)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 15)} (150°C, 13–15m) ${tPlay('Burger Buns', 'Baking', 15)}</span></div></div>`);
+        if (shokuQty > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Shokupan (${shokuQty}, ${shokuTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 80, convCursor)} (75–80m) ${tPlay('Shokupan', 'Proofing', 78)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 18)} (150°C, 18m) ${tPlay('Shokupan', 'Baking', 18)}</span></div></div>`);
         convHtml += stepHtml({
           id: 'conv_150',
-          role: 's1',
           cls: 'temp-150',
-          title: `Slot 2 • 150°C Combined (${combined150Trays}/6 trays${loads > 1 ? ` • ${loads} loads` : ' together'})`,
+          title: `Slot 2 • 150°C Combined (${combined150Trays}/6 trays${loads > 1 ? ` • ${loads} loads` : ''})`,
           timeTxt: `Bake: ${fmtWin(convCursor, convCursor + dur150)}`,
-          body: (() => {
-            const pChips = [];
-            if (softRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Soft Rolls (${softOrd}→${softRec}, ${softTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 25, convCursor)} (20–25m)</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 13)} (150°C, 10–13m)</span></div></div>`);
-            if (burgerRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Burger Buns (${burgerOrd}→${burgerRec}, ${burgerTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 40, convCursor)} (35–40m)</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 15)} (150°C, 13–15m)</span></div></div>`);
-            if (shokuQty > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Shokupan (${shokuQty}, ${shokuTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 80, convCursor)} (75–80m)</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 18)} (150°C, 18m)</span></div></div>`);
-            return pChips.join('');
-          })(),
+          body: pChips.join(''),
           remakeMin: 80,
           remakeLabel: '150°C Buns / Soft Rolls'
         });
@@ -4394,70 +4497,61 @@ WATER, 176, GM"></textarea>
       }
 
       if (otherBreadQty > 0) {
-        const proofInfo = (nm) => {
-          if (/brioche\s*bread/i.test(nm)) return { pMin: 75, pTxt: '70–80m', bMin: 20, bTxt: '18–20m' };
-          if (/multigrain\s*flour|gluten/i.test(nm)) return { pMin: 60, pTxt: '60m+', bMin: 20, bTxt: '18–20m' };
-          if (/focaccia/i.test(nm)) return { pMin: 35, pTxt: '30–40m', bMin: 18, bTxt: '15–20m' };
-          if (/bagel/i.test(nm)) return { pMin: 30, pTxt: '30m + poach', bMin: 18, bTxt: '15–20m' };
-          if (/french\s*loaf|hot\s*dog/i.test(nm)) return { pMin: 18, pTxt: '15–20m', bMin: 18, bTxt: '15–20m' };
-          return { pMin: 30, pTxt: '30m', bMin: 18, bTxt: '15–20m' };
-        };
-        const sortedOthers = [...otherBreadItems].sort((a, b) => proofInfo(b.name).pMin - proofInfo(a.name).pMin);
+        const firstInfo = proofInfo(sortedOthers[0].name);
+        const earliestOther = tStart + 30 + firstInfo.pMin + (/bagel/i.test(sortedOthers[0].name) ? 10 : 0);
+        convCursor = Math.max(convCursor, earliestOther);
         const slot3Rows = sortedOthers.map((it, idx) => {
           const info = proofInfo(it.name);
-          const bSt = convCursor + idx * 5; // slightly staggered or same oven load
+          const bSt = convCursor + idx * 5;
           const pSt = bSt - info.pMin - (/bagel/i.test(it.name) ? 10 : 0);
           return `<div class="v96-subitem">
             <div class="v96-sub-title">${idx + 1}. ${it.name} (${it.qty} pcs)</div>
             <div class="v96-chips">
-              <span class="v96-chip proof">Proof: ${fmtWin(pSt, pSt + info.pMin)} (${info.pTxt})</span>
-              <span class="v96-chip bake">Bake: ${fmtWin(bSt, bSt + info.bMin)} (${info.bTxt})</span>
+              <span class="v96-chip proof">Proof: ${fmtWin(pSt, pSt + info.pMin)} (${info.pTxt}) ${tPlay(it.name, 'Proofing', info.pMin)}</span>
+              <span class="v96-chip bake">Bake: ${fmtWin(bSt, bSt + info.bMin)} (${info.bTxt}) ${tPlay(it.name, 'Baking', info.bMin)}</span>
             </div>
           </div>`;
         }).join('');
-        const slot3Dur = 20 + Math.max(0, sortedOthers.length - 1) * 5;
+        const lastInfo = proofInfo(sortedOthers[sortedOthers.length - 1].name);
+        const slot3End = convCursor + (sortedOthers.length - 1) * 5 + lastInfo.bMin;
         convHtml += stepHtml({
           id: 'conv_other',
-          role: 'both',
-          title: `Slot 3 • Other Breads — Exact Order (${otherBreadQty} pcs)`,
-          timeTxt: `Bake: ${fmtWin(convCursor, convCursor + slot3Dur)}`,
+          title: `Slot 3 • Other Breads (${otherBreadQty} pcs)`,
+          timeTxt: `Bake: ${fmtWin(convCursor, slot3End)}`,
           body: slot3Rows,
           remakeMin: 90,
           remakeLabel: 'Bagel / Focaccia / French Loaf'
         });
-        convCursor += slot3Dur + 5;
-        bumpEnd(convCursor - 5);
+        convCursor = slot3End + 5;
+        bumpEnd(slot3End);
       }
 
       if (vienTotal > 0) {
-        const vStart = Math.max(convCursor + 15, tStart + 260); // ~01:20 PM for 09:00 start (after 2h fridge + 1h shaping + 1h 26°C proof)
+        const vStart = Math.max(convCursor + 10, tStart + 260);
         convHtml += stepHtml({
           id: 'conv_vien',
-          role: 'both',
           cls: 'temp-cool',
           title: `Slot 4 • 26°C Proofer LAST: Viennoiserie (${vienTotal} pcs)`,
           timeTxt: `Bake: ${fmtWin(vStart, vStart + 25)}`,
-          body: tPlan(
-            `<div class="v96-chips"><span class="v96-chip shape">Shape: ${fmtWin(tStart + 140, tStart + 200)}</span><span class="v96-chip proof">Proof 26°C: ${fmtWin(tStart + 200, vStart)}</span><span class="v96-chip bake">Bake: ${fmtWin(vStart, vStart + 25)} (Cr ${croisQty}: 20–25m, Dn ${danishQty}: 15–25m)</span></div>`,
-            `শেপিং ${fmtWin(tStart + 140, tStart + 200)} → প্রুফার 26°C ${fmtWin(tStart + 200, vStart)} → বেকিং (ক্রোজো ${croisQty}, ড্যানিশ ${danishQty})।`,
-            `शेपिंग ${fmtWin(tStart + 140, tStart + 200)} → प्रूफर 26°C ${fmtWin(tStart + 200, vStart)} → बेकिंग (क्रोसॉन्ट ${croisQty}, डेनिश ${danishQty})।`
-          ),
+          body: `<div class="v96-chips">
+            <span class="v96-chip shape">Shape: ${fmtWin(tStart + 140, tStart + 200)}</span>
+            <span class="v96-chip proof">Proof 26°C: ${fmtWin(tStart + 200, vStart)} ${tPlay('Viennoiserie', 'Proofing', 60)}</span>
+            <span class="v96-chip bake">Bake: ${fmtWin(vStart, vStart + 25)} (20–25m) ${tPlay('Viennoiserie', 'Baking', 23)}</span>
+          </div>`,
           remakeMin: 180,
           remakeLabel: 'Viennoiserie'
         });
         bumpEnd(vStart + 25);
       }
 
-      // Card 4: Parallel / No Oven Queue
       let sideHtml = '';
       if (sideItems.length) {
         const sNames = sideItems.map(x => `${x.name} (${x.qty})`).join(', ');
         sideHtml += stepHtml({
           id: 'side_prep',
-          role: 's1',
           title: `Parallel Prep — No Oven (${sideItems.reduce((a, b) => a + b.qty, 0)} pcs)`,
-          timeTxt: fmtWin(tStart + 60, tStart + 150),
-          body: `${sNames} • ${tPlan('Best gap while doughs proof & Deck Oven runs.', 'ডো প্রুফিং ও ডেক ওভেন চলার ফাঁকে সেরে নিন।', 'डो प्रूफिंग और डेक ओवन चलते समय तैयार करें।')}`
+          timeTxt: fmtWin(tStart + 45, tStart + 135),
+          body: `${sNames}`
         });
       }
 
@@ -4470,7 +4564,7 @@ WATER, 176, GM"></textarea>
         <div class="today-plan-divider">
           <div>
             <h2>${tPlan('📋 Production Roadmap', '📋 প্রোডাকশন রোডম্যাপ', '📋 प्रोडक्शन रोडमैप')}</h2>
-            <span>${tPlan('Target: All baked by ' + fmtMin(tBakeTarget) + ' • Pack & Dispatch by ' + fmtMin(tDisp), 'টার্গেট: ' + fmtMin(tBakeTarget) + '-এর মধ্যে বেক শেষ • ' + fmtMin(tDisp) + '-এ ডিসপ্যাচ', 'लक्ष्य: ' + fmtMin(tBakeTarget) + ' तक बेक खत्म • ' + fmtMin(tDisp) + ' तक डिस्पैच')}</span>
+            <span>${tPlan('Bake by ' + fmtMin(tBakeTarget) + ' • Dispatch ' + fmtMin(tDisp), fmtMin(tBakeTarget) + ' বেক • ' + fmtMin(tDisp) + ' ডিসপ্যাচ', fmtMin(tBakeTarget) + ' बेक • ' + fmtMin(tDisp) + ' डिस्पैच')}</span>
           </div>
           <div class="tp-lang-bar" role="group" aria-label="Language">
             <button type="button" class="tp-lang-btn ${planLang === 'en' ? 'active' : ''}" data-plang="en">English</button>
@@ -4483,7 +4577,7 @@ WATER, 176, GM"></textarea>
           <label class="v94-time-lbl">${tPlan('Dispatch:', 'ডিসপ্যাচ:', 'डिस्पैच:')} <input type="time" id="v94DispInp" value="${dispHHMM}" /></label>
           <div class="v94-margin-pill ${pillCls}">
             <span>${pillIcon} ${tPlan('Est. Done:', 'শেষ:', 'समाप्त:')} ${fmtMin(maxEnd)}</span>
-            <span>${marginToDisp >= 0 ? `🔁 Re-make Window: +${fmtDur(marginToDisp)}` : `⚠️ Over Dispatch by ${fmtDur(marginToDisp)}`}</span>
+            <span>${marginToDisp >= 0 ? `🔁 Re-make: +${fmtDur(marginToDisp)}` : `⚠️ Over by ${fmtDur(marginToDisp)}`}</span>
           </div>
         </div>`;
 
@@ -4494,6 +4588,7 @@ WATER, 176, GM"></textarea>
 
       const planContainer = document.getElementById('todayPlanList');
       planContainer.innerHTML = planHtml;
+
       planContainer.querySelectorAll('.tp-lang-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           localStorage.setItem('bakery_plan_lang_v1', btn.dataset.plang);
@@ -4510,12 +4605,6 @@ WATER, 176, GM"></textarea>
         localStorage.setItem('bakery_shift_disp_v94', dpInp.value || '15:00');
         renderTodayOrderView();
       });
-      planContainer.querySelectorAll('.v94-role-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          localStorage.setItem('bakery_role_filter_v94', btn.dataset.vrole);
-          renderTodayOrderView();
-        });
-      });
       planContainer.querySelectorAll('.v94-done-cb').forEach(cb => {
         cb.addEventListener('change', () => {
           doneMap[cb.dataset.sid] = cb.checked;
@@ -4528,12 +4617,33 @@ WATER, 176, GM"></textarea>
           const rMin = parseInt(btn.dataset.rmin, 10) || 60;
           const lbl = btn.dataset.rlbl || 'Batch';
           const nowD = new Date();
-          const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
-          const readyAt = nowMin + rMin;
+          const readyAt = nowD.getHours() * 60 + nowD.getMinutes() + rMin;
           const onTime = readyAt <= tDisp;
-          showToast(`${onTime ? '✅' : '⚠️'} Re-make ${lbl}: start now → ready ${fmtMin(readyAt)} (${onTime ? 'before' : 'AFTER'} ${fmtMin(tDisp)} dispatch)`);
+          showToast(`${onTime ? '✅' : '⚠️'} Re-make ${lbl}: start now → ready ${fmtMin(readyAt)}`);
         });
       });
+      planContainer.querySelectorAll('.v97-weigh-btn[data-wprod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prod = JSON.parse(decodeURIComponent(btn.dataset.wprod));
+          openTodayRecipeModal(prod);
+        });
+      });
+      planContainer.querySelectorAll('.v97-tplay').forEach(btn => {
+        btn.addEventListener('click', () => {
+          getAudioCtx();
+          requestNotifPerm();
+          const lbl = decodeURIComponent(btn.dataset.ptlbl || 'Bread');
+          const stg = btn.dataset.ptstage || 'Proofing';
+          const mins = Math.max(1, parseInt(btn.dataset.ptmin, 10) || 30);
+          const ts = loadTimers();
+          const k = timerKey(lbl, stg);
+          ts[k] = { setMin: mins, remainingSec: mins * 60, endTime: Date.now() + mins * 60 * 1000, running: true, ringing: false };
+          saveTimers(ts);
+          showToast(`⏱ Started ${lbl} • ${stg} (${mins}m)`);
+        });
+      });
+
+      applySubTab(activeSubTab);
       status.textContent = `Loaded: ${activeDate} (${products.length} products)`;
     }
 
