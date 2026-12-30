@@ -1264,6 +1264,51 @@
   .today-add-form { grid-template-columns: 1fr 1fr; }
   .today-add-form .today-add-full { grid-column: 1 / -1; }
 }
+
+/* v9.2 Unrecognized & Grammage Confirmation Gate */
+.today-unk-row {
+  background: #FFFDF9;
+  border: 1px solid #F0D2A2;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.today-unk-raw {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #3B281E;
+  margin-bottom: 3px;
+}
+.today-unk-reason {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.today-unk-reason.unknown { background: #FDECEC; color: #B42318; border: 1px solid #F5C2C0; }
+.today-unk-reason.grammage { background: #FFF4E5; color: #9A4B00; border: 1px solid #F0D2A2; }
+.today-unk-grid {
+  display: grid;
+  grid-template-columns: 1fr 100px 68px;
+  gap: 6px;
+  align-items: center;
+}
+.today-unk-grid input, .today-unk-grid select {
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  background: #fff;
+  color: var(--text);
+  width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 560px) {
+  .today-unk-grid { grid-template-columns: 1fr 1fr; }
+  .today-unk-grid .today-unk-full { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
@@ -2862,8 +2907,8 @@ WATER, 176, GM"></textarea>
         }
       }
 
-      // 5. Plain Country Loaf AFTER all flavoured sourdough checks
-      if (/country\s*loaf/.test(s)) {
+      // 5. Plain Country Loaf / Sourdough AFTER all flavoured sourdough checks
+      if (/country\s*loaf|sour\s*dough|sourdough|sourdoh|sourg|shardo/.test(s) && !/starter|baguette|focaccia|bagel|croissant|bun|roll|cookie|brownie|danish/.test(s)) {
         if (has400) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
         if (has700) return { name: 'Country Loaf Sourdough 700gms', cat: 'sourdough', sort: 2 };
         if (custKey && /shelf|artth|taza|salad|nirali/.test(custKey)) return { name: 'Country Loaf 400 gms', cat: 'sourdough', sort: 1 };
@@ -2944,9 +2989,9 @@ WATER, 176, GM"></textarea>
 
     function extractQtyAndClean(line) {
       let clean = line.replace(/\b\d{3,4}\s*(g|gm|gms|gram|grams|ml)\b/gi, ' ').trim();
-      let m = clean.match(/^(\d+)\s*(?:pcs?|pieces?|pic|pics|pkt|packet|packets|nos?|boxes?|box)?\s*[-:]?\s*(.+)$/i);
+      let m = clean.match(/^(\d+)\s*(?:pcs?|pieces?|pic|pics|pkts?|packet|packets|nos?|boxes?|box|loaf|loaves)?\s*[-:]?\s*(.+)$/i);
       if (m) return { qty: parseInt(m[1], 10), text: m[2] };
-      m = clean.match(/^(.+?)\s*[-:]?\s*(\d+)\s*(?:pcs?|pieces?|pic|pics|pkt|packet|packets|nos?|boxes?|box)?$/i);
+      m = clean.match(/^(.+?)\s*[-:]?\s*(\d+)\s*(?:pcs?|pieces?|pic|pics|pkts?|packet|packets|nos?|boxes?|box|loaf|loaves)?$/i);
       if (m) return { qty: parseInt(m[2], 10), text: m[1] };
       return null;
     }
@@ -2976,20 +3021,64 @@ WATER, 176, GM"></textarea>
         const custKey = (lines[1] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         if (!custKey) continue;
         const items = [];
+        const unkList = [];
         for (let i = 2; i < lines.length; i++) {
-          const parsed = extractQtyAndClean(lines[i]);
+          const rawL = lines[i];
+          const parsed = extractQtyAndClean(rawL);
           if (!parsed || !parsed.qty || parsed.qty > 500) continue;
-          const prod = canonicalizeProduct(lines[i], custKey);
-          if (!prod) continue;
+          const low = (parsed.text || '').toLowerCase().trim();
+          // Skip noise lines (times, phone numbers, payment/notes)
+          if (!/[a-z]{3,}/.test(low)) continue;
+          if (/^(thank|thanks|paid|payment|total|rs|inr|call|pickup|pick up|delivery|deliver|done|confirmed|please|tomorrow|morning|evening|ok|okay|sent|am|pm|time|address|note|cash|upi|gpay|bill|invoice)\b/.test(low)) continue;
+          if (/^\d{1,2}[:.]\d{2}\s*(am|pm)?$/.test(low)) continue;
+
+          const prod = canonicalizeProduct(rawL, custKey);
+          if (!prod) {
+            unkList.push({
+              id: `u_${i}_${Math.random().toString(36).slice(2, 7)}`,
+              rawLine: rawL,
+              text: parsed.text.trim(),
+              qty: parsed.qty,
+              reason: 'unknown',
+              suggestedName: '',
+              suggestedGram: ''
+            });
+            continue;
+          }
+          // Check missing grammage for sourdough (except Tinned Sourdough and locked default clients)
+          const has400 = /400\s*(g|gm|gms|gram)?/.test(rawL.toLowerCase());
+          const has700 = /700\s*(g|gm|gms|gram)?/.test(rawL.toLowerCase());
+          const isLockedClient = custKey && /shelf|artth|taza|salad|nirali|basta|chesseria/.test(custKey);
+          if (prod.cat === 'sourdough' && prod.name !== 'Tinned Sourdough' && !has400 && !has700 && !isLockedClient) {
+            const baseNoSize = prod.name.replace(/\s*(400|700)\s*(gm|gms|g)\b/i, '').trim();
+            unkList.push({
+              id: `g_${i}_${Math.random().toString(36).slice(2, 7)}`,
+              rawLine: rawL,
+              text: baseNoSize,
+              qty: parsed.qty,
+              reason: 'grammage',
+              suggestedName: baseNoSize,
+              suggestedGram: '700gms',
+              cat: prod.cat,
+              sort: prod.sort
+            });
+            continue;
+          }
           items.push({ name: prod.name, cat: prod.cat, sort: prod.sort, qty: parsed.qty });
         }
-        if (!items.length) continue;
-        if (!byDate[orderDate]) byDate[orderDate] = { groups: {}, resolved: false, choices: {} };
-        if (!byDate[orderDate].groups[custKey]) byDate[orderDate].groups[custKey] = [];
-        byDate[orderDate].groups[custKey].push({
-          ts: `${msg.msgDate} ${msg.msgTime}`,
-          items
-        });
+        if (!items.length && !unkList.length) continue;
+        if (!byDate[orderDate]) byDate[orderDate] = { groups: {}, resolved: false, choices: {}, unknownItems: [], unknownResolved: true, resolvedUnknowns: [] };
+        if (items.length) {
+          if (!byDate[orderDate].groups[custKey]) byDate[orderDate].groups[custKey] = [];
+          byDate[orderDate].groups[custKey].push({
+            ts: `${msg.msgDate} ${msg.msgTime}`,
+            items
+          });
+        }
+        if (unkList.length) {
+          byDate[orderDate].unknownItems.push(...unkList);
+          byDate[orderDate].unknownResolved = false;
+        }
       }
 
       // Mark dates with no duplicate customers as auto-resolved
@@ -3017,6 +3106,17 @@ WATER, 176, GM"></textarea>
             if (!products[it.name]) products[it.name] = { name: it.name, cat: it.cat, sort: it.sort, qty: 0, manual: false };
             products[it.name].qty += it.qty;
           }
+        }
+      }
+      // Apply user-confirmed unrecognized / grammage-clarified items
+      if (Array.isArray(dayObj.resolvedUnknowns)) {
+        for (const ru of dayObj.resolvedUnknowns) {
+          if (!ru || !ru.name || !ru.qty || ru.qty <= 0) continue;
+          if (!products[ru.name]) {
+            products[ru.name] = { name: ru.name, cat: ru.cat || 'bread', sort: ru.sort || 59, qty: 0, manual: true };
+          }
+          products[ru.name].qty += ru.qty;
+          products[ru.name].manual = true;
         }
       }
       // Apply manual late-order additions & inline quantity overrides
@@ -3326,6 +3426,75 @@ WATER, 176, GM"></textarea>
         return;
       }
 
+      // GATE 2: UNRECOGNIZED OR MISSING-GRAMMAGE CONFIRMATION
+      const unkEntries = Array.isArray(day.unknownItems) ? day.unknownItems : [];
+      if (unkEntries.length > 0 && !day.unknownResolved) {
+        resBox.classList.add('hidden');
+        dupBox.classList.remove('hidden');
+        const quickOpts = TODAY_QUICK_ITEMS.map(nm => `<option value="${nm}"></option>`).join('');
+        let uHtml = `
+          <div class="today-dup-card">
+            <h3>⚠️ Confirm Unclear Items (${activeDate})</h3>
+            <p>These lines were unrecognized or missing grammage (400g / 700g). Confirm each item before showing the final order list:</p>
+            <datalist id="todayUnkQuickList">${quickOpts}</datalist>
+        `;
+        unkEntries.forEach((u, idx) => {
+          const isGram = u.reason === 'grammage';
+          const reasonTag = isGram
+            ? `<span class="today-unk-reason grammage">Missing Grammage — 400g or 700g?</span>`
+            : `<span class="today-unk-reason unknown">Unrecognized Name — Confirm Product</span>`;
+          const defVal = isGram ? (u.suggestedName || u.text) : (u.suggestedName || '');
+          const defGram = isGram ? (u.suggestedGram || '700gms') : '';
+          uHtml += `
+            <div class="today-unk-row" data-uidx="${idx}">
+              <div class="today-unk-raw">${u.rawLine}</div>
+              ${reasonTag}
+              <div class="today-unk-grid">
+                <input type="text" class="today-unk-full" id="unk_name_${idx}" list="todayUnkQuickList" value="${defVal.replace(/"/g, '&quot;')}" placeholder="${isGram ? 'Confirm product name' : 'Pick/type product name (or leave blank to ignore)'}" />
+                <select id="unk_gram_${idx}" aria-label="Grammage">
+                  <option value="" ${defGram === '' ? 'selected' : ''}>No size</option>
+                  <option value="400gms" ${defGram === '400gms' ? 'selected' : ''}>400gms</option>
+                  <option value="700gms" ${defGram === '700gms' ? 'selected' : ''}>700gms</option>
+                  <option value="500gms" ${defGram === '500gms' ? 'selected' : ''}>500gms</option>
+                  <option value="350gms" ${defGram === '350gms' ? 'selected' : ''}>350gms</option>
+                </select>
+                <input type="number" id="unk_qty_${idx}" min="0" max="500" value="${u.qty}" aria-label="Quantity" />
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:0.74rem;color:var(--text-muted);font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="unk_ign_${idx}" /> Ignore (not an order item)
+              </label>
+            </div>`;
+        });
+        uHtml += `<button type="button" class="today-confirm-btn" id="todayConfirmUnkBtn">✔ Confirm & Show Order List</button></div>`;
+        dupBox.innerHTML = uHtml;
+        document.getElementById('todayConfirmUnkBtn').addEventListener('click', () => {
+          const latest = loadTodayState();
+          const dObj = latest.dates[activeDate];
+          const confirmed = [];
+          (dObj.unknownItems || []).forEach((u, idx) => {
+            const ign = document.getElementById(`unk_ign_${idx}`)?.checked;
+            if (ign) return;
+            const rawName = (document.getElementById(`unk_name_${idx}`)?.value || '').trim();
+            const gram = (document.getElementById(`unk_gram_${idx}`)?.value || '').trim();
+            const qty = parseInt(document.getElementById(`unk_qty_${idx}`)?.value || '0', 10);
+            if (!rawName || !qty || qty <= 0) return;
+            const combined = gram && !/400|700|500|350/.test(rawName) ? `${rawName} ${gram}` : rawName;
+            const canon = canonicalizeProduct(combined, '');
+            if (canon) {
+              confirmed.push({ name: canon.name, cat: canon.cat, sort: canon.sort, qty });
+            } else {
+              confirmed.push({ name: combined, cat: u.cat || 'bread', sort: u.sort || 59, qty });
+            }
+          });
+          dObj.resolvedUnknowns = confirmed;
+          dObj.unknownResolved = true;
+          saveTodayState(latest);
+          renderTodayOrderView();
+        });
+        status.textContent = `Awaiting item confirmation: ${activeDate}`;
+        return;
+      }
+
       dupBox.classList.add('hidden');
       resBox.classList.remove('hidden');
       document.getElementById('todayFileName').textContent = data.fileName || '';
@@ -3334,12 +3503,24 @@ WATER, 176, GM"></textarea>
 
       const products = aggregateProductsForDay(day);
       const warn = document.getElementById('todayWarnBox');
-      if (dupEntries.length > 0) {
-        warn.innerHTML = `✅ Duplicate orders confirmed. <button type="button" id="todayRecheckDupBtn" style="margin-left:6px;background:#fff;border:1px solid #E5A000;border-radius:6px;padding:2px 8px;font-weight:700;cursor:pointer;">Change</button>`;
+      const hasUnk = Array.isArray(day.unknownItems) && day.unknownItems.length > 0;
+      if (dupEntries.length > 0 || hasUnk) {
+        const parts = [];
+        if (dupEntries.length > 0) parts.push(`✅ Duplicates confirmed <button type="button" id="todayRecheckDupBtn" style="margin-left:4px;background:#fff;border:1px solid #E5A000;border-radius:6px;padding:2px 8px;font-weight:700;cursor:pointer;">Change</button>`);
+        if (hasUnk) parts.push(`✅ Unclear items confirmed <button type="button" id="todayRecheckUnkBtn" style="margin-left:4px;background:#fff;border:1px solid #E5A000;border-radius:6px;padding:2px 8px;font-weight:700;cursor:pointer;">Review</button>`);
+        warn.innerHTML = parts.join(' &nbsp;•&nbsp; ');
         warn.classList.remove('hidden');
-        document.getElementById('todayRecheckDupBtn').addEventListener('click', () => {
+        const dupBtn = document.getElementById('todayRecheckDupBtn');
+        if (dupBtn) dupBtn.addEventListener('click', () => {
           const latest = loadTodayState();
           latest.dates[activeDate].resolved = false;
+          saveTodayState(latest);
+          renderTodayOrderView();
+        });
+        const unkBtn = document.getElementById('todayRecheckUnkBtn');
+        if (unkBtn) unkBtn.addEventListener('click', () => {
+          const latest = loadTodayState();
+          latest.dates[activeDate].unknownResolved = false;
           saveTodayState(latest);
           renderTodayOrderView();
         });
