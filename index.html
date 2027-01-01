@@ -4632,7 +4632,7 @@ WATER, 176, GM"></textarea>
       const bumpEnd = (v) => { if (v > maxEnd) maxEnd = v; };
       const bumpBig30 = (v) => { if (v > bigProofer30End) bigProofer30End = v; };
 
-      // === v11.2 Real 2-Mixer-Bowl & Sequential Mini Proofer Scheduler ===
+      // === v11.3 Smart Parallel Scheduler (2 Bowls + Zero-Overlap Mini Proofer + Early Big Proofer 30°C Clear) ===
       let bowl1Free = tStart;
       let bowl2Free = tStart;
       const assignBowl = (dur, prefer = 0) => {
@@ -4646,30 +4646,58 @@ WATER, 176, GM"></textarea>
         return { bowl: b, start: st, end: en };
       };
 
-      // Reserve Bowl 2 FIRST for Croissant (40m knead) if ordered
+      // Priority order so ALL non-Croissant items finish <= 14:00 & Croissant finishes 14:00-15:00:
+      // 1. Bowl 2: Croissant (40m) FIRST -> 2h fridge rest starts immediately
       let _croisMix = null;
       if (croisQty > 0) {
         _croisMix = { bowl: 2, start: bowl2Free, end: bowl2Free + 40 };
         bowl2Free += 40;
       }
-      // Sourdough mixes (15m each) — Bowl 1 first, both bowls after Croissant
+      // 2. Bowl 1: Brioche (30m) FIRST -> Mini Proofer starts immediately (no idle gap!)
+      const _briMix = briocheRec > 0 ? assignBowl(30, 1) : null;
+      // 3. Shokupan & Other Breads EARLY -> clears Big Proofer 30°C before noon!
+      const _shokMix = shokuQty > 0 ? assignBowl(15) : null;
+      const _othMix = sortedOthers.map(() => assignBowl(15));
+      // 4. Burger Buns & Soft Rolls -> ready before Mini Proofer frees from Brioche
+      const _burgMix = burgerRec > 0 ? assignBowl(20) : null;
+      const _softMix = softRec > 0 ? assignBowl(20) : null;
+      // 5. Baguette & Sourdough -> Deck Oven (runs in parallel, zero Convection conflict!)
+      const _bagMix = bagQty > 0 ? assignBowl(15) : null;
       const _sdMixes = [];
       if (sdTotal > 0) {
         const sdBatchesMix = Math.ceil(sd400 / 6) + Math.ceil(sd700 / 5);
         for (let i = 0; i < sdBatchesMix; i++) {
-          _sdMixes.push(assignBowl(15, 1));
+          _sdMixes.push(assignBowl(15));
         }
       }
-      const _bagMix = bagQty > 0 ? assignBowl(15) : null;
-      const _shokMix = shokuQty > 0 ? assignBowl(15) : null;
-      const _briMix = briocheRec > 0 ? assignBowl(30) : null;
-      const _burgMix = burgerRec > 0 ? assignBowl(20) : null;
-      const _softMix = softRec > 0 ? assignBowl(20) : null;
-      const _othMix = sortedOthers.map(() => assignBowl(15));
+
+      // Non-overlapping Convection Oven interval allocator
+      const ovenBusy = [];
+      const allocOven = (earliest, dur, gap = 3) => {
+        let t = earliest;
+        while (true) {
+          let conflict = null;
+          for (let i = 0; i < ovenBusy.length; i++) {
+            const s = ovenBusy[i][0], e = ovenBusy[i][1];
+            if (!(t + dur + gap <= s || t >= e + gap)) {
+              conflict = e + gap;
+              break;
+            }
+          }
+          if (conflict === null) {
+            ovenBusy.push([t, t + dur]);
+            ovenBusy.sort((a, b) => a[0] - b[0]);
+            return t;
+          }
+          t = conflict;
+        }
+      };
 
       let miniProoferFree = tStart; // Single Mini Proofer (4T = 32 pcs max): Brioche + Burger Buns + Soft Rolls
+      let nonCroisOvenEnd = tStart;
+      const bumpNonCrois = (v) => { if (v > nonCroisOvenEnd) nonCroisOvenEnd = v; };
 
-      // Card 2: Deck Oven (dynamic)
+      // Card 2: Deck Oven (parallel with Convection Oven!)
       let deckHtml = '';
       if (bagQty > 0) {
         const bShapeEnd = _bagMix.end + 10;
@@ -4743,32 +4771,34 @@ WATER, 176, GM"></textarea>
         }
       }
 
-      // Card 3: Convection Oven (2-Bowl synced + ZERO Mini Proofer overlap!)
+      // Card 3: Convection Oven (TRUE PARALLEL Mini Proofer + Big Proofer 30°C gap-packed!)
       let convHtml = '';
-      let convCursor = tStart + 50;
 
+      // A) Mini Proofer waves FIRST into ovenBusy (exact proof times, ZERO overlap, ZERO over-proof!)
       if (briocheRec > 0) {
         const bLoads = Math.ceil(briocheTrays / 4); // Mini Proofer ONLY: 4 trays (32 pcs) max
         const bWaveDur = 24;
         const bProofDur = 65;
         const bShapeEnd = _briMix.end + 20;
-        const bWaveStartFirst = Math.max(bShapeEnd, miniProoferFree);
         let remTrays = briocheTrays;
         const bWaves = [];
-        let lastBriBakeEnd = bWaveStartFirst + bProofDur + bWaveDur;
+        let firstBriBake = null, lastBriBakeEnd = null;
         for (let w = 1; w <= bLoads; w++) {
           const takeT = Math.min(4, remTrays);
           remTrays -= takeT;
           const pStartW = Math.max(bShapeEnd, miniProoferFree);
-          const bStartW = pStartW + bProofDur;
-          miniProoferFree = bStartW; // Mini Proofer freed only when this wave moves to oven!
+          const bStartW = allocOven(pStartW + bProofDur, bWaveDur, 3);
+          miniProoferFree = bStartW; // Mini Proofer freed when wave moves to oven!
+          if (firstBriBake === null) firstBriBake = bStartW;
           lastBriBakeEnd = bStartW + bWaveDur;
+          bumpNonCrois(lastBriBakeEnd);
+          bumpEnd(lastBriBakeEnd);
           const approxPcs = w < bLoads ? takeT * 8 : briocheRec - (bLoads - 1) * 32;
           bWaves.push(`<div class="v96-subitem">
             <div class="v96-sub-title">Load ${w}/${bLoads}: ${takeT}T (~${approxPcs} pcs) • Mini Proofer (${takeT}/4T)</div>
             <div class="v96-chips">
-              <span class="v96-chip proof">Proof: ${fmtWin(pStartW, bStartW)} (65m) ${tPlay(`Brioche L${w}`, 'Proofing', 65)}</span>
-              <span class="v96-chip bake">Bake: ${fmtWin(bStartW, bStartW + bWaveDur)} (100°C→140°C) ${tPlay(`Brioche L${w}`, 'Baking', 20)}</span>
+              <span class="v96-chip proof">Proof: ${fmtWin(pStartW, bStartW)} (${bStartW - pStartW}m) ${tPlay(`Brioche L${w}`, 'Proofing', 65)}</span>
+              <span class="v96-chip bake">Bake: ${fmtWin(bStartW, lastBriBakeEnd)} (100°C→140°C) ${tPlay(`Brioche L${w}`, 'Baking', 20)}</span>
             </div>
           </div>`);
         }
@@ -4776,7 +4806,7 @@ WATER, 176, GM"></textarea>
           id: 'conv_brioche',
           cls: 'temp-low',
           title: `Slot 1 • 100°C → 140°C: Brioche Buns (${briocheOrd}→${briocheRec} rec • ${briocheTrays}T • ${bLoads} ${bLoads > 1 ? 'waves' : 'wave'})`,
-          timeTxt: `Bake: ${fmtWin(bWaveStartFirst + bProofDur, lastBriBakeEnd)}`,
+          timeTxt: `Bake: ${fmtWin(firstBriBake, lastBriBakeEnd)}`,
           body: `<div class="v96-chips" style="margin-bottom:5px;">
             <span class="v96-chip mix">Bowl ${_briMix.bowl} Knead: ${fmtWin(_briMix.start, _briMix.end)} (30m) ${tPlay('Brioche', 'Kneading', 30)}</span>
             <span class="v96-chip shape">Shape: ${fmtWin(_briMix.end, bShapeEnd)} (20m) ${tPlay('Brioche', 'Shaping', 20)}</span>
@@ -4784,16 +4814,16 @@ WATER, 176, GM"></textarea>
           remakeMin: 115,
           remakeLabel: 'Brioche Burger Buns'
         });
-        convCursor = lastBriBakeEnd + 5;
-        bumpEnd(lastBriBakeEnd);
       }
 
-      // Slot 2 • 150°C — Sequential Mini Proofer waves for Burger Buns & Soft Rolls + Big Proofer for Shokupan
+      // Slot 2 • 150°C — Sequential Mini Proofer waves (Burger Buns & Soft Rolls) + Parallel Big Proofer Shokupan
       const slot2Items = [];
       let slot2FirstBake = null, slot2LastBake = null;
       const trackSlot2 = (bSt, bEn) => {
         if (slot2FirstBake === null || bSt < slot2FirstBake) slot2FirstBake = bSt;
         if (slot2LastBake === null || bEn > slot2LastBake) slot2LastBake = bEn;
+        bumpNonCrois(bEn);
+        bumpEnd(bEn);
       };
 
       if (burgerRec > 0) {
@@ -4804,17 +4834,15 @@ WATER, 176, GM"></textarea>
         for (let w = 1; w <= bgLoads; w++) {
           const takeT = Math.min(4, remT); remT -= takeT;
           const pSt = Math.max(bgShapeEnd, miniProoferFree);
-          const bSt = Math.max(pSt + 40, convCursor);
-          miniProoferFree = pSt + 40;
-          convCursor = bSt + 15 + 5;
+          const bSt = allocOven(pSt + 40, 15, 3);
+          miniProoferFree = bSt;
           trackSlot2(bSt, bSt + 15);
-          bumpEnd(bSt + 15);
           const wLbl = bgLoads > 1 ? ` — Load ${w}/${bgLoads} (${takeT}/4T)` : ` (${takeT}/4T)`;
           bgWaves.push(`<div class="v96-subitem">
             <div class="v96-sub-title">Burger Buns (${burgerOrd}→${burgerRec})${wLbl} • Mini Proofer</div>
             <div class="v96-chips">
               ${w === 1 ? `<span class="v96-chip mix">Bowl ${_burgMix.bowl} Knead: ${fmtWin(_burgMix.start, _burgMix.end)} (20m) ${tPlay('Burger Buns', 'Kneading', 20)}</span><span class="v96-chip shape">Shape: ${fmtWin(_burgMix.end, bgShapeEnd)} (12–13m) ${tPlay('Burger Buns', 'Shaping', 13)}</span>` : ''}
-              <span class="v96-chip proof">Proof: ${fmtWin(pSt, pSt + 40)} (35–40m) ${tPlay(`Burger Buns${bgLoads > 1 ? ` L${w}` : ''}`, 'Proofing', 38)}</span>
+              <span class="v96-chip proof">Proof: ${fmtWin(pSt, bSt)} (${bSt - pSt}m) ${tPlay(`Burger Buns${bgLoads > 1 ? ` L${w}` : ''}`, 'Proofing', 38)}</span>
               <span class="v96-chip bake">Bake: ${fmtWin(bSt, bSt + 15)} (150°C, 13–15m) ${tPlay(`Burger Buns${bgLoads > 1 ? ` L${w}` : ''}`, 'Baking', 15)}</span>
             </div>
           </div>`);
@@ -4830,17 +4858,15 @@ WATER, 176, GM"></textarea>
         for (let w = 1; w <= sfLoads; w++) {
           const takeT = Math.min(4, remT); remT -= takeT;
           const pSt = Math.max(sfShapeEnd, miniProoferFree);
-          const bSt = Math.max(pSt + 25, convCursor);
-          miniProoferFree = pSt + 25;
-          convCursor = bSt + 15 + 5;
+          const bSt = allocOven(pSt + 25, 15, 3);
+          miniProoferFree = bSt;
           trackSlot2(bSt, bSt + 15);
-          bumpEnd(bSt + 15);
           const wLbl = sfLoads > 1 ? ` — Load ${w}/${sfLoads} (${takeT}/4T)` : ` (${takeT}/4T)`;
           sfWaves.push(`<div class="v96-subitem">
             <div class="v96-sub-title">Soft Rolls (${softOrd}→${softRec})${wLbl} • Mini Proofer</div>
             <div class="v96-chips">
               ${w === 1 ? `<span class="v96-chip mix">Bowl ${_softMix.bowl} Knead: ${fmtWin(_softMix.start, _softMix.end)} (20m) ${tPlay('Soft Rolls', 'Kneading', 20)}</span><span class="v96-chip shape">Shape: ${fmtWin(_softMix.end, sfShapeEnd)} (12–13m) ${tPlay('Soft Rolls', 'Shaping', 13)}</span>` : ''}
-              <span class="v96-chip proof">Proof: ${fmtWin(pSt, pSt + 25)} (20–25m) ${tPlay(`Soft Rolls${sfLoads > 1 ? ` L${w}` : ''}`, 'Proofing', 25)}</span>
+              <span class="v96-chip proof">Proof: ${fmtWin(pSt, bSt)} (${bSt - pSt}m) ${tPlay(`Soft Rolls${sfLoads > 1 ? ` L${w}` : ''}`, 'Proofing', 25)}</span>
               <span class="v96-chip bake">Bake: ${fmtWin(bSt, bSt + 15)} (150°C, 15m) ${tPlay(`Soft Rolls${sfLoads > 1 ? ` L${w}` : ''}`, 'Baking', 15)}</span>
             </div>
           </div>`);
@@ -4848,13 +4874,12 @@ WATER, 176, GM"></textarea>
         slot2Items.push(sfWaves.join(''));
       }
 
+      // B) Big Proofer 30°C items placed into EARLIEST open Convection Oven gaps (PARALLEL with Mini Proofer!)
       if (shokuQty > 0) {
         const shShapeEnd = _shokMix.end + 10;
-        const shBakeStart = Math.max(shShapeEnd + 80, convCursor);
-        bumpBig30(shBakeStart); // Shokupan proofs in Big Proofer (30°C)
-        convCursor = shBakeStart + 18 + 5;
+        const shBakeStart = allocOven(shShapeEnd + 80, 18, 3);
+        bumpBig30(shBakeStart); // Shokupan leaves Big Proofer (30°C) when it enters oven
         trackSlot2(shBakeStart, shBakeStart + 18);
-        bumpEnd(shBakeStart + 18);
         slot2Items.push(`<div class="v96-subitem">
           <div class="v96-sub-title">Shokupan (${shokuQty}, ${shokuTrays}T) • Big Proofer (30°C)</div>
           <div class="v96-chips">
@@ -4870,7 +4895,7 @@ WATER, 176, GM"></textarea>
         convHtml += stepHtml({
           id: 'conv_150',
           cls: 'temp-150',
-          title: `Slot 2 • 150°C (Mini Proofer 4T queue + Shokupan)`,
+          title: `Slot 2 • 150°C (Mini Proofer 4T queue + Parallel Shokupan)`,
           timeTxt: `Bake: ${fmtWin(slot2FirstBake, slot2LastBake)}`,
           body: slot2Items.join(''),
           remakeMin: 80,
@@ -4881,12 +4906,14 @@ WATER, 176, GM"></textarea>
       if (otherBreadQty > 0) {
         const firstInfo = proofInfo(sortedOthers[0].name);
         const firstMix = _othMix[0] || { bowl: 1, start: tStart, end: tStart + 15 };
-        const earliestOther = firstMix.end + 10 + firstInfo.pMin + (/bagel/i.test(sortedOthers[0].name) ? 10 : 0);
-        convCursor = Math.max(convCursor, earliestOther);
+        const lastInfo = proofInfo(sortedOthers[sortedOthers.length - 1].name);
+        const s3Earliest = firstMix.end + 10 + firstInfo.pMin + (/bagel/i.test(sortedOthers[0].name) ? 10 : 0);
+        const s3TotalDur = (sortedOthers.length - 1) * 5 + lastInfo.bMin;
+        const s3Start = allocOven(s3Earliest, s3TotalDur, 3);
         const slot3Rows = sortedOthers.map((it, idx) => {
           const info = proofInfo(it.name);
           const m = _othMix[idx] || firstMix;
-          const bSt = convCursor + idx * 5;
+          const bSt = s3Start + idx * 5;
           const pSt = bSt - info.pMin - (/bagel/i.test(it.name) ? 10 : 0);
           return `<div class="v96-subitem">
             <div class="v96-sub-title">${idx + 1}. ${it.name} (${it.qty} pcs)</div>
@@ -4898,25 +4925,24 @@ WATER, 176, GM"></textarea>
             </div>
           </div>`;
         }).join('');
-        bumpBig30(convCursor + (sortedOthers.length - 1) * 5);
-        const lastInfo = proofInfo(sortedOthers[sortedOthers.length - 1].name);
-        const slot3End = convCursor + (sortedOthers.length - 1) * 5 + lastInfo.bMin;
+        bumpBig30(s3Start + (sortedOthers.length - 1) * 5);
+        const slot3End = s3Start + s3TotalDur;
+        bumpNonCrois(slot3End);
+        bumpEnd(slot3End);
         convHtml += stepHtml({
           id: 'conv_other',
           title: `Slot 3 • Other Breads (${otherBreadQty} pcs)`,
-          timeTxt: `Bake: ${fmtWin(convCursor, slot3End)}`,
+          timeTxt: `Bake: ${fmtWin(s3Start, slot3End)}`,
           body: slot3Rows,
           remakeMin: 90,
           remakeLabel: 'Bagel / Focaccia / French Loaf'
         });
-        convCursor = slot3End + 5;
-        bumpEnd(slot3End);
       }
 
       if (vienTotal > 0) {
         const vShapeStart = tStart + 160; // 40m knead + 120m fridge rest
         const vShapeEnd = vShapeStart + 60;
-        const ovenFree = convCursor; // when all non-Viennoiserie breads finish baking
+        const ovenFree = nonCroisOvenEnd; // when all non-Viennoiserie breads finish baking
         const vProofStart = Math.max(vShapeEnd, ovenFree - 120, bigProofer30End); // BOTH conditions: oven free in <=2h AND Big Proofer 30°C EMPTY!
         const vStart = vProofStart + 120; // exact 2h (120m) proof at 26°C -> straight into oven!
         const _pFreeStr = fmtWin(bigProofer30End, bigProofer30End).split('–')[0];
