@@ -1666,6 +1666,50 @@
   line-height: 1.4;
   margin: 0 0 10px 0;
 }
+
+/* === v11.6 Special Notes, Warnings & Auto-Fix Detail === */
+.v116-note-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+.v116-note-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  color: #92400E;
+  font-size: 0.69rem;
+  font-weight: 800;
+  border-radius: 6px;
+  padding: 2px 6px;
+  line-height: 1.25;
+}
+.v116-note-badge.allergy {
+  background: #FEE2E2;
+  border-color: #EF4444;
+  color: #991B1B;
+}
+.v116-audit-box {
+  background: #FFFBEB;
+  border: 1px solid #FCD34D;
+  color: #78350F;
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin: 0 0 10px 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+.v116-audit-box.warn {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #7F1D1D;
+}
+.v116-audit-box strong { font-weight: 800; }
+.v116-audit-box ul { margin: 4px 0 0 16px; padding: 0; }
+.v116-audit-box li { margin: 2px 0; }
 </style>
 </head>
 <body>
@@ -3467,7 +3511,11 @@ WATER, 176, GM"></textarea>
       if (/lemon\s*tart/.test(s)) return { name: 'Lemon Tart', cat: 'dessert', sort: 85 };
       if (/blueberry\s*tart/.test(s)) return { name: 'Blueberry Tart', cat: 'dessert', sort: 86 };
       if (/mango\s*tart/.test(s)) return { name: 'Mango Tart', cat: 'dessert', sort: 87 };
-      if (/biscotti/.test(s)) return { name: 'Chocolate Biscotti', cat: 'dessert', sort: 88 };
+      if (/biscotti/.test(s)) {
+        if (/choc|cocoa|dark|milk|callebaut/.test(s)) return { name: 'Chocolate Biscotti', cat: 'dessert', sort: 88 };
+        if (/almond|pistachio|plain|vanilla|hazelnut|walnut|cranberry|orange/.test(s)) return { name: 'Chocolate Biscotti', cat: 'dessert', sort: 88, ambiguousFlavor: true };
+        return { name: 'Biscotti', cat: 'dessert', sort: 88, needsFlavorConfirm: true };
+      }
       if (/callebaut.*brownie|brownie.*callebaut|callebut.*brownie|brownie.*callebut/.test(s)) return { name: 'Callebaut Brownie', cat: 'dessert', sort: 89 };
       if (/brownie/.test(s)) return { name: 'Brownie', cat: 'dessert', sort: 90 };
       if (/cookie/.test(s)) return { name: 'Chocolate Cookies', cat: 'dessert', sort: 91 };
@@ -3478,11 +3526,25 @@ WATER, 176, GM"></textarea>
     }
 
     function extractQtyAndClean(line) {
-      let clean = line.replace(/\b\d{3,4}\s*(g|gm|gms|gram|grams|ml)\b/gi, ' ').trim();
-      let m = clean.match(/^(\d+)\s*(?:pcs?|pieces?|pic|pics|pkts?|packet|packets|nos?|boxes?|box|loaf|loaves)?\s*[-:]?\s*(.+)$/i);
-      if (m) return { qty: parseInt(m[1], 10), text: m[2] };
-      m = clean.match(/^(.+?)\s*[-:]?\s*(\d+)\s*(?:pcs?|pieces?|pic|pics|pkts?|packet|packets|nos?|boxes?|box|loaf|loaves)?$/i);
-      if (m) return { qty: parseInt(m[2], 10), text: m[1] };
+      const notes = [];
+      let clean = line.replace(/\(([^)]*)\)/g, (_, inner) => {
+        const t = String(inner || '').trim();
+        if (t) notes.push(t);
+        return ' ';
+      });
+      clean = clean
+        .replace(/\b\d{3,4}\s*(g|gm|gms|gram|grams|ml)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const noteStr = notes.join('; ');
+      // Decimal quantities (e.g. 0.5 kg, 1.5 pkt) -> flag instead of silent drop
+      if (/^\d+\.\d+\s*(kg|g|gm|gms|l|ml|pkt|pkts|pcs?)\b/i.test(clean) || /\b\d+\.\d+\s*(kg|g|gm|gms|l|ml|pkt|pkts|pcs?)\b/i.test(clean)) {
+        return { qty: null, decimal: true, text: clean, note: noteStr };
+      }
+      let m = clean.match(/^(\d+)\s*(?:x|pcs?|pieces?|pic|pics|pkts?|packet|packets|nos?|boxes?|box|loaf|loaves)?\s*[-:]?\s*(.+)$/i);
+      if (m) return { qty: parseInt(m[1], 10), text: m[2], note: noteStr };
+      m = clean.match(/^(.+?)\s*[-:]?\s*(?:x\s*)?(\d+)\s*(?:pcs?|pieces?|pic|pics|pkts?|packet|packets|nos?|boxes?|box|loaf|loaves)?$/i);
+      if (m) return { qty: parseInt(m[2], 10), text: m[1], note: noteStr };
       return null;
     }
 
@@ -3504,26 +3566,78 @@ WATER, 176, GM"></textarea>
 
       const _headerFmt = detectHeaderDateFormat(messages);
       const byDate = {};
+      const ensureDay = (d) => {
+        if (!byDate[d]) {
+          byDate[d] = {
+            groups: {},
+            resolved: false,
+            choices: {},
+            unknownItems: [],
+            unknownResolved: true,
+            resolvedUnknowns: [],
+            autoFixedDates: [],
+            autoFixedDetails: [],
+            skippedLines: [],
+            followUpNotes: [],
+            unparsedMessages: []
+          };
+        }
+        return byDate[d];
+      };
+      let lastOrderDate = null;
+      let lastCustName = '';
       for (const msg of messages) {
         const lines = msg.body.map(l => l.trim()).filter(Boolean);
         if (!lines.length) continue;
+        const firstLow = lines[0].toLowerCase();
+        // Skip system/deleted WhatsApp messages silently
+        if (/^this message was deleted|^messages and calls are end-to-end encrypted|^you deleted this message|^<media omitted>|^null$/.test(firstLow)) continue;
         const _rd = rectifyOrderDate(lines[0], msg.msgDate, _headerFmt);
         const orderDate = _rd.date;
         const _fixedFrom = _rd.fixedFrom;
-        if (!orderDate) continue;
-        const custKey = (lines[1] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!orderDate) {
+          // Attach follow-up instructions (e.g. "@Indu pls take care...") to the latest active date
+          const fullText = lines.join(' ');
+          if (lastOrderDate && /^@|instruction|without fail|note|please|pls|no garlic|no confit|jain|urgent|deliver|pickup/.test(fullText.toLowerCase())) {
+            ensureDay(lastOrderDate).followUpNotes.push({ cust: lastCustName || 'Follow-up', ts: `${msg.msgDate} ${msg.msgTime}`, text: fullText });
+          } else if (lastOrderDate && fullText.length > 3) {
+            ensureDay(lastOrderDate).unparsedMessages.push({ ts: `${msg.msgDate} ${msg.msgTime}`, text: fullText.slice(0, 120) });
+          }
+          continue;
+        }
+        const custRaw = (lines[1] || '').trim();
+        const custKey = custRaw.toLowerCase().replace(/[^a-z0-9]/g, '');
         if (!custKey) continue;
+        lastOrderDate = orderDate;
+        lastCustName = custRaw;
+        const dayObj = ensureDay(orderDate);
         const items = [];
         const unkList = [];
         for (let i = 2; i < lines.length; i++) {
           const rawL = lines[i];
           const parsed = extractQtyAndClean(rawL);
-          if (!parsed || !parsed.qty || parsed.qty > 500) continue;
+          if (parsed && parsed.decimal) {
+            dayObj.skippedLines.push({ cust: custRaw, line: rawL, reason: 'Decimal qty' });
+            continue;
+          }
+          if (!parsed || !parsed.qty) {
+            if (/[a-z]{3,}/i.test(rawL)) {
+              dayObj.skippedLines.push({ cust: custRaw, line: rawL, reason: 'Qty not detected' });
+            }
+            continue;
+          }
+          if (parsed.qty > 500) {
+            dayObj.skippedLines.push({ cust: custRaw, line: rawL, reason: `Qty > 500 (${parsed.qty})` });
+            continue;
+          }
           const low = (parsed.text || '').toLowerCase().trim();
-          // Skip noise lines (times, phone numbers, payment/notes)
+          // Skip obvious noise lines (times, phone numbers, payment/notes)
           if (!/[a-z]{3,}/.test(low)) continue;
-          if (/^(thank|thanks|paid|payment|total|rs|inr|call|pickup|pick up|delivery|deliver|done|confirmed|please|tomorrow|morning|evening|ok|okay|sent|am|pm|time|address|note|cash|upi|gpay|bill|invoice)\b/.test(low)) continue;
           if (/^\d{1,2}[:.]\d{2}\s*(am|pm)?$/.test(low)) continue;
+          if (/^(thank|thanks|paid|payment|total|rs|inr|call|pickup|pick up|delivery|deliver|done|confirmed|please|tomorrow|morning|evening|ok|okay|sent|am|pm|time|address|note|cash|upi|gpay|bill|invoice)\b/.test(low)) {
+            dayObj.followUpNotes.push({ cust: custRaw, ts: `${msg.msgDate} ${msg.msgTime}`, text: rawL });
+            continue;
+          }
 
           const prod = canonicalizeProduct(rawL, custKey);
           if (!prod) {
@@ -3532,8 +3646,22 @@ WATER, 176, GM"></textarea>
               rawLine: rawL,
               text: parsed.text.trim(),
               qty: parsed.qty,
+              note: parsed.note || '',
               reason: 'unknown',
               suggestedName: '',
+              suggestedGram: ''
+            });
+            continue;
+          }
+          if (prod.needsFlavorConfirm) {
+            unkList.push({
+              id: `f_${i}_${Math.random().toString(36).slice(2, 7)}`,
+              rawLine: rawL,
+              text: `${custRaw}: ${prod.name}`,
+              qty: parsed.qty,
+              note: parsed.note || '',
+              reason: 'unknown',
+              suggestedName: 'Chocolate Biscotti',
               suggestedGram: ''
             });
             continue;
@@ -3549,6 +3677,7 @@ WATER, 176, GM"></textarea>
               rawLine: rawL,
               text: baseNoSize,
               qty: parsed.qty,
+              note: parsed.note || '',
               reason: 'grammage',
               suggestedName: baseNoSize,
               suggestedGram: '700gms',
@@ -3557,23 +3686,25 @@ WATER, 176, GM"></textarea>
             });
             continue;
           }
-          items.push({ name: prod.name, cat: prod.cat, sort: prod.sort, qty: parsed.qty });
+          items.push({ name: prod.name, cat: prod.cat, sort: prod.sort, qty: parsed.qty, cust: custRaw, note: parsed.note || '' });
         }
         if (!items.length && !unkList.length) continue;
-        if (!byDate[orderDate]) byDate[orderDate] = { groups: {}, resolved: false, choices: {}, unknownItems: [], unknownResolved: true, resolvedUnknowns: [], autoFixedDates: [] };
-        if (_fixedFrom && !byDate[orderDate].autoFixedDates.includes(_fixedFrom)) {
-          byDate[orderDate].autoFixedDates.push(_fixedFrom);
+        if (_fixedFrom) {
+          if (!dayObj.autoFixedDates.includes(_fixedFrom)) dayObj.autoFixedDates.push(_fixedFrom);
+          const det = `${custRaw} (${_fixedFrom} → ${orderDate})`;
+          if (!dayObj.autoFixedDetails.includes(det)) dayObj.autoFixedDetails.push(det);
         }
         if (items.length) {
-          if (!byDate[orderDate].groups[custKey]) byDate[orderDate].groups[custKey] = [];
-          byDate[orderDate].groups[custKey].push({
+          if (!dayObj.groups[custKey]) dayObj.groups[custKey] = [];
+          dayObj.groups[custKey].push({
+            custName: custRaw,
             ts: `${msg.msgDate} ${msg.msgTime}`,
             items
           });
         }
         if (unkList.length) {
-          byDate[orderDate].unknownItems.push(...unkList);
-          byDate[orderDate].unknownResolved = false;
+          dayObj.unknownItems.push(...unkList);
+          dayObj.unknownResolved = false;
         }
       }
 
@@ -3592,15 +3723,22 @@ WATER, 176, GM"></textarea>
         const msgs = dayObj.groups[custKey];
         let picked = msgs;
         if (msgs.length > 1) {
-          const ch = choices[custKey] || 'second';
+          let defCh = 'second';
+          const set0 = new Set((msgs[0].items || []).map(x => x.name));
+          const overlap = (msgs[msgs.length - 1].items || []).some(x => set0.has(x.name));
+          if (!overlap) defCh = 'both';
+          const ch = choices[custKey] || defCh;
           if (ch === 'first') picked = [msgs[0]];
           else if (ch === 'second') picked = [msgs[msgs.length - 1]];
           else picked = msgs; // 'both'
         }
         for (const m of picked) {
           for (const it of m.items) {
-            if (!products[it.name]) products[it.name] = { name: it.name, cat: it.cat, sort: it.sort, qty: 0, manual: false };
+            if (!products[it.name]) products[it.name] = { name: it.name, cat: it.cat, sort: it.sort, qty: 0, manual: false, notes: [] };
             products[it.name].qty += it.qty;
+            if (it.note) {
+              products[it.name].notes.push({ cust: it.cust || m.custName || custKey, text: it.note });
+            }
           }
         }
       }
@@ -3899,7 +4037,9 @@ WATER, 176, GM"></textarea>
               <strong>${_tr('Order', 'অর্ডার', 'ऑर्डर')} #${mi + 1}</strong> (${m.ts}):<br/>
               ${m.items.map(it => `${it.name} × <b>${it.qty}</b>`).join(', ')}
             </div>`).join('');
-          const chosen = (day.choices && day.choices[custKey]) || 'second';
+          const _s0 = new Set((msgs[0].items || []).map(x => x.name));
+          const _hasOverlap = (msgs[msgs.length - 1].items || []).some(x => _s0.has(x.name));
+          const chosen = (day.choices && day.choices[custKey]) || (_hasOverlap ? 'second' : 'both');
           gHtml += `
             <div class="today-dup-group">
               <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">${_tr('Possible Duplicate', 'সম্ভাব্য ডুপ্লিকেট', 'संभावित डुप्लीकेट')} #${idx + 1}</div>
@@ -4060,7 +4200,20 @@ WATER, 176, GM"></textarea>
 
       const hasManualEdits = !!(day.manualEdits && ((day.manualEdits.added && day.manualEdits.added.length) || (day.manualEdits.overrides && Object.keys(day.manualEdits.overrides).length)));
       const quickOpts = TODAY_QUICK_ITEMS.map(nm => `<option value="${nm}"></option>`).join('');
-      let sumHtml = `
+      let _v116Banners = '';
+      if (Array.isArray(day.autoFixedDetails) && day.autoFixedDetails.length) {
+        _v116Banners += `<div class="v116-audit-box"><strong>🛠️ Auto-fixed Dates:</strong> ${day.autoFixedDetails.join(' • ')}</div>`;
+      }
+      if (Array.isArray(day.followUpNotes) && day.followUpNotes.length) {
+        _v116Banners += `<div class="v116-audit-box"><strong>📌 Order Instructions / Follow-ups:</strong><ul>${day.followUpNotes.map(n => `<li><b>${n.cust}:</b> ${n.text}</li>`).join('')}</ul></div>`;
+      }
+      if (Array.isArray(day.skippedLines) && day.skippedLines.length) {
+        _v116Banners += `<div class="v116-audit-box warn"><strong>⚠️ Skipped Lines (Check Manually):</strong><ul>${day.skippedLines.map(s => `<li><b>${s.cust}:</b> ${s.line} <i>(${s.reason})</i></li>`).join('')}</ul></div>`;
+      }
+      if (Array.isArray(day.unparsedMessages) && day.unparsedMessages.length) {
+        _v116Banners += `<div class="v116-audit-box warn"><strong>⚠️ Undated Messages Skipped:</strong><ul>${day.unparsedMessages.map(u => `<li>[${u.ts}] ${u.text}</li>`).join('')}</ul></div>`;
+      }
+      let sumHtml = _v116Banners + `
         <div class="today-add-panel">
           <div class="today-add-head">
             <span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">Tap bread for recipe • <b>✏️</b> to edit</span>
@@ -4118,6 +4271,10 @@ WATER, 176, GM"></textarea>
               <div class="today-item-top">
                 <button type="button" class="today-item-link" data-prod="${encodeURIComponent(JSON.stringify(it))}">
                   <span class="today-item-name">${it.name}${hasBuf ? `<span class="today-buf-tag">+2 recipe (${it.qty + 2})</span>` : ''}${it.manual ? `<span class="today-manual-badge">Edited</span>` : ''}</span>
+                  ${Array.isArray(it.notes) && it.notes.length ? `<div class="v116-note-wrap">${it.notes.map(n => {
+                    const isAllergy = /jain|no\s+garlic|no\s+confit|without|allergy|nut|gluten|no\s+italian/i.test(n.text);
+                    return `<span class="v116-note-badge ${isAllergy ? 'allergy' : ''}">⚠️ ${n.cust}: ${n.text}</span>`;
+                  }).join('')}</div>` : ''}
                   <span class="today-item-sub">Tap to view recipe</span>
                 </button>
                 <div class="today-item-right">

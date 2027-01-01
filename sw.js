@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bakery-staff-v11.4';
+const CACHE_NAME = 'bakery-staff-v11.6';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
