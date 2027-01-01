@@ -1485,35 +1485,6 @@
 .v94-role-tag.s1 { background: #E3F2FD; color: #0D47A1; }
 .v94-role-tag.s2 { background: #F3E5F5; color: #6A1B9A; }
 
-/* v9.6 Explicit Side-by-Side Mix / Proof / Bake Chips */
-.v96-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 5px;
-}
-.v96-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  border-radius: 6px;
-  padding: 2px 7px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.v96-chip.mix { background: #EFEBE9; color: #4E342E; border: 1px solid #D7CCC8; }
-.v96-chip.proof { background: #FFF8E1; color: #8D5500; border: 1px solid #F0D2A2; }
-.v96-chip.bake { background: #FDECEC; color: #B42318; border: 1px solid #F5C2C0; }
-.v96-chip.shape { background: #E3F2FD; color: #0D47A1; border: 1px solid #BBDEFB; }
-.v96-subitem {
-  border-top: 1px dashed #E5D9CA;
-  padding-top: 6px;
-  margin-top: 6px;
-}
-.v96-subitem:first-child { border-top: none; padding-top: 0; margin-top: 0; }
-.v96-sub-title { font-size: 0.78rem; font-weight: 800; color: #2B1E17; }
-
 /* v9.7 Sub-Tabs, Clickable Weighing List, One-Tap Roadmap Timers & Master Dough Card */
 .v97-subtabs {
   display: grid;
@@ -1626,48 +1597,6 @@
   background: #3B281E;
   color: #fff;
   border-color: #3B281E;
-}
-
-/* v10.0 Combined Master Dough Inline Recipe Card */
-.v100-md-card {
-  background: #FFFDF7;
-  border: 1px solid #E5C18A;
-  border-left: 4px solid #9A4B00;
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin: 10px 0;
-}
-.v100-md-title {
-  font-size: 0.82rem;
-  font-weight: 900;
-  color: #6B3A00;
-  margin-bottom: 2px;
-}
-.v100-md-sub {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #7D5A36;
-  margin-bottom: 7px;
-}
-.v100-md-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 10px;
-  background: #FFF7EB;
-  border-radius: 8px;
-  padding: 7px 9px;
-  margin-bottom: 7px;
-}
-.v100-md-ing {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.73rem;
-  color: #3B281E;
-}
-.v100-md-ing strong { font-weight: 800; }
-.mobile-bottom-nav .bottom-nav-btn {
-  padding: 6px 4px !important;
-  font-size: 0.68rem !important;
 }
 
 /* === v10.2 Language Switcher & Auto-Fix Notice === */
@@ -1935,20 +1864,16 @@
 
   <!-- MOBILE BOTTOM NAV -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-    <button class="bottom-nav-btn active" id="mobCalcBtn">
-      <span style="font-size:1.15rem;">🧮</span>
-      <span>Calculator</span>
-    </button>
     <button class="bottom-nav-btn" id="mobTodayBtn">
-      <span style="font-size:1.15rem;">📅</span>
+      <span style="font-size:1.2rem;">📅</span>
       <span>Today's Order</span>
     </button>
-    <button class="bottom-nav-btn" id="mobRoadmapBtn">
-      <span style="font-size:1.15rem;">📋</span>
-      <span>Roadmap</span>
+    <button class="bottom-nav-btn active" id="mobCalcBtn">
+      <span style="font-size:1.2rem;">🧮</span>
+      <span>Calculator</span>
     </button>
     <button class="bottom-nav-btn" id="mobPrepBtn">
-      <span style="font-size:1.15rem;">📝</span>
+      <span style="font-size:1.2rem;">📋</span>
       <span>Prep (<span id="mobPrepCount">0</span>)</span>
     </button>
   </nav>
@@ -3316,23 +3241,66 @@ WATER, 176, GM"></textarea>
       return `${yy}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
     }
 
-    function parseMsgTimestampDate(raw) {
+    function detectHeaderDateFormat(messages) {
+      let mustDMY = false, mustMDY = false;
+      const parsed = [];
+      for (const msg of (messages || [])) {
+        if (!msg || !msg.msgDate) continue;
+        const m = msg.msgDate.trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+        if (!m) continue;
+        const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+        let yy = parseInt(m[3], 10);
+        if (yy < 100) yy += 2000;
+        if (a > 12 && b <= 12) mustDMY = true;
+        if (b > 12 && a <= 12) mustMDY = true;
+        parsed.push([a, b, yy]);
+      }
+      if (mustDMY && !mustMDY) return 'DMY';
+      if (mustMDY && !mustDMY) return 'MDY';
+      // When all headers have both numbers <= 12 (e.g. 1/1/27 then 2/1/27 crossing midnight),
+      // pick the format whose consecutive dates stay closest & non-decreasing; tie -> DMY (India).
+      const scoreFmt = (fmt) => {
+        let score = 0, prev = null;
+        for (const [a, b, yy] of parsed) {
+          const dd = fmt === 'DMY' ? a : b;
+          const mm = fmt === 'DMY' ? b : a;
+          if (mm < 1 || mm > 12 || dd < 1 || dd > 31) { score += 10000; continue; }
+          const dt = Date.UTC(yy, mm - 1, dd);
+          if (prev !== null) {
+            const gap = Math.round((dt - prev) / 86400000);
+            if (gap < 0) score += 1000 + Math.abs(gap);
+            else if (gap > 7) score += 100 + gap;
+            else score += gap;
+          }
+          prev = dt;
+        }
+        return score;
+      };
+      const sDMY = scoreFmt('DMY');
+      const sMDY = scoreFmt('MDY');
+      return sMDY < sDMY ? 'MDY' : 'DMY';
+    }
+
+    function parseMsgTimestampDate(raw, fmt) {
       if (!raw) return null;
       const m = raw.trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
       if (!m) return null;
-      let a = parseInt(m[1], 10), b = parseInt(m[2], 10), yy = parseInt(m[3], 10);
+      const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+      let yy = parseInt(m[3], 10);
       if (yy < 100) yy += 2000;
-      // WhatsApp export headers are usually M/D/YY unless first number > 12
-      let mm = a, dd = b;
+      let dd, mm;
       if (a > 12 && b <= 12) { dd = a; mm = b; }
+      else if (b > 12 && a <= 12) { mm = a; dd = b; }
+      else if (fmt === 'MDY') { mm = a; dd = b; }
+      else { dd = a; mm = b; } // Default DMY (India)
       if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
       return new Date(Date.UTC(yy, mm - 1, dd));
     }
 
-    function rectifyOrderDate(rawOrderLine, rawMsgDate) {
+    function rectifyOrderDate(rawOrderLine, rawMsgDate, headerFmt) {
       const norm = normalizeOrderDate(rawOrderLine);
       if (!norm) return { date: null, fixedFrom: null };
-      const msgDt = parseMsgTimestampDate(rawMsgDate);
+      const msgDt = parseMsgTimestampDate(rawMsgDate, headerFmt || 'DMY');
       if (!msgDt) return { date: norm, fixedFrom: null };
       const parts = norm.split('-').map(n => parseInt(n, 10));
       const ordDt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
@@ -3340,6 +3308,15 @@ WATER, 176, GM"></textarea>
       const diff = Math.round((ordDt - msgDt) / dayMs);
       // Normal order window: 2 days in past to 10 days ahead
       if (diff >= -2 && diff <= 10) return { date: norm, fixedFrom: null };
+
+      // Guard against ambiguous DMY/MDY message headers (e.g. 2/1/27 at 12:15 AM):
+      // if reading rawMsgDate in the alternate format already matches ordDt, keep norm!
+      const altFmt = (headerFmt === 'MDY') ? 'DMY' : 'MDY';
+      const altMsgDt = parseMsgTimestampDate(rawMsgDate, altFmt);
+      if (altMsgDt) {
+        const altDiff = Math.round((ordDt - altMsgDt) / dayMs);
+        if (altDiff >= -2 && altDiff <= 10) return { date: norm, fixedFrom: null };
+      }
 
       // Try smart rectification: keep day (dd), test msg month and next month (handles Dec->Jan year rollover)
       const dd = parts[2];
@@ -3525,11 +3502,12 @@ WATER, 176, GM"></textarea>
       }
       if (cur) messages.push(cur);
 
+      const _headerFmt = detectHeaderDateFormat(messages);
       const byDate = {};
       for (const msg of messages) {
         const lines = msg.body.map(l => l.trim()).filter(Boolean);
         if (!lines.length) continue;
-        const _rd = rectifyOrderDate(lines[0], msg.msgDate);
+        const _rd = rectifyOrderDate(lines[0], msg.msgDate, _headerFmt);
         const orderDate = _rd.date;
         const _fixedFrom = _rd.fixedFrom;
         if (!orderDate) continue;
