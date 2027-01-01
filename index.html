@@ -3889,30 +3889,36 @@ WATER, 176, GM"></textarea>
       if (dupEntries.length > 0 && !day.resolved) {
         resBox.classList.add('hidden');
         dupBox.classList.remove('hidden');
+        const _lg = (typeof getAppLang === 'function') ? getAppLang() : 'en';
+        const _tr = (en, bn, hi) => _lg === 'bn' ? bn : (_lg === 'hi' ? hi : en);
         let gHtml = `
           <div class="today-dup-card">
-            <h3>⚠️ Duplicate Order Confirmation Needed (${activeDate})</h3>
-            <p>The same customer sent multiple order messages on <b>${activeDate}</b> inside this zip file. Select which one to count below:</p>
+            <h3>⚠️ ${_tr('Duplicate Order Confirmation Needed', 'ডুপ্লিকেট অর্ডার কনফার্মেশন প্রয়োজন', 'डुप्लीकेट ऑर्डर कन्फर्मेशन ज़रूरी')} (${activeDate})</h3>
+            <p>${_tr(
+              `The same customer sent multiple order messages on <b>${activeDate}</b> inside this zip file. Select which one to count below:`,
+              `একই কাস্টমার <b>${activeDate}</b> তারিখে জিপ ফাইলের ভেতরে একাধিক অর্ডার মেসেজ পাঠিয়েছেন। নিচে বেছে নিন কোনটি ধরবেন:`,
+              `एक ही कस्टमर ने <b>${activeDate}</b> को ज़िप फ़ाइल में एक से ज़्यादा ऑर्डर मैसेज भेजे हैं। नीचे चुनें कि कौन सा गिनना है:`
+            )}</p>
         `;
         dupEntries.forEach(([custKey, msgs], idx) => {
           const msgCards = msgs.map((m, mi) => `
             <div class="today-dup-msg">
-              <strong>Order #${mi + 1}</strong> (${m.ts}):<br/>
+              <strong>${_tr('Order', 'অর্ডার', 'ऑर्डर')} #${mi + 1}</strong> (${m.ts}):<br/>
               ${m.items.map(it => `${it.name} × <b>${it.qty}</b>`).join(', ')}
             </div>`).join('');
           const chosen = (day.choices && day.choices[custKey]) || 'second';
           gHtml += `
             <div class="today-dup-group">
-              <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">Possible Duplicate #${idx + 1}</div>
+              <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">${_tr('Possible Duplicate', 'সম্ভাব্য ডুপ্লিকেট', 'संभावित डुप्लीकेट')} #${idx + 1}</div>
               ${msgCards}
               <div class="today-dup-opts">
-                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="first" ${chosen === 'first' ? 'checked' : ''} /> Keep 1st Order (#1)</label>
-                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="second" ${chosen === 'second' ? 'checked' : ''} /> Keep 2nd / Latest Order (#${msgs.length})</label>
-                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="both" ${chosen === 'both' ? 'checked' : ''} /> Separate Orders — Add Both Together</label>
+                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="first" ${chosen === 'first' ? 'checked' : ''} /> ${_tr('Keep 1st Order (#1)', 'শুধু প্রথম অর্ডার রাখুন (#1)', 'सिर्फ़ पहला ऑर्डर रखें (#1)')}</label>
+                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="second" ${chosen === 'second' ? 'checked' : ''} /> ${_tr(`Keep 2nd / Latest Order (#${msgs.length})`, `শুধু ২য় / শেষ অর্ডার রাখুন (#${msgs.length})`, `सिर्फ़ दूसरा / आख़िरी ऑर्डर रखें (#${msgs.length})`)}</label>
+                <label class="today-dup-opt"><input type="radio" name="dup_${idx}" data-cust="${custKey}" value="both" ${chosen === 'both' ? 'checked' : ''} /> ${_tr('Separate Orders — Add Both Together', 'আলাদা অর্ডার — দুটোই যোগ করুন', 'अलग ऑर्डर — दोनों जोड़ें')}</label>
               </div>
             </div>`;
         });
-        gHtml += `<button type="button" class="today-confirm-btn" id="todayConfirmDupBtn">✔ Confirm & Show Order List</button></div>`;
+        gHtml += `<button type="button" class="today-confirm-btn" id="todayConfirmDupBtn">✔ ${_tr('Confirm & Show Order List', 'কনফার্ম করে অর্ডার তালিকা দেখান', 'कन्फर्म करें और ऑर्डर लिस्ट दिखाएं')}</button></div>`;
         dupBox.innerHTML = gHtml;
         document.getElementById('todayConfirmDupBtn').addEventListener('click', () => {
           const latest = loadTodayState();
@@ -3925,7 +3931,7 @@ WATER, 176, GM"></textarea>
           saveTodayState(latest);
           renderTodayOrderView();
         });
-        status.textContent = `Awaiting confirmation: ${activeDate}`;
+        status.textContent = `${_tr('Awaiting confirmation', 'কনফার্মেশনের অপেক্ষায়', 'कन्फर्मेशन बाकी')}: ${activeDate}`;
         return;
       }
 
@@ -3935,17 +3941,23 @@ WATER, 176, GM"></textarea>
         resBox.classList.add('hidden');
         dupBox.classList.remove('hidden');
         const quickOpts = TODAY_QUICK_ITEMS.map(nm => `<option value="${nm}"></option>`).join('');
+        const _lg2 = (typeof getAppLang === 'function') ? getAppLang() : 'en';
+        const _tr2 = (en, bn, hi) => _lg2 === 'bn' ? bn : (_lg2 === 'hi' ? hi : en);
         let uHtml = `
           <div class="today-dup-card">
-            <h3>⚠️ Confirm Unclear Items (${activeDate})</h3>
-            <p>These lines were unrecognized or missing grammage (400g / 700g). Confirm each item before showing the final order list:</p>
+            <h3>⚠️ ${_tr2('Confirm Unclear Items', 'অস্পষ্ট আইটেম কনফার্ম করুন', 'अस्पष्ट आइटम कन्फर्म करें')} (${activeDate})</h3>
+            <p>${_tr2(
+              'These lines were unrecognized or missing grammage (400g / 700g). Confirm each item before showing the final order list:',
+              'এই লাইনগুলো চেনা যায়নি অথবা গ্রামেজ (400g / 700g) লেখা ছিল না। ফাইনাল তালিকা দেখার আগে প্রতিটি কনফার্ম করুন:',
+              'ये लाइनें पहचानी नहीं गईं या इनमें वज़न (400g / 700g) नहीं लिखा था। फाइनल लिस्ट से पहले हर आइटम कन्फर्म करें:'
+            )}</p>
             <datalist id="todayUnkQuickList">${quickOpts}</datalist>
         `;
         unkEntries.forEach((u, idx) => {
           const isGram = u.reason === 'grammage';
           const reasonTag = isGram
-            ? `<span class="today-unk-reason grammage">Missing Grammage — 400g or 700g?</span>`
-            : `<span class="today-unk-reason unknown">Unrecognized Name — Confirm Product</span>`;
+            ? `<span class="today-unk-reason grammage">${_tr2('Missing Grammage — 400g or 700g?', 'গ্রামেজ নেই — 400g নাকি 700g?', 'वज़न नहीं है — 400g या 700g?')}</span>`
+            : `<span class="today-unk-reason unknown">${_tr2('Unrecognized Name — Confirm Product', 'নাম চেনা যায়নি — প্রোডাক্ট কনফার্ম করুন', 'नाम पहचाना नहीं गया — प्रोडक्ट कन्फर्म करें')}</span>`;
           const defVal = isGram ? (u.suggestedName || u.text) : (u.suggestedName || '');
           const defGram = isGram ? (u.suggestedGram || '700gms') : '';
           uHtml += `
@@ -3953,9 +3965,9 @@ WATER, 176, GM"></textarea>
               <div class="today-unk-raw">${u.rawLine}</div>
               ${reasonTag}
               <div class="today-unk-grid">
-                <input type="text" class="today-unk-full" id="unk_name_${idx}" list="todayUnkQuickList" value="${defVal.replace(/"/g, '&quot;')}" placeholder="${isGram ? 'Confirm product name' : 'Pick/type product name (or leave blank to ignore)'}" />
+                <input type="text" class="today-unk-full" id="unk_name_${idx}" list="todayUnkQuickList" value="${defVal.replace(/"/g, '&quot;')}" placeholder="${isGram ? _tr2('Confirm product name', 'প্রোডাক্টের নাম কনফার্ম করুন', 'प्रोडक्ट का नाम कन्फर्म करें') : _tr2('Pick/type product name (or leave blank to ignore)', 'প্রোডাক্ট বেছে নিন (বাদ দিতে ফাঁকা রাখুন)', 'प्रोडक्ट चुनें (छोड़ने के लिए खाली रखें)')}" />
                 <select id="unk_gram_${idx}" aria-label="Grammage">
-                  <option value="" ${defGram === '' ? 'selected' : ''}>No size</option>
+                  <option value="" ${defGram === '' ? 'selected' : ''}>${_tr2('No size', 'সাইজ নেই', 'कोई साइज नहीं')}</option>
                   <option value="400gms" ${defGram === '400gms' ? 'selected' : ''}>400gms</option>
                   <option value="700gms" ${defGram === '700gms' ? 'selected' : ''}>700gms</option>
                   <option value="500gms" ${defGram === '500gms' ? 'selected' : ''}>500gms</option>
@@ -5181,7 +5193,13 @@ WATER, 176, GM"></textarea>
 
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('.v102-lang-btn');
-      if (btn) applyAppLang(btn.getAttribute('data-applang'));
+      if (btn) {
+        applyAppLang(btn.getAttribute('data-applang'));
+        const tv = document.getElementById('todayView');
+        if (tv && !tv.classList.contains('hidden') && typeof renderTodayOrderView === 'function') {
+          renderTodayOrderView();
+        }
+      }
     });
 
     // Apply saved language immediately on load
