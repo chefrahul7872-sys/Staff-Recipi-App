@@ -1669,10 +1669,86 @@
   padding: 6px 4px !important;
   font-size: 0.68rem !important;
 }
+
+/* === v10.2 Language Switcher & Auto-Fix Notice === */
+.v102-lang-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 999px;
+  padding: 2px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.v102-lang-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.1;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.v102-lang-btn.active {
+  background: #ffffff;
+  color: #7c2d12;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+}
+.v102-top-lang-strip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 6px 14px;
+  background: #fff7ed;
+  border-bottom: 1px solid #fed7aa;
+}
+.v102-top-lang-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9a3412;
+}
+.v102-top-lang-strip .v102-lang-bar {
+  background: #ffedd5;
+  border-color: #fdba74;
+  margin-left: 0;
+}
+.v102-top-lang-strip .v102-lang-btn {
+  color: #7c2d12;
+}
+.v102-top-lang-strip .v102-lang-btn.active {
+  background: #c2410c;
+  color: #ffffff;
+}
+.v102-autofix-banner {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0 0 10px 0;
+}
 </style>
 </head>
 <body>
-  <header>
+  <div class="v102-top-lang-strip" id="v102LangStrip" role="region" aria-label="Language selector">
+  <span class="v102-top-lang-label" id="v102LangLabel">Language</span>
+  <div class="v102-lang-bar" role="group" aria-label="Choose app language">
+    <button type="button" class="v102-lang-btn" data-applang="en">English</button>
+    <button type="button" class="v102-lang-btn" data-applang="bn">বাংলা</button>
+    <button type="button" class="v102-lang-btn" data-applang="hi">हिन्दी</button>
+  </div>
+</div>
+<header>
     <div class="header-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">🥖</div>
@@ -1986,7 +2062,7 @@ WATER, 176, GM"></textarea>
     const INITIAL_HEAD_HTML = document.head.innerHTML;
     const INITIAL_BODY_SHELL = document.body.innerHTML.replace(/<script id="mainAppScript">[\s\S]*?<\/script>/, '');
 
-    /*BASE_RECIPES_START*/const BASE_RECIPES = [{"id": "country-loaf", "name": "COUNTRY LOAF", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "400 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 110, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 165, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 6, "unit": "GM"}, {"name": "SALT", "qty": 6, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 3, "unit": "GM"}, {"name": "STATAR", "qty": 52, "unit": "GM"}, {"name": "WATER", "qty": 176, "unit": "GM"}]}, {"label": "700 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 170, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 270, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 9, "unit": "GM"}, {"name": "SALT", "qty": 9, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 5, "unit": "GM"}, {"name": "STATAR", "qty": 85, "unit": "GM"}, {"name": "WATER", "qty": 280, "unit": "GM"}]}], "flavours": [{"label": "Plain", "items": []}, {"label": "Corn Pepper & Mozzarella", "items": [{"name": "CORN", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "BELL PEPPER", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "MOZZARELLA", "qty400": 15, "qty700": 30, "unit": "GM"}]}, {"label": "Cranberry & Walnut", "items": [{"name": "CRANBERRY", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "WALNUT", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Fresh Jalapenos & Cheddar", "items": [{"name": "FRESH JALAPENOS", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "CHEDDAR", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Multigrain", "items": [{"name": "MULTIGRAIN MIX", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Rosemary & Kalamata Olive", "items": [{"name": "ROSEMARY", "qty400": 2, "qty700": 5, "unit": "GM"}, {"name": "KALAMATA OLIVE", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Olive Zaatar Feta", "items": [{"name": "OLIVE", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "FETA", "qty400": 20, "qty700": 30, "unit": "GM"}, {"name": "ZAATAR", "qty400": 10, "qty700": 20, "unit": "GM"}]}], "scaleBaseWithFlavour": true}, {"id": "black-wheat-sourdough", "name": "BLACK WHEAT SOURDOUGH", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "400 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 132, "unit": "GM"}, {"name": "BLACK WHEAT FLOUR", "qty": 131, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 5, "unit": "GM"}, {"name": "SALT", "qty": 5, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 4, "unit": "GM"}, {"name": "STATAR", "qty": 50, "unit": "GM"}, {"name": "WATER", "qty": 190, "unit": "GM"}]}, {"label": "700 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 210, "unit": "GM"}, {"name": "BLACK WHEAT FLOUR", "qty": 210, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 8, "unit": "GM"}, {"name": "SALT", "qty": 8, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 5, "unit": "GM"}, {"name": "STATAR", "qty": 80, "unit": "GM"}, {"name": "WATER", "qty": 315, "unit": "GM"}]}], "flavours": [{"label": "Plain", "items": []}, {"label": "Corn Pepper & Mozzarella", "items": [{"name": "CORN", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "BELL PEPPER", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "MOZZARELLA", "qty400": 15, "qty700": 30, "unit": "GM"}]}, {"label": "Cranberry & Walnut", "items": [{"name": "CRANBERRY", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "WALNUT", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Fresh Jalapenos & Cheddar", "items": [{"name": "FRESH JALAPENOS", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "CHEDDAR", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Multigrain", "items": [{"name": "MULTIGRAIN MIX", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Rosemary & Kalamata Olive", "items": [{"name": "ROSEMARY", "qty400": 2, "qty700": 5, "unit": "GM"}, {"name": "KALAMATA OLIVE", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Olive Zaatar Feta", "items": [{"name": "OLIVE", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "FETA", "qty400": 20, "qty700": 30, "unit": "GM"}, {"name": "ZAATAR", "qty400": 10, "qty700": 20, "unit": "GM"}]}], "scaleBaseWithFlavour": true}, {"id": "half-atta-maida", "name": "HALF ATTA HALF MAIDA COUNTRY LOAF", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "400 GM LOAF", "baseYield": 1, "ingredients": [{"name": "ATTA", "qty": 131, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 131, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 5, "unit": "GM"}, {"name": "SALT", "qty": 5, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 3, "unit": "GM"}, {"name": "STATAR", "qty": 50, "unit": "GM"}, {"name": "WATER", "qty": 170, "unit": "GM"}]}, {"label": "700 GM LOAF", "baseYield": 1, "ingredients": [{"name": "ATTA", "qty": 205, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 205, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 8, "unit": "GM"}, {"name": "SALT", "qty": 8, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 5, "unit": "GM"}, {"name": "STATAR", "qty": 80, "unit": "GM"}, {"name": "WATER", "qty": 280, "unit": "GM"}]}]}, {"id": "tin-sourdough", "name": "TIN SOURDOUGH LOAF", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "500 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 128, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 187, "unit": "GM"}, {"name": "WATER", "qty": 236, "unit": "GM"}, {"name": "STATAR", "qty": 65, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 8, "unit": "GM"}, {"name": "SALT", "qty": 6, "unit": "GM"}]}, {"label": "1100 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 253, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 377, "unit": "GM"}, {"name": "WATER", "qty": 472, "unit": "GM"}, {"name": "STATAR", "qty": 130, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 15, "unit": "GM"}, {"name": "SALT", "qty": 12, "unit": "GM"}]}]}, {"id": "focaccia", "name": "FOCACCIA", "category": "Sourdough & Loaves", "unitName": "BATCH", "variants": [{"label": "Single Rec (475g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 250, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 20, "unit": "GM"}, {"name": "SUGAR", "qty": 20, "unit": "GM"}, {"name": "SALT", "qty": 5, "unit": "GM"}, {"name": "WATER", "qty": 180, "unit": "GM"}]}, {"label": "Double Rec (950g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 500, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 40, "unit": "GM"}, {"name": "SUGAR", "qty": 40, "unit": "GM"}, {"name": "SALT", "qty": 10, "unit": "GM"}, {"name": "WATER", "qty": 360, "unit": "GM"}]}], "flavours": [{"label": "Plain", "items": []}, {"label": "Confit Garlic Cherry Tomato Olive", "items": [{"name": "CONFIT GARLIC", "qty400": 10, "qty700": 20, "unit": "GM"}, {"name": "CHERRY TOMATO", "qty400": 25, "qty700": 50, "unit": "GM"}, {"name": "BLACK OLIVE", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "ITALIAN SEASONING", "qty400": 2, "qty700": 3, "unit": "GM"}]}, {"label": "Caramelised Onion Olive Cheddar", "items": [{"name": "CARAMELISED ONION", "qty400": 60, "qty700": 120, "unit": "GM"}, {"name": "OLIVE", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "CHEDDAR", "qty400": 25, "qty700": 50, "unit": "GM"}]}, {"label": "Onion Tomato Capsicum", "items": [{"name": "JULI ONION", "qty400": 25, "qty700": 50, "unit": "GM"}, {"name": "JULI TOMATO", "qty400": 25, "qty700": 50, "unit": "GM"}, {"name": "JULI CAPSICUM", "qty400": 25, "qty700": 50, "unit": "GM"}, {"name": "ITALIAN SEASONING", "qty400": 2, "qty700": 3, "unit": "GM"}]}]}, {"id": "shokupan", "name": "SHOKUPAN (500gm Mould)", "category": "Sourdough & Loaves", "unitName": "PC", "variants": [{"label": "1 PC (567g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 280, "unit": "GM"}, {"name": "SUGAR", "qty": 35, "unit": "GM"}, {"name": "SALT", "qty": 4, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 50, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 18, "unit": "GM"}, {"name": "MILK", "qty": 180, "unit": "GM"}]}]}, {"id": "multigrain-bread", "name": "MULTIGRAIN FLOUR BREAD (500g)", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "1 Loaf (552g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 252, "unit": "GM"}, {"name": "11 GRAIN BROT MIX", "qty": 84, "unit": "GM"}, {"name": "WATER", "qty": 205, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 11, "unit": "GM"}]}]}, {"id": "gluten-free-bread", "name": "GLUTEN FREE BREAD", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "1 Loaf (901g)", "baseYield": 1, "ingredients": [{"name": "GLUTEN FREE FLOUR", "qty": 455, "unit": "GM"}, {"name": "WATER", "qty": 410, "unit": "GM"}, {"name": "OIL", "qty": 14, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 13, "unit": "GM"}, {"name": "SALT", "qty": 9, "unit": "GM"}]}]}, {"id": "multigrain-gf-bread", "name": "MULTIGRAIN GLUTEN FREE BREAD", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "1 Loaf (873g)", "baseYield": 1, "ingredients": [{"name": "GLUTEN FREE MULTSKORN FLOUR", "qty": 439.13, "unit": "GM"}, {"name": "OIL", "qty": 35.13, "unit": "GM"}, {"name": "SALT", "qty": 7.03, "unit": "GM"}, {"name": "HOT WATER 50C", "qty": 373.26, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 18.44, "unit": "GM"}]}]}, {"id": "baguette", "name": "BAGUETTE", "category": "Sourdough & Loaves", "unitName": "PCS", "variants": [{"label": "5 PCS Base", "baseYield": 5, "ingredients": [{"name": "REGULAR FLOUR", "qty": 600, "unit": "GM"}, {"name": "T 65 FLOUR", "qty": 360, "unit": "GM"}, {"name": "SALT", "qty": 13, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 22, "unit": "GM"}, {"name": "IMPROVER", "qty": 13, "unit": "GM"}, {"name": "WATER", "qty": 485, "unit": "GM"}]}, {"label": "3 PCS Base", "baseYield": 3, "ingredients": [{"name": "REGULAR FLOUR", "qty": 350, "unit": "GM"}, {"name": "T 65 FLOUR", "qty": 210, "unit": "GM"}, {"name": "SALT", "qty": 8, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 13, "unit": "GM"}, {"name": "IMPROVER", "qty": 8, "unit": "GM"}, {"name": "WATER", "qty": 283, "unit": "GM"}]}]}, {"id": "burger-bun", "name": "BURGER BUN (117g Dough)", "category": "Buns & Rolls", "unitName": "PCS", "note": "Base recipe makes 9 full pcs (117g per dough, 1,069g total, 16g leftover). Same master dough as Soft Roll. Add White Til 1g.", "variants": [{"label": "9 PCS Base (117g)", "baseYield": 9, "ingredients": [{"name": "REGULAR FLOUR (Starter/1st)", "qty": 39, "unit": "GM"}, {"name": "WATER (Starter/1st)", "qty": 193, "unit": "GM"}, {"name": "REGULAR FLOUR (Main)", "qty": 500, "unit": "GM"}, {"name": "SUGAR", "qty": 40, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 21, "unit": "GM"}, {"name": "SALT", "qty": 10, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 26, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 40, "unit": "GM"}, {"name": "MILK POWDER", "qty": 20, "unit": "GM"}, {"name": "MILK", "qty": 90, "unit": "GM"}, {"name": "WATER (Main)", "qty": 90, "unit": "GM"}]}]}, {"id": "soft-roll", "name": "SOFT ROLL (40g — Master Dough)", "category": "Buns & Rolls", "unitName": "PCS", "note": "Standardized 800g Veg Burger Bun master dough = 20 Soft Rolls (40g each) OR 6 full Veg Burger Buns (117g each, 98g leftover).", "variants": [{"label": "20 PCS Base (800g Master Dough)", "baseYield": 20, "ingredients": [{"name": "REGULAR FLOUR (1st)", "qty": 29, "unit": "GM"}, {"name": "WATER (1st)", "qty": 144, "unit": "GM"}, {"name": "REGULAR FLOUR (Main)", "qty": 374, "unit": "GM"}, {"name": "SUGAR", "qty": 30, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 16, "unit": "GM"}, {"name": "SALT", "qty": 7, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 19, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 30, "unit": "GM"}, {"name": "MILK POWDER", "qty": 15, "unit": "GM"}, {"name": "MILK", "qty": 67, "unit": "ML"}, {"name": "WATER (Main)", "qty": 67, "unit": "GM"}]}]}, {"id": "brioche-bun", "name": "BRIOCHE BUN (75 GM)", "category": "Buns & Rolls", "unitName": "PCS", "note": "Yumming add mix sesame. For Brioche Loaf: follow single 8 pc rec (625g), no egg wash for loaf.", "variants": [{"label": "8 PCS Base (625g)", "baseYield": 8, "ingredients": [{"name": "T 65 FLOUR", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 38, "unit": "GM"}, {"name": "SALT", "qty": 5, "unit": "GM"}, {"name": "DRY YEAST", "qty": 7, "unit": "GM"}, {"name": "MILK", "qty": 30, "unit": "GM"}, {"name": "EGG WHOLE", "qty": 170, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 75, "unit": "GM"}]}]}, {"id": "hot-dog-french-loaf", "name": "HOT DOG (110g) / FRENCH LOAF (250g)", "category": "Buns & Rolls", "unitName": "PCS", "note": "White sesame 10g for 1 batch on top spread. For loaf: Italian seasoning 3g.", "variants": [{"label": "Hot Dog (8 PCS Base)", "baseYield": 8, "ingredients": [{"name": "REGULAR FLOUR (1st Process)", "qty": 300, "unit": "GM"}, {"name": "SUGAR (1st Process)", "qty": 18, "unit": "GM"}, {"name": "FRESH YEAST (1st Process)", "qty": 18, "unit": "GM"}, {"name": "WATER (1st Process)", "qty": 200, "unit": "GM"}, {"name": "REGULAR FLOUR (2nd Process)", "qty": 226, "unit": "GM"}, {"name": "SALT (2nd Process)", "qty": 10, "unit": "GM"}, {"name": "SUGAR (2nd Process)", "qty": 18, "unit": "GM"}, {"name": "UNSALTED BUTTER (2nd Process)", "qty": 28, "unit": "GM"}, {"name": "MILK (2nd Process)", "qty": 18, "unit": "GM"}, {"name": "MILK POWDER (2nd Process)", "qty": 20, "unit": "GM"}, {"name": "WATER (2nd Process)", "qty": 120, "unit": "GM"}]}, {"label": "French Loaf (1 Loaf Base)", "baseYield": 1, "ingredients": [{"name": "REGULAR FLOUR (1st Process)", "qty": 80, "unit": "GM"}, {"name": "SUGAR (1st Process)", "qty": 5, "unit": "GM"}, {"name": "FRESH YEAST (1st Process)", "qty": 5, "unit": "GM"}, {"name": "WATER (1st Process)", "qty": 52, "unit": "GM"}, {"name": "REGULAR FLOUR (2nd Process)", "qty": 60, "unit": "GM"}, {"name": "SALT (2nd Process)", "qty": 3, "unit": "GM"}, {"name": "SUGAR (2nd Process)", "qty": 5, "unit": "GM"}, {"name": "UNSALTED BUTTER (2nd Process)", "qty": 8, "unit": "GM"}, {"name": "MILK (2nd Process)", "qty": 5, "unit": "GM"}, {"name": "MILK POWDER (2nd Process)", "qty": 6, "unit": "GM"}, {"name": "WATER (2nd Process)", "qty": 31, "unit": "GM"}]}]}, {"id": "bagel", "name": "BAGEL (118 GM)", "category": "Buns & Rolls", "unitName": "PCS", "note": "Base dough makes 7 pcs (829g).", "variants": [{"label": "7 PCS Base", "baseYield": 7, "ingredients": [{"name": "REGULAR FLOUR", "qty": 500, "unit": "GM"}, {"name": "SUGAR", "qty": 23, "unit": "GM"}, {"name": "SALT", "qty": 6, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 10, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 10, "unit": "GM"}, {"name": "WATER", "qty": 280, "unit": "GM"}]}], "flavours": [{"label": "Plain Dough Only", "items": []}, {"label": "Plain Bagel Topping", "items": [{"name": "POPPY SEEDS", "qty400": 10, "unit": "GM"}, {"name": "BLACK SESAME", "qty400": 10, "unit": "GM"}]}, {"label": "Everything Bagel", "items": [{"name": "POPPY SEEDS", "qty400": 10, "unit": "GM"}, {"name": "BLACK SESAME", "qty400": 10, "unit": "GM"}, {"name": "ONION POWDER", "qty400": 10, "unit": "GM"}, {"name": "GARLIC POWDER", "qty400": 10, "unit": "GM"}]}, {"label": "Multigrain Bagel", "items": [{"name": "MULTIGRAIN SEEDS", "qty400": 40, "unit": "GM"}]}, {"label": "Blueberry Bagel", "items": [{"name": "BLUEBERRY COMPOTE", "qty400": 150, "unit": "GM"}]}, {"label": "Cinnamon & Raisins", "items": [{"name": "CINNAMON POWDER", "qty400": 20, "unit": "GM"}, {"name": "RAISINS", "qty400": 80, "unit": "GM"}]}]}, {"id": "pita-dough", "name": "PITA DOUGH", "category": "Buns & Rolls", "unitName": "PCS", "variants": [{"label": "7 PCS Base", "baseYield": 7, "ingredients": [{"name": "REGULAR FLOUR", "qty": 400, "unit": "GM"}, {"name": "SALT", "qty": 7, "unit": "GM"}, {"name": "OLIVE OIL", "qty": 23, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 2, "unit": "GM"}, {"name": "WATER", "qty": 260, "unit": "GM"}]}]}, {"id": "croissant", "name": "CROISSANT", "category": "Pastry & Viennoiserie", "unitName": "PCS", "note": "Lamination note: Butter 500g (or Margarine 600g) + Flour 40g per 16 pcs.", "variants": [{"label": "16 PCS Base", "baseYield": 16, "ingredients": [{"name": "T 65 FLOUR", "qty": 1000, "unit": "GM"}, {"name": "SUGAR", "qty": 100, "unit": "GM"}, {"name": "SALT", "qty": 18, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 50, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 70, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 10, "unit": "GM"}, {"name": "ICE", "qty": 200, "unit": "GM"}, {"name": "WATER", "qty": 250, "unit": "GM"}]}], "flavours": [{"label": "Classic Butter", "items": []}, {"label": "Chocolate Croissant", "items": [{"name": "COCO POWDER JINDAL", "qty400": 20, "unit": "GM"}]}]}, {"id": "puff", "name": "PUFF PASTRY", "category": "Pastry & Viennoiserie", "unitName": "PCS", "variants": [{"label": "32 PCS Base", "baseYield": 32, "ingredients": [{"name": "REGULAR FLOUR", "qty": 1000, "unit": "GM"}, {"name": "SUGAR", "qty": 100, "unit": "GM"}, {"name": "SALT", "qty": 18, "unit": "GM"}, {"name": "UNSALTED BUTTER (Dough)", "qty": 70, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 10, "unit": "GM"}, {"name": "ICE", "qty": 200, "unit": "GM"}, {"name": "WATER", "qty": 250, "unit": "GM"}, {"name": "UNSALTED BUTTER (Lamination)", "qty": 500, "unit": "GM"}, {"name": "FLOUR (Dusting)", "qty": 40, "unit": "GM"}]}]}, {"id": "danish", "name": "DANISH PASTRY", "category": "Pastry & Viennoiserie", "unitName": "PCS", "variants": [{"label": "1 PC Base (67.4g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 27.78, "unit": "GM"}, {"name": "SUGAR (Dough)", "qty": 2.78, "unit": "GM"}, {"name": "SALT (Dough)", "qty": 0.5, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 1.39, "unit": "GM"}, {"name": "UNSALTED BUTTER (Dough)", "qty": 1.94, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 0.28, "unit": "GM"}, {"name": "ICE", "qty": 5.56, "unit": "GM"}, {"name": "WATER", "qty": 6.94, "unit": "GM"}, {"name": "UNSALTED BUTTER (Lamination)", "qty": 13.89, "unit": "GM"}, {"name": "FLOUR (Dusting)", "qty": 1.11, "unit": "GM"}, {"name": "FRESH CREAM", "qty": 2.78, "unit": "GM"}, {"name": "MILK", "qty": 1.67, "unit": "GM"}, {"name": "SUGAR (Cream)", "qty": 0.69, "unit": "GM"}, {"name": "SALT (Cream)", "qty": 0.06, "unit": "GM"}]}], "flavours": [{"label": "Dough Only", "items": []}, {"label": "Blueberry Danish", "items": [{"name": "BLUEBERRY COMPOTE", "qty400": 20, "unit": "GM"}, {"name": "CUSTARD", "qty400": 15, "unit": "GM"}, {"name": "CASTOR SUGAR", "qty400": 1, "unit": "GM"}, {"name": "DANISH SHELL", "qty400": 60, "unit": "GM"}]}, {"label": "Biscoff Danish", "items": [{"name": "LOTUS SPREAD", "qty400": 20, "unit": "GM"}, {"name": "CUSTARD", "qty400": 15, "unit": "GM"}, {"name": "CASTOR SUGAR", "qty400": 1, "unit": "GM"}, {"name": "LOTUS BISCUIT", "qty400": 2, "unit": "GM"}]}, {"label": "Strawberry Danish", "items": [{"name": "BLUEBERRY / STRAWBERRY COMPOTE", "qty400": 20, "unit": "GM"}, {"name": "CUSTARD", "qty400": 15, "unit": "GM"}, {"name": "CASTOR SUGAR", "qty400": 1, "unit": "GM"}, {"name": "DANISH SHELL", "qty400": 60, "unit": "GM"}]}]}, {"id": "bomboloni", "name": "BOMBOLONI / DONUT", "category": "Pastry & Viennoiserie", "unitName": "PCS", "note": "Base batch (653g) makes ~10 pcs.", "variants": [{"label": "Without Egg (10 PCS Base)", "baseYield": 10, "ingredients": [{"name": "T 65 FLOUR", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 35, "unit": "GM"}, {"name": "SALT", "qty": 4, "unit": "GM"}, {"name": "OIL", "qty": 40, "unit": "GM"}, {"name": "DRY YEAST", "qty": 4, "unit": "GM"}, {"name": "MILK", "qty": 230, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 40, "unit": "GM"}]}, {"label": "With Egg (10 PCS Base)", "baseYield": 10, "ingredients": [{"name": "T 65 FLOUR", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 35, "unit": "GM"}, {"name": "SALT", "qty": 4, "unit": "GM"}, {"name": "OIL", "qty": 40, "unit": "GM"}, {"name": "DRY YEAST", "qty": 4, "unit": "GM"}, {"name": "MILK", "qty": 170, "unit": "GM"}, {"name": "EGG", "qty": 60, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 40, "unit": "GM"}]}]}, {"id": "chocolate-eclairs", "name": "CHOCOLATE ECLAIRS", "category": "Pastry & Viennoiserie", "unitName": "PCS", "variants": [{"label": "8 PCS Base", "baseYield": 8, "ingredients": [{"name": "REGULAR FLOUR", "qty": 105, "unit": "GM"}, {"name": "SUGAR", "qty": 4, "unit": "GM"}, {"name": "SALT", "qty": 3, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 75, "unit": "GM"}, {"name": "WATER", "qty": 75, "unit": "GM"}, {"name": "MILK", "qty": 75, "unit": "GM"}, {"name": "EGG", "qty": 3, "unit": "PC"}]}]}, {"id": "chocolate-biscotti", "name": "CHOCOLATE BISCOTTI", "category": "Pastry & Viennoiserie", "unitName": "PCS", "variants": [{"label": "46 PCS Base (735g)", "baseYield": 46, "ingredients": [{"name": "REGULAR FLOUR", "qty": 340, "unit": "GM"}, {"name": "SUGAR", "qty": 150, "unit": "GM"}, {"name": "BAKING POWDER", "qty": 6, "unit": "GM"}, {"name": "SALT", "qty": 2, "unit": "GM"}, {"name": "FRESH CREAM", "qty": 80, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 57, "unit": "GM"}, {"name": "COCO POWDER (JINDAL)", "qty": 30, "unit": "GM"}, {"name": "D15 CHOCOLATE", "qty": 70, "unit": "GM"}]}]}, {"id": "chocolate-tart", "name": "CHOCOLATE TART", "category": "Cakes & Tarts", "unitName": "PCS", "variants": [{"label": "1 PC Base", "baseYield": 1, "ingredients": [{"name": "REGULAR FLOUR", "qty": 19.21, "unit": "GM"}, {"name": "BUTTER", "qty": 10.67, "unit": "GM"}, {"name": "SUGAR", "qty": 2.56, "unit": "GM"}, {"name": "MILK", "qty": 2.56, "unit": "GM"}, {"name": "D15 GANACHE", "qty": 65, "unit": "GM"}, {"name": "WHIP CREAM", "qty": 16, "unit": "GM"}, {"name": "COCO POWDER (JINDAL)", "qty": 4, "unit": "GM"}, {"name": "CHOCO CHIP", "qty": 3, "unit": "GM"}]}]}, {"id": "blueberry-tart", "name": "BLUEBERRY TART", "category": "Cakes & Tarts", "unitName": "PCS", "variants": [{"label": "1 PC Base (92g)", "baseYield": 1, "ingredients": [{"name": "WHIP CREAM", "qty": 32, "unit": "GM"}, {"name": "BLUEBERRY COMPOTE", "qty": 20, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 21.95, "unit": "GM"}, {"name": "BUTTER", "qty": 12.2, "unit": "GM"}, {"name": "SUGAR", "qty": 2.93, "unit": "GM"}, {"name": "MILK", "qty": 2.93, "unit": "GM"}]}]}, {"id": "tiramisu", "name": "TIRAMISU CREAM", "category": "Cakes & Tarts", "unitName": "PCS", "note": "Lady Finger Biscuit & Coffee Syrup are listed separately under Bases & Creams.", "variants": [{"label": "3 PCS Base", "baseYield": 3, "ingredients": [{"name": "MASCARPONE", "qty": 150, "unit": "GM"}, {"name": "WHIP CREAM", "qty": 75, "unit": "GM"}, {"name": "SUGAR", "qty": 20, "unit": "GM"}]}]}, {"id": "coffee-syrup", "name": "COFFEE SYRUP", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (550g)", "baseYield": 1, "ingredients": [{"name": "COFFEE", "qty": 50, "unit": "GM"}, {"name": "WATER", "qty": 400, "unit": "GM"}, {"name": "SUGAR", "qty": 100, "unit": "GM"}]}]}, {"id": "lady-finger-biscuit", "name": "LADY FINGER BISCUIT", "category": "Bases & Creams", "unitName": "PCS", "variants": [{"label": "30 PCS Base (1556g)", "baseYield": 30, "ingredients": [{"name": "EGG", "qty": 600, "unit": "GM"}, {"name": "SUGAR", "qty": 490, "unit": "GM"}, {"name": "FLOUR", "qty": 400, "unit": "GM"}, {"name": "CORN FLOUR", "qty": 66, "unit": "GM"}]}]}, {"id": "blueberry-compote", "name": "BLUEBERRY COMPOTE", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (1250g)", "baseYield": 1, "ingredients": [{"name": "DIRA BLUEBERRY", "qty": 1000, "unit": "GM"}, {"name": "SUGAR", "qty": 250, "unit": "GM"}]}]}, {"id": "strawberry-compote", "name": "STRAWBERRY COMPOTE", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (1250g)", "baseYield": 1, "ingredients": [{"name": "DIRA STRAWBERRY", "qty": 1000, "unit": "GM"}, {"name": "SUGAR", "qty": 250, "unit": "GM"}]}]}, {"id": "dark-ganache-d15", "name": "DARK GANACHE D15", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (700g)", "baseYield": 1, "ingredients": [{"name": "D15 CHOCOLATE", "qty": 500, "unit": "GM"}, {"name": "FRESH CREAM", "qty": 200, "unit": "GM"}]}]}, {"id": "custard-pastry-cream", "name": "CUSTARD / PASTRY CREAM", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (433g)", "baseYield": 1, "ingredients": [{"name": "FRESH CREAM", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 100, "unit": "GM"}, {"name": "CORN FLOUR", "qty": 33, "unit": "GM"}]}]}, {"id": "tart-shell", "name": "TART SHELL", "category": "Bases & Creams", "unitName": "PCS", "variants": [{"label": "10 PCS Base (410g)", "baseYield": 10, "ingredients": [{"name": "REGULAR FLOUR", "qty": 225, "unit": "GM"}, {"name": "BUTTER", "qty": 125, "unit": "GM"}, {"name": "SUGAR", "qty": 30, "unit": "GM"}, {"name": "MILK", "qty": 30, "unit": "GM"}]}]}, {"id": "egg-wash-brioche", "name": "EGG WASH FOR BRIOCHE", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "8 PCS Batch", "baseYield": 1, "ingredients": [{"name": "EGG YOLK", "qty": 150, "unit": "GM"}, {"name": "MILK", "qty": 80, "unit": "GM"}]}, {"label": "40 PCS Batch", "baseYield": 1, "ingredients": [{"name": "EGG YOLK", "qty": 10, "unit": "PC"}, {"name": "MILK", "qty": 170, "unit": "GM"}]}]}, {"id": "sourdough-starter", "name": "SOURDOUGH STARTER", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (3235g)", "baseYield": 1, "ingredients": [{"name": "ATTA", "qty": 675, "unit": "GM"}, {"name": "REGULAR FLOUR (Maida Diamond)", "qty": 675, "unit": "GM"}, {"name": "WATER", "qty": 1125, "unit": "GM"}, {"name": "STARTER (Seed)", "qty": 760, "unit": "GM"}]}]}, {"id": "regular-brownie", "name": "REGULAR BROWNIE", "category": "Cakes & Tarts", "unitName": "PCS", "variants": [{"label": "35 PCS Base (1 Tray)", "baseYield": 35, "ingredients": [{"name": "D15 CHOCOLATE", "qty": 1000, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 750, "unit": "GM"}, {"name": "DAHI", "qty": 900, "unit": "GM"}, {"name": "REGULAR FLOUR (Maida Diamond)", "qty": 600, "unit": "GM"}, {"name": "COCO POWDER (JINDAL)", "qty": 125, "unit": "GM"}, {"name": "BAKING POWDER", "qty": 10, "unit": "GM"}, {"name": "BAKING SODA", "qty": 10, "unit": "GM"}, {"name": "WALNUT", "qty": 125, "unit": "GM"}]}]}, {"id": "callebaut-brownie", "name": "CALLEBAUT BROWNIE", "category": "Cakes & Tarts", "unitName": "PCS", "variants": [{"label": "20 PCS Base (2 Rings)", "baseYield": 20, "ingredients": [{"name": "UNSALTED BUTTER", "qty": 480, "unit": "GM"}, {"name": "SUGAR (1st)", "qty": 320, "unit": "GM"}, {"name": "SUGAR (2nd)", "qty": 640, "unit": "GM"}, {"name": "FRESH CREAM", "qty": 432, "unit": "GM"}, {"name": "REGULAR FLOUR (Maida Diamond)", "qty": 368, "unit": "GM"}, {"name": "CACAO BARRY COCOA POWDER", "qty": 224, "unit": "GM"}, {"name": "CALLEBAUT 811 CHOCOLATE", "qty": 320, "unit": "GM"}]}]}];/*BASE_RECIPES_END*/
+    /*BASE_RECIPES_START*/const BASE_RECIPES = [{"id": "country-loaf", "name": "COUNTRY LOAF", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "400 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 110, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 165, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 6, "unit": "GM"}, {"name": "SALT", "qty": 6, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 3, "unit": "GM"}, {"name": "STATAR", "qty": 52, "unit": "GM"}, {"name": "WATER", "qty": 176, "unit": "GM"}]}, {"label": "700 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 170, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 270, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 9, "unit": "GM"}, {"name": "SALT", "qty": 9, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 5, "unit": "GM"}, {"name": "STATAR", "qty": 85, "unit": "GM"}, {"name": "WATER", "qty": 280, "unit": "GM"}]}], "flavours": [{"label": "Plain", "items": []}, {"label": "Corn Pepper & Mozzarella", "items": [{"name": "CORN", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "BELL PEPPER", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "MOZZARELLA", "qty400": 15, "qty700": 30, "unit": "GM"}]}, {"label": "Cranberry & Walnut", "items": [{"name": "CRANBERRY", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "WALNUT", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Fresh Jalapenos & Cheddar", "items": [{"name": "FRESH JALAPENOS", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "CHEDDAR", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Multigrain", "items": [{"name": "MULTIGRAIN MIX", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Rosemary & Kalamata Olive", "items": [{"name": "ROSEMARY", "qty400": 2, "qty700": 5, "unit": "GM"}, {"name": "KALAMATA OLIVE", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Olive Zaatar Feta", "items": [{"name": "OLIVE", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "FETA", "qty400": 20, "qty700": 30, "unit": "GM"}, {"name": "ZAATAR", "qty400": 10, "qty700": 20, "unit": "GM"}]}], "scaleBaseWithFlavour": true}, {"id": "black-wheat-sourdough", "name": "BLACK WHEAT SOURDOUGH", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "400 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 132, "unit": "GM"}, {"name": "BLACK WHEAT FLOUR", "qty": 131, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 5, "unit": "GM"}, {"name": "SALT", "qty": 5, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 4, "unit": "GM"}, {"name": "STATAR", "qty": 50, "unit": "GM"}, {"name": "WATER", "qty": 190, "unit": "GM"}]}, {"label": "700 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 210, "unit": "GM"}, {"name": "BLACK WHEAT FLOUR", "qty": 210, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 8, "unit": "GM"}, {"name": "SALT", "qty": 8, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 5, "unit": "GM"}, {"name": "STATAR", "qty": 80, "unit": "GM"}, {"name": "WATER", "qty": 315, "unit": "GM"}]}], "flavours": [{"label": "Plain", "items": []}, {"label": "Corn Pepper & Mozzarella", "items": [{"name": "CORN", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "BELL PEPPER", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "MOZZARELLA", "qty400": 15, "qty700": 30, "unit": "GM"}]}, {"label": "Cranberry & Walnut", "items": [{"name": "CRANBERRY", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "WALNUT", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Fresh Jalapenos & Cheddar", "items": [{"name": "FRESH JALAPENOS", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "CHEDDAR", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Multigrain", "items": [{"name": "MULTIGRAIN MIX", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Rosemary & Kalamata Olive", "items": [{"name": "ROSEMARY", "qty400": 2, "qty700": 5, "unit": "GM"}, {"name": "KALAMATA OLIVE", "qty400": 20, "qty700": 40, "unit": "GM"}]}, {"label": "Olive Zaatar Feta", "items": [{"name": "OLIVE", "qty400": 15, "qty700": 30, "unit": "GM"}, {"name": "FETA", "qty400": 20, "qty700": 30, "unit": "GM"}, {"name": "ZAATAR", "qty400": 10, "qty700": 20, "unit": "GM"}]}], "scaleBaseWithFlavour": true}, {"id": "half-atta-maida", "name": "HALF ATTA HALF MAIDA COUNTRY LOAF", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "400 GM LOAF", "baseYield": 1, "ingredients": [{"name": "ATTA", "qty": 131, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 131, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 5, "unit": "GM"}, {"name": "SALT", "qty": 5, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 3, "unit": "GM"}, {"name": "STATAR", "qty": 50, "unit": "GM"}, {"name": "WATER", "qty": 170, "unit": "GM"}]}, {"label": "700 GM LOAF", "baseYield": 1, "ingredients": [{"name": "ATTA", "qty": 205, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 205, "unit": "GM"}, {"name": "VITAL GLUTEN", "qty": 8, "unit": "GM"}, {"name": "SALT", "qty": 8, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 5, "unit": "GM"}, {"name": "STATAR", "qty": 80, "unit": "GM"}, {"name": "WATER", "qty": 280, "unit": "GM"}]}]}, {"id": "tin-sourdough", "name": "TIN SOURDOUGH LOAF", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "500 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 128, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 187, "unit": "GM"}, {"name": "WATER", "qty": 236, "unit": "GM"}, {"name": "STATAR", "qty": 65, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 8, "unit": "GM"}, {"name": "SALT", "qty": 6, "unit": "GM"}]}, {"label": "1100 GM LOAF", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 253, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 377, "unit": "GM"}, {"name": "WATER", "qty": 472, "unit": "GM"}, {"name": "STATAR", "qty": 130, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 15, "unit": "GM"}, {"name": "SALT", "qty": 12, "unit": "GM"}]}]}, {"id": "focaccia", "name": "FOCACCIA", "category": "Sourdough & Loaves", "unitName": "BATCH", "variants": [{"label": "Single Rec (475g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 250, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 20, "unit": "GM"}, {"name": "SUGAR", "qty": 20, "unit": "GM"}, {"name": "SALT", "qty": 5, "unit": "GM"}, {"name": "WATER", "qty": 180, "unit": "GM"}]}, {"label": "Double Rec (950g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 500, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 40, "unit": "GM"}, {"name": "SUGAR", "qty": 40, "unit": "GM"}, {"name": "SALT", "qty": 10, "unit": "GM"}, {"name": "WATER", "qty": 360, "unit": "GM"}]}], "flavours": [{"label": "Plain", "items": []}, {"label": "Confit Garlic Cherry Tomato Olive", "items": [{"name": "CONFIT GARLIC", "qty400": 10, "qty700": 20, "unit": "GM"}, {"name": "CHERRY TOMATO", "qty400": 25, "qty700": 50, "unit": "GM"}, {"name": "BLACK OLIVE", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "ITALIAN SEASONING", "qty400": 2, "qty700": 3, "unit": "GM"}]}, {"label": "Caramelised Onion Olive Cheddar", "items": [{"name": "CARAMELISED ONION", "qty400": 60, "qty700": 120, "unit": "GM"}, {"name": "OLIVE", "qty400": 20, "qty700": 40, "unit": "GM"}, {"name": "CHEDDAR", "qty400": 25, "qty700": 50, "unit": "GM"}]}, {"label": "Onion Tomato Capsicum", "items": [{"name": "JULI ONION", "qty400": 25, "qty700": 50, "unit": "GM"}, {"name": "JULI TOMATO", "qty400": 25, "qty700": 50, "unit": "GM"}, {"name": "JULI CAPSICUM", "qty400": 25, "qty700": 50, "unit": "GM"}, {"name": "ITALIAN SEASONING", "qty400": 2, "qty700": 3, "unit": "GM"}]}]}, {"id": "shokupan", "name": "SHOKUPAN (500gm Mould)", "category": "Sourdough & Loaves", "unitName": "PC", "variants": [{"label": "1 PC (567g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 280, "unit": "GM"}, {"name": "SUGAR", "qty": 35, "unit": "GM"}, {"name": "SALT", "qty": 4, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 50, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 18, "unit": "GM"}, {"name": "MILK", "qty": 180, "unit": "GM"}]}]}, {"id": "multigrain-bread", "name": "MULTIGRAIN FLOUR BREAD (500g)", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "1 Loaf (552g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 252, "unit": "GM"}, {"name": "11 GRAIN BROT MIX", "qty": 84, "unit": "GM"}, {"name": "WATER", "qty": 205, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 11, "unit": "GM"}]}]}, {"id": "gluten-free-bread", "name": "GLUTEN FREE BREAD", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "1 Loaf (901g)", "baseYield": 1, "ingredients": [{"name": "GLUTEN FREE FLOUR", "qty": 455, "unit": "GM"}, {"name": "WATER", "qty": 410, "unit": "GM"}, {"name": "OIL", "qty": 14, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 13, "unit": "GM"}, {"name": "SALT", "qty": 9, "unit": "GM"}]}]}, {"id": "multigrain-gf-bread", "name": "MULTIGRAIN GLUTEN FREE BREAD", "category": "Sourdough & Loaves", "unitName": "LOAF", "variants": [{"label": "1 Loaf (873g)", "baseYield": 1, "ingredients": [{"name": "GLUTEN FREE MULTSKORN FLOUR", "qty": 439.13, "unit": "GM"}, {"name": "OIL", "qty": 35.13, "unit": "GM"}, {"name": "SALT", "qty": 7.03, "unit": "GM"}, {"name": "HOT WATER 50C", "qty": 373.26, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 18.44, "unit": "GM"}]}]}, {"id": "baguette", "name": "BAGUETTE", "category": "Sourdough & Loaves", "unitName": "PCS", "variants": [{"label": "5 PCS Base", "baseYield": 5, "ingredients": [{"name": "REGULAR FLOUR", "qty": 600, "unit": "GM"}, {"name": "T 65 FLOUR", "qty": 360, "unit": "GM"}, {"name": "SALT", "qty": 13, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 22, "unit": "GM"}, {"name": "IMPROVER", "qty": 13, "unit": "GM"}, {"name": "WATER", "qty": 485, "unit": "GM"}]}, {"label": "3 PCS Base", "baseYield": 3, "ingredients": [{"name": "REGULAR FLOUR", "qty": 350, "unit": "GM"}, {"name": "T 65 FLOUR", "qty": 210, "unit": "GM"}, {"name": "SALT", "qty": 8, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 13, "unit": "GM"}, {"name": "IMPROVER", "qty": 8, "unit": "GM"}, {"name": "WATER", "qty": 283, "unit": "GM"}]}]}, {"id": "burger-bun", "name": "BURGER BUN (117g Dough)", "category": "Buns & Rolls", "unitName": "PCS", "note": "Base recipe makes 9 full pcs (117g per dough, 1,069g total, 16g leftover). Same master dough as Soft Roll. Add White Til 1g.", "variants": [{"label": "9 PCS Base (117g)", "baseYield": 9, "ingredients": [{"name": "REGULAR FLOUR (Starter/1st)", "qty": 39, "unit": "GM"}, {"name": "WATER (Starter/1st)", "qty": 193, "unit": "GM"}, {"name": "REGULAR FLOUR (Main)", "qty": 500, "unit": "GM"}, {"name": "SUGAR", "qty": 40, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 21, "unit": "GM"}, {"name": "SALT", "qty": 10, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 26, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 40, "unit": "GM"}, {"name": "MILK POWDER", "qty": 20, "unit": "GM"}, {"name": "MILK", "qty": 90, "unit": "GM"}, {"name": "WATER (Main)", "qty": 90, "unit": "GM"}]}]}, {"id": "soft-roll", "name": "SOFT ROLL (40g — 20m knead, 12–13m shape)", "category": "Buns & Rolls", "unitName": "PCS", "note": "Standardized 800g Veg Burger Bun master dough = 20 Soft Rolls (40g each) OR 6 full Veg Burger Buns (117g each, 98g leftover).", "variants": [{"label": "20 PCS Base (800g Master Dough)", "baseYield": 20, "ingredients": [{"name": "REGULAR FLOUR (1st)", "qty": 29, "unit": "GM"}, {"name": "WATER (1st)", "qty": 144, "unit": "GM"}, {"name": "REGULAR FLOUR (Main)", "qty": 374, "unit": "GM"}, {"name": "SUGAR", "qty": 30, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 16, "unit": "GM"}, {"name": "SALT", "qty": 7, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 19, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 30, "unit": "GM"}, {"name": "MILK POWDER", "qty": 15, "unit": "GM"}, {"name": "MILK", "qty": 67, "unit": "ML"}, {"name": "WATER (Main)", "qty": 67, "unit": "GM"}]}]}, {"id": "brioche-bun", "name": "BRIOCHE BUN (75 GM)", "category": "Buns & Rolls", "unitName": "PCS", "note": "Yumming add mix sesame. For Brioche Loaf: follow single 8 pc rec (625g), no egg wash for loaf.", "variants": [{"label": "8 PCS Base (625g)", "baseYield": 8, "ingredients": [{"name": "T 65 FLOUR", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 38, "unit": "GM"}, {"name": "SALT", "qty": 5, "unit": "GM"}, {"name": "DRY YEAST", "qty": 7, "unit": "GM"}, {"name": "MILK", "qty": 30, "unit": "GM"}, {"name": "EGG WHOLE", "qty": 170, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 75, "unit": "GM"}]}]}, {"id": "hot-dog-french-loaf", "name": "HOT DOG (110g) / FRENCH LOAF (250g)", "category": "Buns & Rolls", "unitName": "PCS", "note": "White sesame 10g for 1 batch on top spread. For loaf: Italian seasoning 3g.", "variants": [{"label": "Hot Dog (8 PCS Base)", "baseYield": 8, "ingredients": [{"name": "REGULAR FLOUR (1st Process)", "qty": 300, "unit": "GM"}, {"name": "SUGAR (1st Process)", "qty": 18, "unit": "GM"}, {"name": "FRESH YEAST (1st Process)", "qty": 18, "unit": "GM"}, {"name": "WATER (1st Process)", "qty": 200, "unit": "GM"}, {"name": "REGULAR FLOUR (2nd Process)", "qty": 226, "unit": "GM"}, {"name": "SALT (2nd Process)", "qty": 10, "unit": "GM"}, {"name": "SUGAR (2nd Process)", "qty": 18, "unit": "GM"}, {"name": "UNSALTED BUTTER (2nd Process)", "qty": 28, "unit": "GM"}, {"name": "MILK (2nd Process)", "qty": 18, "unit": "GM"}, {"name": "MILK POWDER (2nd Process)", "qty": 20, "unit": "GM"}, {"name": "WATER (2nd Process)", "qty": 120, "unit": "GM"}]}, {"label": "French Loaf (1 Loaf Base)", "baseYield": 1, "ingredients": [{"name": "REGULAR FLOUR (1st Process)", "qty": 80, "unit": "GM"}, {"name": "SUGAR (1st Process)", "qty": 5, "unit": "GM"}, {"name": "FRESH YEAST (1st Process)", "qty": 5, "unit": "GM"}, {"name": "WATER (1st Process)", "qty": 52, "unit": "GM"}, {"name": "REGULAR FLOUR (2nd Process)", "qty": 60, "unit": "GM"}, {"name": "SALT (2nd Process)", "qty": 3, "unit": "GM"}, {"name": "SUGAR (2nd Process)", "qty": 5, "unit": "GM"}, {"name": "UNSALTED BUTTER (2nd Process)", "qty": 8, "unit": "GM"}, {"name": "MILK (2nd Process)", "qty": 5, "unit": "GM"}, {"name": "MILK POWDER (2nd Process)", "qty": 6, "unit": "GM"}, {"name": "WATER (2nd Process)", "qty": 31, "unit": "GM"}]}]}, {"id": "bagel", "name": "BAGEL (118 GM)", "category": "Buns & Rolls", "unitName": "PCS", "note": "Base dough makes 7 pcs (829g).", "variants": [{"label": "7 PCS Base", "baseYield": 7, "ingredients": [{"name": "REGULAR FLOUR", "qty": 500, "unit": "GM"}, {"name": "SUGAR", "qty": 23, "unit": "GM"}, {"name": "SALT", "qty": 6, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 10, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 10, "unit": "GM"}, {"name": "WATER", "qty": 280, "unit": "GM"}]}], "flavours": [{"label": "Plain Dough Only", "items": []}, {"label": "Plain Bagel Topping", "items": [{"name": "POPPY SEEDS", "qty400": 10, "unit": "GM"}, {"name": "BLACK SESAME", "qty400": 10, "unit": "GM"}]}, {"label": "Everything Bagel", "items": [{"name": "POPPY SEEDS", "qty400": 10, "unit": "GM"}, {"name": "BLACK SESAME", "qty400": 10, "unit": "GM"}, {"name": "ONION POWDER", "qty400": 10, "unit": "GM"}, {"name": "GARLIC POWDER", "qty400": 10, "unit": "GM"}]}, {"label": "Multigrain Bagel", "items": [{"name": "MULTIGRAIN SEEDS", "qty400": 40, "unit": "GM"}]}, {"label": "Blueberry Bagel", "items": [{"name": "BLUEBERRY COMPOTE", "qty400": 150, "unit": "GM"}]}, {"label": "Cinnamon & Raisins", "items": [{"name": "CINNAMON POWDER", "qty400": 20, "unit": "GM"}, {"name": "RAISINS", "qty400": 80, "unit": "GM"}]}]}, {"id": "pita-dough", "name": "PITA DOUGH", "category": "Buns & Rolls", "unitName": "PCS", "variants": [{"label": "7 PCS Base", "baseYield": 7, "ingredients": [{"name": "REGULAR FLOUR", "qty": 400, "unit": "GM"}, {"name": "SALT", "qty": 7, "unit": "GM"}, {"name": "OLIVE OIL", "qty": 23, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 2, "unit": "GM"}, {"name": "WATER", "qty": 260, "unit": "GM"}]}]}, {"id": "croissant", "name": "CROISSANT", "category": "Pastry & Viennoiserie", "unitName": "PCS", "note": "Lamination note: Butter 500g (or Margarine 600g) + Flour 40g per 16 pcs.", "variants": [{"label": "16 PCS Base", "baseYield": 16, "ingredients": [{"name": "T 65 FLOUR", "qty": 1000, "unit": "GM"}, {"name": "SUGAR", "qty": 100, "unit": "GM"}, {"name": "SALT", "qty": 18, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 50, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 70, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 10, "unit": "GM"}, {"name": "ICE", "qty": 200, "unit": "GM"}, {"name": "WATER", "qty": 250, "unit": "GM"}]}], "flavours": [{"label": "Classic Butter", "items": []}, {"label": "Chocolate Croissant", "items": [{"name": "COCO POWDER JINDAL", "qty400": 20, "unit": "GM"}]}]}, {"id": "puff", "name": "PUFF PASTRY", "category": "Pastry & Viennoiserie", "unitName": "PCS", "variants": [{"label": "32 PCS Base", "baseYield": 32, "ingredients": [{"name": "REGULAR FLOUR", "qty": 1000, "unit": "GM"}, {"name": "SUGAR", "qty": 100, "unit": "GM"}, {"name": "SALT", "qty": 18, "unit": "GM"}, {"name": "UNSALTED BUTTER (Dough)", "qty": 70, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 10, "unit": "GM"}, {"name": "ICE", "qty": 200, "unit": "GM"}, {"name": "WATER", "qty": 250, "unit": "GM"}, {"name": "UNSALTED BUTTER (Lamination)", "qty": 500, "unit": "GM"}, {"name": "FLOUR (Dusting)", "qty": 40, "unit": "GM"}]}]}, {"id": "danish", "name": "DANISH PASTRY", "category": "Pastry & Viennoiserie", "unitName": "PCS", "variants": [{"label": "1 PC Base (67.4g)", "baseYield": 1, "ingredients": [{"name": "T 65 FLOUR", "qty": 27.78, "unit": "GM"}, {"name": "SUGAR (Dough)", "qty": 2.78, "unit": "GM"}, {"name": "SALT (Dough)", "qty": 0.5, "unit": "GM"}, {"name": "FRESH YEAST", "qty": 1.39, "unit": "GM"}, {"name": "UNSALTED BUTTER (Dough)", "qty": 1.94, "unit": "GM"}, {"name": "PLAIN GLUTEN", "qty": 0.28, "unit": "GM"}, {"name": "ICE", "qty": 5.56, "unit": "GM"}, {"name": "WATER", "qty": 6.94, "unit": "GM"}, {"name": "UNSALTED BUTTER (Lamination)", "qty": 13.89, "unit": "GM"}, {"name": "FLOUR (Dusting)", "qty": 1.11, "unit": "GM"}, {"name": "FRESH CREAM", "qty": 2.78, "unit": "GM"}, {"name": "MILK", "qty": 1.67, "unit": "GM"}, {"name": "SUGAR (Cream)", "qty": 0.69, "unit": "GM"}, {"name": "SALT (Cream)", "qty": 0.06, "unit": "GM"}]}], "flavours": [{"label": "Dough Only", "items": []}, {"label": "Blueberry Danish", "items": [{"name": "BLUEBERRY COMPOTE", "qty400": 20, "unit": "GM"}, {"name": "CUSTARD", "qty400": 15, "unit": "GM"}, {"name": "CASTOR SUGAR", "qty400": 1, "unit": "GM"}, {"name": "DANISH SHELL", "qty400": 60, "unit": "GM"}]}, {"label": "Biscoff Danish", "items": [{"name": "LOTUS SPREAD", "qty400": 20, "unit": "GM"}, {"name": "CUSTARD", "qty400": 15, "unit": "GM"}, {"name": "CASTOR SUGAR", "qty400": 1, "unit": "GM"}, {"name": "LOTUS BISCUIT", "qty400": 2, "unit": "GM"}]}, {"label": "Strawberry Danish", "items": [{"name": "BLUEBERRY / STRAWBERRY COMPOTE", "qty400": 20, "unit": "GM"}, {"name": "CUSTARD", "qty400": 15, "unit": "GM"}, {"name": "CASTOR SUGAR", "qty400": 1, "unit": "GM"}, {"name": "DANISH SHELL", "qty400": 60, "unit": "GM"}]}]}, {"id": "bomboloni", "name": "BOMBOLONI / DONUT", "category": "Pastry & Viennoiserie", "unitName": "PCS", "note": "Base batch (653g) makes ~10 pcs.", "variants": [{"label": "Without Egg (10 PCS Base)", "baseYield": 10, "ingredients": [{"name": "T 65 FLOUR", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 35, "unit": "GM"}, {"name": "SALT", "qty": 4, "unit": "GM"}, {"name": "OIL", "qty": 40, "unit": "GM"}, {"name": "DRY YEAST", "qty": 4, "unit": "GM"}, {"name": "MILK", "qty": 230, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 40, "unit": "GM"}]}, {"label": "With Egg (10 PCS Base)", "baseYield": 10, "ingredients": [{"name": "T 65 FLOUR", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 35, "unit": "GM"}, {"name": "SALT", "qty": 4, "unit": "GM"}, {"name": "OIL", "qty": 40, "unit": "GM"}, {"name": "DRY YEAST", "qty": 4, "unit": "GM"}, {"name": "MILK", "qty": 170, "unit": "GM"}, {"name": "EGG", "qty": 60, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 40, "unit": "GM"}]}]}, {"id": "chocolate-eclairs", "name": "CHOCOLATE ECLAIRS", "category": "Pastry & Viennoiserie", "unitName": "PCS", "variants": [{"label": "8 PCS Base", "baseYield": 8, "ingredients": [{"name": "REGULAR FLOUR", "qty": 105, "unit": "GM"}, {"name": "SUGAR", "qty": 4, "unit": "GM"}, {"name": "SALT", "qty": 3, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 75, "unit": "GM"}, {"name": "WATER", "qty": 75, "unit": "GM"}, {"name": "MILK", "qty": 75, "unit": "GM"}, {"name": "EGG", "qty": 3, "unit": "PC"}]}]}, {"id": "chocolate-biscotti", "name": "CHOCOLATE BISCOTTI", "category": "Pastry & Viennoiserie", "unitName": "PCS", "variants": [{"label": "46 PCS Base (735g)", "baseYield": 46, "ingredients": [{"name": "REGULAR FLOUR", "qty": 340, "unit": "GM"}, {"name": "SUGAR", "qty": 150, "unit": "GM"}, {"name": "BAKING POWDER", "qty": 6, "unit": "GM"}, {"name": "SALT", "qty": 2, "unit": "GM"}, {"name": "FRESH CREAM", "qty": 80, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 57, "unit": "GM"}, {"name": "COCO POWDER (JINDAL)", "qty": 30, "unit": "GM"}, {"name": "D15 CHOCOLATE", "qty": 70, "unit": "GM"}]}]}, {"id": "chocolate-tart", "name": "CHOCOLATE TART", "category": "Cakes & Tarts", "unitName": "PCS", "variants": [{"label": "1 PC Base", "baseYield": 1, "ingredients": [{"name": "REGULAR FLOUR", "qty": 19.21, "unit": "GM"}, {"name": "BUTTER", "qty": 10.67, "unit": "GM"}, {"name": "SUGAR", "qty": 2.56, "unit": "GM"}, {"name": "MILK", "qty": 2.56, "unit": "GM"}, {"name": "D15 GANACHE", "qty": 65, "unit": "GM"}, {"name": "WHIP CREAM", "qty": 16, "unit": "GM"}, {"name": "COCO POWDER (JINDAL)", "qty": 4, "unit": "GM"}, {"name": "CHOCO CHIP", "qty": 3, "unit": "GM"}]}]}, {"id": "blueberry-tart", "name": "BLUEBERRY TART", "category": "Cakes & Tarts", "unitName": "PCS", "variants": [{"label": "1 PC Base (92g)", "baseYield": 1, "ingredients": [{"name": "WHIP CREAM", "qty": 32, "unit": "GM"}, {"name": "BLUEBERRY COMPOTE", "qty": 20, "unit": "GM"}, {"name": "REGULAR FLOUR", "qty": 21.95, "unit": "GM"}, {"name": "BUTTER", "qty": 12.2, "unit": "GM"}, {"name": "SUGAR", "qty": 2.93, "unit": "GM"}, {"name": "MILK", "qty": 2.93, "unit": "GM"}]}]}, {"id": "tiramisu", "name": "TIRAMISU CREAM", "category": "Cakes & Tarts", "unitName": "PCS", "note": "Lady Finger Biscuit & Coffee Syrup are listed separately under Bases & Creams.", "variants": [{"label": "3 PCS Base", "baseYield": 3, "ingredients": [{"name": "MASCARPONE", "qty": 150, "unit": "GM"}, {"name": "WHIP CREAM", "qty": 75, "unit": "GM"}, {"name": "SUGAR", "qty": 20, "unit": "GM"}]}]}, {"id": "coffee-syrup", "name": "COFFEE SYRUP", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (550g)", "baseYield": 1, "ingredients": [{"name": "COFFEE", "qty": 50, "unit": "GM"}, {"name": "WATER", "qty": 400, "unit": "GM"}, {"name": "SUGAR", "qty": 100, "unit": "GM"}]}]}, {"id": "lady-finger-biscuit", "name": "LADY FINGER BISCUIT", "category": "Bases & Creams", "unitName": "PCS", "variants": [{"label": "30 PCS Base (1556g)", "baseYield": 30, "ingredients": [{"name": "EGG", "qty": 600, "unit": "GM"}, {"name": "SUGAR", "qty": 490, "unit": "GM"}, {"name": "FLOUR", "qty": 400, "unit": "GM"}, {"name": "CORN FLOUR", "qty": 66, "unit": "GM"}]}]}, {"id": "blueberry-compote", "name": "BLUEBERRY COMPOTE", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (1250g)", "baseYield": 1, "ingredients": [{"name": "DIRA BLUEBERRY", "qty": 1000, "unit": "GM"}, {"name": "SUGAR", "qty": 250, "unit": "GM"}]}]}, {"id": "strawberry-compote", "name": "STRAWBERRY COMPOTE", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (1250g)", "baseYield": 1, "ingredients": [{"name": "DIRA STRAWBERRY", "qty": 1000, "unit": "GM"}, {"name": "SUGAR", "qty": 250, "unit": "GM"}]}]}, {"id": "dark-ganache-d15", "name": "DARK GANACHE D15", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (700g)", "baseYield": 1, "ingredients": [{"name": "D15 CHOCOLATE", "qty": 500, "unit": "GM"}, {"name": "FRESH CREAM", "qty": 200, "unit": "GM"}]}]}, {"id": "custard-pastry-cream", "name": "CUSTARD / PASTRY CREAM", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (433g)", "baseYield": 1, "ingredients": [{"name": "FRESH CREAM", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 100, "unit": "GM"}, {"name": "CORN FLOUR", "qty": 33, "unit": "GM"}]}]}, {"id": "tart-shell", "name": "TART SHELL", "category": "Bases & Creams", "unitName": "PCS", "variants": [{"label": "10 PCS Base (410g)", "baseYield": 10, "ingredients": [{"name": "REGULAR FLOUR", "qty": 225, "unit": "GM"}, {"name": "BUTTER", "qty": 125, "unit": "GM"}, {"name": "SUGAR", "qty": 30, "unit": "GM"}, {"name": "MILK", "qty": 30, "unit": "GM"}]}]}, {"id": "egg-wash-brioche", "name": "EGG WASH FOR BRIOCHE", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "8 PCS Batch", "baseYield": 1, "ingredients": [{"name": "EGG YOLK", "qty": 150, "unit": "GM"}, {"name": "MILK", "qty": 80, "unit": "GM"}]}, {"label": "40 PCS Batch", "baseYield": 1, "ingredients": [{"name": "EGG YOLK", "qty": 10, "unit": "PC"}, {"name": "MILK", "qty": 170, "unit": "GM"}]}]}, {"id": "sourdough-starter", "name": "SOURDOUGH STARTER", "category": "Bases & Creams", "unitName": "BATCH", "variants": [{"label": "1 Batch (3235g)", "baseYield": 1, "ingredients": [{"name": "ATTA", "qty": 675, "unit": "GM"}, {"name": "REGULAR FLOUR (Maida Diamond)", "qty": 675, "unit": "GM"}, {"name": "WATER", "qty": 1125, "unit": "GM"}, {"name": "STARTER (Seed)", "qty": 760, "unit": "GM"}]}]}, {"id": "regular-brownie", "name": "REGULAR BROWNIE", "category": "Cakes & Tarts", "unitName": "PCS", "variants": [{"label": "35 PCS Base (1 Tray)", "baseYield": 35, "ingredients": [{"name": "D15 CHOCOLATE", "qty": 1000, "unit": "GM"}, {"name": "UNSALTED BUTTER", "qty": 300, "unit": "GM"}, {"name": "SUGAR", "qty": 750, "unit": "GM"}, {"name": "DAHI", "qty": 900, "unit": "GM"}, {"name": "REGULAR FLOUR (Maida Diamond)", "qty": 600, "unit": "GM"}, {"name": "COCO POWDER (JINDAL)", "qty": 125, "unit": "GM"}, {"name": "BAKING POWDER", "qty": 10, "unit": "GM"}, {"name": "BAKING SODA", "qty": 10, "unit": "GM"}, {"name": "WALNUT", "qty": 125, "unit": "GM"}]}]}, {"id": "callebaut-brownie", "name": "CALLEBAUT BROWNIE", "category": "Cakes & Tarts", "unitName": "PCS", "variants": [{"label": "20 PCS Base (2 Rings)", "baseYield": 20, "ingredients": [{"name": "UNSALTED BUTTER", "qty": 480, "unit": "GM"}, {"name": "SUGAR (1st)", "qty": 320, "unit": "GM"}, {"name": "SUGAR (2nd)", "qty": 640, "unit": "GM"}, {"name": "FRESH CREAM", "qty": 432, "unit": "GM"}, {"name": "REGULAR FLOUR (Maida Diamond)", "qty": 368, "unit": "GM"}, {"name": "CACAO BARRY COCOA POWDER", "qty": 224, "unit": "GM"}, {"name": "CALLEBAUT 811 CHOCOLATE", "qty": 320, "unit": "GM"}]}]}];/*BASE_RECIPES_END*/
 
     const STORAGE_RECIPES = 'bakery_scaler_recipes_v8';
     try {
@@ -3225,6 +3301,57 @@ WATER, 176, GM"></textarea>
       return `${yy}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
     }
 
+    function parseMsgTimestampDate(raw) {
+      if (!raw) return null;
+      const m = raw.trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (!m) return null;
+      let a = parseInt(m[1], 10), b = parseInt(m[2], 10), yy = parseInt(m[3], 10);
+      if (yy < 100) yy += 2000;
+      // WhatsApp export headers are usually M/D/YY unless first number > 12
+      let mm = a, dd = b;
+      if (a > 12 && b <= 12) { dd = a; mm = b; }
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+      return new Date(Date.UTC(yy, mm - 1, dd));
+    }
+
+    function rectifyOrderDate(rawOrderLine, rawMsgDate) {
+      const norm = normalizeOrderDate(rawOrderLine);
+      if (!norm) return { date: null, fixedFrom: null };
+      const msgDt = parseMsgTimestampDate(rawMsgDate);
+      if (!msgDt) return { date: norm, fixedFrom: null };
+      const parts = norm.split('-').map(n => parseInt(n, 10));
+      const ordDt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      const dayMs = 86400000;
+      const diff = Math.round((ordDt - msgDt) / dayMs);
+      // Normal order window: 2 days in past to 10 days ahead
+      if (diff >= -2 && diff <= 10) return { date: norm, fixedFrom: null };
+
+      // Try smart rectification: keep day (dd), test msg month and next month (handles Dec->Jan year rollover)
+      const dd = parts[2];
+      const candidates = [];
+      for (const offset of [0, 1, -1]) {
+        const ref = new Date(Date.UTC(msgDt.getUTCFullYear(), msgDt.getUTCMonth() + offset, 1));
+        const cy = ref.getUTCFullYear();
+        const cm = ref.getUTCMonth();
+        const maxDay = new Date(Date.UTC(cy, cm + 1, 0)).getUTCDate();
+        if (dd >= 1 && dd <= maxDay) {
+          const cand = new Date(Date.UTC(cy, cm, dd));
+          const cdiff = Math.round((cand - msgDt) / dayMs);
+          if (cdiff >= -2 && cdiff <= 10) {
+            candidates.push({
+              date: `${cy}-${String(cm + 1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`,
+              diff: cdiff,
+              score: cdiff >= 0 ? cdiff : Math.abs(cdiff) + 5
+            });
+          }
+        }
+      }
+      if (!candidates.length) return { date: norm, fixedFrom: null };
+      candidates.sort((a, b) => a.score - b.score);
+      if (candidates[0].date === norm) return { date: norm, fixedFrom: null };
+      return { date: candidates[0].date, fixedFrom: rawOrderLine.trim() };
+    }
+
     function canonicalizeProduct(rawLine, custKey) {
       const s = rawLine.toLowerCase().replace(/\s+/g, ' ').trim();
       const has400 = /400\s*(g|gm|gms|gram)?/.test(s);
@@ -3387,7 +3514,9 @@ WATER, 176, GM"></textarea>
       for (const msg of messages) {
         const lines = msg.body.map(l => l.trim()).filter(Boolean);
         if (!lines.length) continue;
-        const orderDate = normalizeOrderDate(lines[0]);
+        const _rd = rectifyOrderDate(lines[0], msg.msgDate);
+        const orderDate = _rd.date;
+        const _fixedFrom = _rd.fixedFrom;
         if (!orderDate) continue;
         const custKey = (lines[1] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         if (!custKey) continue;
@@ -3438,7 +3567,10 @@ WATER, 176, GM"></textarea>
           items.push({ name: prod.name, cat: prod.cat, sort: prod.sort, qty: parsed.qty });
         }
         if (!items.length && !unkList.length) continue;
-        if (!byDate[orderDate]) byDate[orderDate] = { groups: {}, resolved: false, choices: {}, unknownItems: [], unknownResolved: true, resolvedUnknowns: [] };
+        if (!byDate[orderDate]) byDate[orderDate] = { groups: {}, resolved: false, choices: {}, unknownItems: [], unknownResolved: true, resolvedUnknowns: [], autoFixedDates: [] };
+        if (_fixedFrom && !byDate[orderDate].autoFixedDates.includes(_fixedFrom)) {
+          byDate[orderDate].autoFixedDates.push(_fixedFrom);
+        }
         if (items.length) {
           if (!byDate[orderDate].groups[custKey]) byDate[orderDate].groups[custKey] = [];
           byDate[orderDate].groups[custKey].push({
@@ -4019,25 +4151,6 @@ WATER, 176, GM"></textarea>
         sumHtml += `</div>`;
       }
       const listEl = document.getElementById('todaySummaryList');
-      const _bOrd = products.filter(p => /burger/i.test(p.name) && !/brioche/i.test(p.name)).reduce((a, b) => a + b.qty, 0);
-      const _sOrd = products.filter(p => /soft\s*roll/i.test(p.name)).reduce((a, b) => a + b.qty, 0);
-      if (_bOrd > 0 && _sOrd > 0) {
-        const _bRec = _bOrd + 2, _sRec = _sOrd + 2;
-        const _bRecipe = recipes.find(r => r.id === 'burger-bun');
-        const _cg = _bRec * 117 + _sRec * 40;
-        const _by = (_bRecipe && _bRecipe.variants && _bRecipe.variants[0] && _bRecipe.variants[0].baseYield) ? _bRecipe.variants[0].baseYield : 9;
-        const _mult = (_cg / 117) / _by;
-        const _ings = (_bRecipe && _bRecipe.variants && _bRecipe.variants[0] ? _bRecipe.variants[0].ingredients : []).map(ing => {
-          const val = ing.qty * _mult;
-          const txt = val >= 10 ? Math.round(val * 10) / 10 : Math.round(val * 100) / 100;
-          return `<div class="v100-md-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
-        }).join('');
-        sumHtml += `<div class="v100-md-card">
-          <div class="v100-md-title">If you choose to mix together — Burger Buns + Soft Rolls</div>
-          <div class="v100-md-sub">${_bRec} Burger Buns (${_bOrd}+2, 117g) + ${_sRec} Soft Rolls (${_sOrd}+2, 40g) = <b>${_cg} g</b> total dough</div>
-          <div class="v100-md-grid">${_ings}</div>
-        </div>`;
-      }
       listEl.innerHTML = sumHtml;
 
       const addTogBtn = document.getElementById('todayAddToggleBtn');
@@ -4441,46 +4554,21 @@ WATER, 176, GM"></textarea>
       let bowlHtml = '';
       const weighItems = [];
       let wIdx = 1;
-      if (croisQty > 0) weighItems.push(weighRow(wIdx++, `Croissant (${croisQty}) — 2h fridge rest`, findProd(p => /croissant/i.test(p.name))));
-      if (bagQty > 0) weighItems.push(weighRow(wIdx++, `Baguette (${bagQty}) — Deck FIRST, 30m proof`, findProd(p => /baguette/i.test(p.name))));
+      if (croisQty > 0) weighItems.push(weighRow(wIdx++, `Croissant (${croisQty}) — 40m knead, 2h fridge, 2h proof`, findProd(p => /croissant/i.test(p.name))));
+      if (bagQty > 0) weighItems.push(weighRow(wIdx++, `Baguette (${bagQty}) — 15m knead, 10m shape, 30m proof`, findProd(p => /baguette/i.test(p.name))));
       if (sdTotal > 0) {
         getQ(p => p.cat === 'sourdough').forEach(p => {
           weighItems.push(weighRow(wIdx++, `${p.name} (${p.qty})`, p));
         });
       }
-      if (shokuQty > 0) weighItems.push(weighRow(wIdx++, `Shokupan (${shokuQty}) — 75–80m proof`, findProd(p => /shokupan/i.test(p.name))));
-      if (briocheRec > 0) weighItems.push(weighRow(wIdx++, `Brioche Buns (${briocheOrd}→${briocheRec} rec) — 60–70m proof`, findProd(p => /brioche.*bun/i.test(p.name))));
-      if (burgerRec > 0) weighItems.push(weighRow(wIdx++, `Burger Buns (${burgerOrd}→${burgerRec} rec) — Master Dough`, findProd(p => /burger/i.test(p.name) && !/brioche/i.test(p.name))));
-      if (softRec > 0) weighItems.push(weighRow(wIdx++, `Soft Rolls (${softOrd}→${softRec} rec) — Master Dough`, findProd(p => /soft\s*roll/i.test(p.name))));
+      if (shokuQty > 0) weighItems.push(weighRow(wIdx++, `Shokupan (${shokuQty}) — 15m knead, 10m shape, 75–80m proof`, findProd(p => /shokupan/i.test(p.name))));
+      if (briocheRec > 0) weighItems.push(weighRow(wIdx++, `Brioche Buns (${briocheOrd}→${briocheRec} rec) — 30m knead, 20m shape, 65m proof`, findProd(p => /brioche.*bun/i.test(p.name))));
+      if (burgerRec > 0) weighItems.push(weighRow(wIdx++, `Burger Buns (${burgerOrd}→${burgerRec} rec) — 20m knead, 12–13m shape`, findProd(p => /burger/i.test(p.name) && !/brioche/i.test(p.name))));
+      if (softRec > 0) weighItems.push(weighRow(wIdx++, `Soft Rolls (${softOrd}→${softRec} rec) — 20m knead, 12–13m shape`, findProd(p => /soft\s*roll/i.test(p.name))));
       sortedOthers.forEach(p => weighItems.push(weighRow(wIdx++, `${p.name} (${p.qty})`, p)));
       sideItems.forEach(p => weighItems.push(weighRow(wIdx++, `${p.name} (${p.qty})`, p)));
 
       let masterDoughHtml = '';
-      if (burgerRec > 0 && softRec > 0) {
-        const bProd = findProd(p => /burger/i.test(p.name) && !/brioche/i.test(p.name));
-        const sProd = findProd(p => /soft\s*roll/i.test(p.name));
-        const bRecipe = recipes.find(r => r.id === 'burger-bun');
-        const combGrams = burgerRec * 117 + softRec * 40;
-        const combBunsEquiv = Math.max(1, Math.round((combGrams / 117) * 100) / 100);
-        const baseYield = (bRecipe && bRecipe.variants && bRecipe.variants[0] && bRecipe.variants[0].baseYield) ? bRecipe.variants[0].baseYield : 9;
-        const mult = combBunsEquiv / baseYield;
-        const combIngHtml = (bRecipe && bRecipe.variants && bRecipe.variants[0] ? bRecipe.variants[0].ingredients : []).map(ing => {
-          const val = ing.qty * mult;
-          const txt = val >= 10 ? Math.round(val * 10) / 10 : Math.round(val * 100) / 100;
-          return `<div class="v100-md-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
-        }).join('');
-        const combProd = { name: 'Burger Buns + Soft Rolls (Master Dough)', cat: 'bread', sort: 39, qty: combBunsEquiv, _masterComb: true, _combGrams: combGrams };
-        masterDoughHtml = `<div class="v100-md-card">
-          <div class="v100-md-title">If you choose to mix together — Burger Buns + Soft Rolls</div>
-          <div class="v100-md-sub">${burgerRec} Burger Buns (${burgerOrd}+2, 117g) + ${softRec} Soft Rolls (${softOrd}+2, 40g) = <b>${combGrams} g</b> total dough</div>
-          <div class="v100-md-grid">${combIngHtml}</div>
-          <div class="v99-md-row">
-            <button type="button" class="v99-md-btn" data-wprod="${encodeURIComponent(JSON.stringify(bProd))}">Burger Buns (${burgerRec})</button>
-            <button type="button" class="v99-md-btn" data-wprod="${encodeURIComponent(JSON.stringify(sProd))}">Soft Rolls (${softRec})</button>
-            <button type="button" class="v99-md-btn combined" data-mdcomb="${encodeURIComponent(JSON.stringify(combProd))}">Open Combined Popup</button>
-          </div>
-        </div>`;
-      }
       bowlHtml += stepHtml({
         id: 'scale_all',
         title: tPlan('Weigh recipes in order (tap to open)', 'ঠিক এই ক্রমে রেসিপি ওজন করুন (ট্যাপ করে দেখুন)', 'इसी क्रम में रेसिपी तौलें (टैप करके देखें)'),
@@ -4491,9 +4579,12 @@ WATER, 176, GM"></textarea>
         bowlHtml += stepHtml({
           id: 'mix_crois',
           title: `Bowl 2: Croissant (${croisQty}) FIRST → 2h Fridge`,
-          timeTxt: `Mix: ${fmtWin(tStart, tStart + 20)}`,
-          body: `<div class="v96-chips"><span class="v96-chip mix">Fridge: ${fmtWin(tStart + 20, tStart + 140)} (2h)</span></div>`,
-          remakeMin: 180,
+          timeTxt: `Knead: ${fmtWin(tStart, tStart + 40)}`,
+          body: `<div class="v96-chips">
+            <span class="v96-chip mix">Knead: 40m ${tPlay('Croissant', 'Kneading', 40)}</span>
+            <span class="v96-chip mix">Fridge: ${fmtWin(tStart + 40, tStart + 160)} (2h)</span>
+          </div>`,
+          remakeMin: 240,
           remakeLabel: 'Croissant'
         });
       }
@@ -4501,9 +4592,9 @@ WATER, 176, GM"></textarea>
         bowlHtml += stepHtml({
           id: 'mix_sd',
           title: croisQty > 0 ? `Bowl 1: Sourdough (${sdTotal}) → Both bowls after Croissant` : `Both Bowls: Sourdough (${sdTotal} pcs)`,
-          timeTxt: `Mix: ${fmtWin(tStart, tStart + 30)}`,
-          body: `6 small (400g) or 5 large (700g) per bowl.`,
-          remakeMin: 155,
+          timeTxt: `Knead: ${fmtWin(tStart, tStart + 15)}`,
+          body: `<div class="v96-chips"><span class="v96-chip mix">Knead: 15m ${tPlay('Sourdough', 'Kneading', 15)}</span></div>6 small (400g) or 5 large (700g) per bowl.`,
+          remakeMin: 140,
           remakeLabel: 'Sourdough'
         });
       }
@@ -4515,13 +4606,15 @@ WATER, 176, GM"></textarea>
       // Card 2: Deck Oven (dynamic)
       let deckHtml = '';
       if (bagQty > 0) {
-        const bStart = tStart + 60; // 15m mix + 15m shape + 30m proof
+        const bStart = tStart + 55; // 15m knead + 10m shape + 30m proof
         deckHtml += stepHtml({
           id: 'deck_bag',
           cls: 'alert-first',
           title: `Baguette FIRST (${bagQty} pcs)`,
           timeTxt: `Bake: ${fmtWin(bStart, bStart + 22)}`,
           body: `<div class="v96-chips">
+            <span class="v96-chip mix">Knead: 15m</span>
+            <span class="v96-chip shape">Shape: 10m</span>
             <span class="v96-chip proof">Proof: ${fmtWin(bStart - 30, bStart)} (30m) ${tPlay('Baguette', 'Proofing', 30)}</span>
             <span class="v96-chip bake">Bake: ${fmtWin(bStart, bStart + 22)} (Deck) ${tPlay('Baguette', 'Baking', 22)}</span>
           </div>`,
@@ -4531,7 +4624,7 @@ WATER, 176, GM"></textarea>
         bumpEnd(bStart + 22);
       }
       if (sdTotal > 0) {
-        let deckCursor = Math.max(tStart + 125, bagQty > 0 ? tStart + 90 : tStart + 125); // 30m mix + 30m folds + 30m proof + 35m shape = 125m
+        let deckCursor = Math.max(tStart + 110, bagQty > 0 ? tStart + 85 : tStart + 110); // 15m knead + 30m folds + 30m proof + 35m shape = 110m
         let rem400 = sd400, rem700 = sd700, bNo = 1;
         while (rem400 > 0) {
           const take = Math.min(12, rem400);
@@ -4541,7 +4634,7 @@ WATER, 176, GM"></textarea>
             title: `Batch ${bNo}: ${take} × 400g Sourdough`,
             timeTxt: `Bake: ${fmtWin(deckCursor, deckCursor + 35)}`,
             body: `<div class="v96-chips">
-              <span class="v96-chip mix">3 Folds: 30m ${tPlay(`Sourdough B${bNo}`, 'Kneading', 10)}</span>
+              <span class="v96-chip mix">Knead: 15m</span><span class="v96-chip mix">3 Folds: 30m ${tPlay(`Sourdough B${bNo}`, 'Kneading', 10)}</span>
               <span class="v96-chip proof">Proof: ${fmtWin(deckCursor - 65, deckCursor - 35)} (25–30m) ${tPlay(`Sourdough B${bNo}`, 'Proofing', 30)}</span>
               <span class="v96-chip shape">Shape: ${fmtWin(deckCursor - 35, deckCursor)} (30–40m)</span>
               <span class="v96-chip bake">Bake: ${fmtWin(deckCursor, deckCursor + 35)} (35m) ${tPlay(`Sourdough B${bNo}`, 'Baking', 35)}</span>
@@ -4561,7 +4654,7 @@ WATER, 176, GM"></textarea>
             title: `Batch ${bNo}: ${take} × 700g Sourdough`,
             timeTxt: `Bake: ${fmtWin(deckCursor, deckCursor + 35)}`,
             body: `<div class="v96-chips">
-              <span class="v96-chip mix">3 Folds: 30m ${tPlay(`Sourdough B${bNo}`, 'Kneading', 10)}</span>
+              <span class="v96-chip mix">Knead: 15m</span><span class="v96-chip mix">3 Folds: 30m ${tPlay(`Sourdough B${bNo}`, 'Kneading', 10)}</span>
               <span class="v96-chip proof">Proof: ${fmtWin(deckCursor - 65, deckCursor - 35)} (25–30m) ${tPlay(`Sourdough B${bNo}`, 'Proofing', 30)}</span>
               <span class="v96-chip shape">Shape: ${fmtWin(deckCursor - 35, deckCursor)} (30–40m)</span>
               <span class="v96-chip bake">Bake: ${fmtWin(deckCursor, deckCursor + 35)} (35m) ${tPlay(`Sourdough B${bNo}`, 'Baking', 35)}</span>
@@ -4583,7 +4676,7 @@ WATER, 176, GM"></textarea>
         const bWaveDur = 24; // 20m @ 100C + 4m @ 140C
         const bGap = 5;      // unload/cool/reload gap
         const bTotalDur = bLoads * bWaveDur + (bLoads - 1) * bGap;
-        convCursor = tStart + 30 + 65; // 15m mix + 15m shape + 65m proof for Wave 1
+        convCursor = tStart + 50 + 65; // 30m knead + 20m shape + 65m proof for Wave 1
         let remTrays = briocheTrays;
         const bWaves = [];
         for (let w = 1; w <= bLoads; w++) {
@@ -4606,7 +4699,7 @@ WATER, 176, GM"></textarea>
           cls: 'temp-low',
           title: `Slot 1 • 100°C → 140°C: Brioche Buns (${briocheOrd}→${briocheRec} rec • ${briocheTrays}T • ${bLoads} ${bLoads > 1 ? 'loads' : 'load'})`,
           timeTxt: `Bake: ${fmtWin(convCursor, convCursor + bTotalDur)}`,
-          body: (bLoads > 1 ? `<div style="font-size:0.72rem;color:#9A4B00;font-weight:800;margin-bottom:5px;">⚠️ Stagger proofing in ${bLoads} waves (7T = 56 pcs max per oven load) so trays do NOT over-proof!</div>` : '') + bWaves.join(''),
+          body: `<div class="v96-chips" style="margin-bottom:5px;"><span class="v96-chip mix">Knead: 30m ${tPlay('Brioche', 'Kneading', 30)}</span><span class="v96-chip shape">Shape: 20m ${tPlay('Brioche', 'Shaping', 20)}</span></div>` + (bLoads > 1 ? `<div style="font-size:0.72rem;color:#9A4B00;font-weight:800;margin-bottom:5px;">⚠️ Stagger proofing in ${bLoads} waves (7T = 56 pcs max per oven load) so trays do NOT over-proof!</div>` : '') + bWaves.join(''),
           remakeMin: 120,
           remakeLabel: 'Brioche Burger Buns'
         });
@@ -4617,15 +4710,15 @@ WATER, 176, GM"></textarea>
       const combined150Trays = softTrays + burgerTrays + shokuTrays;
       if (combined150Trays > 0) {
         const neededProof = shokuQty > 0 ? 80 : (burgerRec > 0 ? 40 : 25);
-        const earliest150 = tStart + 30 + neededProof;
+        const earliest150 = tStart + (shokuQty > 0 ? 25 : 33) + neededProof;
         convCursor = Math.max(convCursor, earliest150);
         const loads = Math.ceil(combined150Trays / 7);
         const maxBake = shokuQty > 0 ? 18 : 15;
         const dur150 = loads * maxBake + (loads - 1) * 5;
         const pChips = [];
-        if (softRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Soft Rolls (${softOrd}→${softRec}, ${softTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 25, convCursor)} (20–25m) ${tPlay('Soft Rolls', 'Proofing', 25)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 15)} (150°C, 15m) ${tPlay('Soft Rolls', 'Baking', 15)}</span></div></div>`);
-        if (burgerRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Burger Buns (${burgerOrd}→${burgerRec}, ${burgerTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 40, convCursor)} (35–40m) ${tPlay('Burger Buns', 'Proofing', 38)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 15)} (150°C, 13–15m) ${tPlay('Burger Buns', 'Baking', 15)}</span></div></div>`);
-        if (shokuQty > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Shokupan (${shokuQty}, ${shokuTrays}T)</div><div class="v96-chips"><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 80, convCursor)} (75–80m) ${tPlay('Shokupan', 'Proofing', 78)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 18)} (150°C, 18m) ${tPlay('Shokupan', 'Baking', 18)}</span></div></div>`);
+        if (softRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Soft Rolls (${softOrd}→${softRec}, ${softTrays}T)</div><div class="v96-chips"><span class="v96-chip mix">Knead: 20m</span><span class="v96-chip shape">Shape: 12–13m</span><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 25, convCursor)} (20–25m) ${tPlay('Soft Rolls', 'Proofing', 25)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 15)} (150°C, 15m) ${tPlay('Soft Rolls', 'Baking', 15)}</span></div></div>`);
+        if (burgerRec > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Burger Buns (${burgerOrd}→${burgerRec}, ${burgerTrays}T)</div><div class="v96-chips"><span class="v96-chip mix">Knead: 20m</span><span class="v96-chip shape">Shape: 12–13m</span><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 40, convCursor)} (35–40m) ${tPlay('Burger Buns', 'Proofing', 38)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 15)} (150°C, 13–15m) ${tPlay('Burger Buns', 'Baking', 15)}</span></div></div>`);
+        if (shokuQty > 0) pChips.push(`<div class="v96-subitem"><div class="v96-sub-title">Shokupan (${shokuQty}, ${shokuTrays}T)</div><div class="v96-chips"><span class="v96-chip mix">Knead: 15m</span><span class="v96-chip shape">Shape: 10m</span><span class="v96-chip proof">Proof: ${fmtWin(convCursor - 80, convCursor)} (75–80m) ${tPlay('Shokupan', 'Proofing', 78)}</span><span class="v96-chip bake">Bake: ${fmtWin(convCursor, convCursor + 18)} (150°C, 18m) ${tPlay('Shokupan', 'Baking', 18)}</span></div></div>`);
         convHtml += stepHtml({
           id: 'conv_150',
           cls: 'temp-150',
@@ -4641,7 +4734,7 @@ WATER, 176, GM"></textarea>
 
       if (otherBreadQty > 0) {
         const firstInfo = proofInfo(sortedOthers[0].name);
-        const earliestOther = tStart + 30 + firstInfo.pMin + (/bagel/i.test(sortedOthers[0].name) ? 10 : 0);
+        const earliestOther = tStart + 25 + firstInfo.pMin + (/bagel/i.test(sortedOthers[0].name) ? 10 : 0);
         convCursor = Math.max(convCursor, earliestOther);
         const slot3Rows = sortedOthers.map((it, idx) => {
           const info = proofInfo(it.name);
@@ -4650,6 +4743,8 @@ WATER, 176, GM"></textarea>
           return `<div class="v96-subitem">
             <div class="v96-sub-title">${idx + 1}. ${it.name} (${it.qty} pcs)</div>
             <div class="v96-chips">
+              <span class="v96-chip mix">Knead: 15m</span>
+              <span class="v96-chip shape">Shape: 10m</span>
               <span class="v96-chip proof">Proof: ${fmtWin(pSt, pSt + info.pMin)} (${info.pTxt}) ${tPlay(it.name, 'Proofing', info.pMin)}</span>
               <span class="v96-chip bake">Bake: ${fmtWin(bSt, bSt + info.bMin)} (${info.bTxt}) ${tPlay(it.name, 'Baking', info.bMin)}</span>
             </div>
@@ -4670,18 +4765,22 @@ WATER, 176, GM"></textarea>
       }
 
       if (vienTotal > 0) {
-        const vStart = Math.max(convCursor + 10, tStart + 260);
+        const vShapeStart = tStart + 160; // 40m knead + 120m fridge rest
+        const vShapeEnd = vShapeStart + 60;
+        const vStart = Math.max(convCursor + 10, vShapeEnd + 120); // exact 2h (120m) proof
+        const vProofStart = vStart - 120;
         convHtml += stepHtml({
           id: 'conv_vien',
           cls: 'temp-cool',
           title: `Slot 4 • 26°C Proofer LAST: Viennoiserie (${vienTotal} pcs)`,
           timeTxt: `Bake: ${fmtWin(vStart, vStart + 25)}`,
           body: `<div class="v96-chips">
-            <span class="v96-chip shape">Shape: ${fmtWin(tStart + 140, tStart + 200)}</span>
-            <span class="v96-chip proof">Proof 26°C: ${fmtWin(tStart + 200, vStart)} ${tPlay('Viennoiserie', 'Proofing', 60)}</span>
+            <span class="v96-chip mix">Knead: 40m</span>
+            <span class="v96-chip shape">Laminate & Shape: ${fmtWin(vShapeStart, vShapeEnd)}</span>
+            <span class="v96-chip proof">Proof 26°C: ${fmtWin(vProofStart, vStart)} (2h) ${tPlay('Croissant/Viennoiserie', 'Proofing', 120)}</span>
             <span class="v96-chip bake">Bake: ${fmtWin(vStart, vStart + 25)} (20–25m) ${tPlay('Viennoiserie', 'Baking', 23)}</span>
           </div>`,
-          remakeMin: 180,
+          remakeMin: 300,
           remakeLabel: 'Viennoiserie'
         });
         bumpEnd(vStart + 25);
@@ -4960,6 +5059,134 @@ WATER, 176, GM"></textarea>
     renderRecipeList();
     renderCalculator();
     renderPrepList();
+  
+    // === v10.2 Global UI Language Switcher (Product/Ingredient/Qty/Gram/Total ALWAYS English) ===
+    const V102_LANG_KEY = 'bakery_app_lang_v102';
+    const V102_UI_MAP = {
+      bn: {
+        langLabel: 'ভাষা',
+        subtitle: 'রেসিপি ট্যাপ করুন · অর্ডার দিন · মিক্স করুন',
+        topBanner: "📅 আজকের অর্ডার — ZIP আপলোড ও প্রোডাকশন প্ল্যান",
+        tabCalc: 'ক্যালকুলেটর',
+        tabToday: 'আজকের অর্ডার',
+        tabRoadmap: 'রোডম্যাপ',
+        tabPrep: 'প্রেপ লিস্ট',
+        btnAddRecipe: '+ রেসিপি',
+        btnStaffApp: '📤 স্টাফ অ্যাপ',
+        searchPh: 'রেসিপি খুঁজুন...',
+        subOrderList: 'অর্ডার তালিকা',
+        subRoadmap: 'রোডম্যাপ',
+        uploadZip: 'ZIP আপলোড করুন',
+        addLateOrder: '+ নতুন অর্ডার যোগ করুন',
+        autoFixPrefix: 'অটো-ফিক্স করা ভুল তারিখ:'
+      },
+      hi: {
+        langLabel: 'भाषा',
+        subtitle: 'रेसिपी चुनें · ऑर्डर डालें · मिक्स करें',
+        topBanner: "📅 आज के ऑर्डर — ZIP अपलोड और प्रोडक्शन प्लान",
+        tabCalc: 'कैलकुलेटर',
+        tabToday: 'आज के ऑर्डर',
+        tabRoadmap: 'रोडमैप',
+        tabPrep: 'प्रेप लिस्ट',
+        btnAddRecipe: '+ रेसिपी',
+        btnStaffApp: '📤 स्टाफ ऐप',
+        searchPh: 'रेसिपी खोजें...',
+        subOrderList: 'ऑर्डर लिस्ट',
+        subRoadmap: 'रोडमैप',
+        uploadZip: 'ZIP अपलोड करें',
+        addLateOrder: '+ नया ऑर्डर जोड़ें',
+        autoFixPrefix: 'ऑटो-फिक्स की गई गलत तारीख:'
+      },
+      en: {
+        langLabel: 'Language',
+        subtitle: 'Tap recipe · Enter orders · Mix',
+        topBanner: "📅 Today's Order — Upload ZIP & Production Plan",
+        tabCalc: 'Calculator',
+        tabToday: "Today's Order",
+        tabRoadmap: 'Roadmap',
+        tabPrep: 'Prep List',
+        btnAddRecipe: '+ Recipe',
+        btnStaffApp: '📤 Staff App',
+        searchPh: 'Search recipes...',
+        subOrderList: 'Order List',
+        subRoadmap: 'Roadmap',
+        uploadZip: 'Upload ZIP',
+        addLateOrder: '+ Add Late Order',
+        autoFixPrefix: 'Auto-fixed date typo:'
+      }
+    };
+
+    function getAppLang() {
+      try {
+        const v = localStorage.getItem(V102_LANG_KEY);
+        if (v === 'bn' || v === 'hi' || v === 'en') return v;
+      } catch (e) {}
+      return 'en';
+    }
+
+    function applyAppLang(lang) {
+      if (lang !== 'bn' && lang !== 'hi' && lang !== 'en') lang = 'en';
+      try { localStorage.setItem(V102_LANG_KEY, lang); } catch (e) {}
+      document.documentElement.setAttribute('data-app-lang', lang);
+      const t = V102_UI_MAP[lang] || V102_UI_MAP.en;
+
+      document.querySelectorAll('.v102-lang-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-applang') === lang);
+      });
+
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt('v102LangLabel', t.langLabel);
+      setTxt('modeSubtitle', t.subtitle);
+      setTxt('topTodayBannerBtn', t.topBanner);
+      setTxt('tabCalcBtn', t.tabCalc);
+      setTxt('tabTodayBtn', '📅 ' + t.tabToday);
+      setTxt('tabRoadmapBtn', '📋 ' + t.tabRoadmap);
+      setTxt('openAddModalBtn', t.btnAddRecipe);
+      setTxt('exportStaffBtn', t.btnStaffApp);
+
+      const prepBtn = document.getElementById('tabPrepBtn');
+      if (prepBtn) {
+        const badge = document.getElementById('prepBadge');
+        const bHtml = badge ? badge.outerHTML : '<span class="badge" id="prepBadge">0</span>';
+        prepBtn.innerHTML = t.tabPrep + ' ' + bHtml;
+      }
+
+      // Mobile bottom nav labels (preserve order: Calculator -> Today's Order -> Roadmap -> Prep)
+      const bnCalc = document.querySelector('[data-bnav="calc"]');
+      if (bnCalc) { const sp = bnCalc.querySelector('span:last-child'); if (sp) sp.textContent = t.tabCalc; }
+      const bnToday = document.querySelector('[data-bnav="today"]');
+      if (bnToday) { const sp = bnToday.querySelector('span:last-child'); if (sp) sp.textContent = t.tabToday; }
+      const bnRoad = document.querySelector('[data-bnav="roadmap"]');
+      if (bnRoad) { const sp = bnRoad.querySelector('span:last-child'); if (sp) sp.textContent = t.tabRoadmap; }
+      const bnPrep = document.querySelector('[data-bnav="prep"]');
+      if (bnPrep) { const sp = bnPrep.querySelector('span:last-child'); if (sp) sp.textContent = lang === 'en' ? 'Prep' : t.tabPrep; }
+
+      const srch = document.getElementById('searchInput');
+      if (srch) srch.setAttribute('placeholder', t.searchPh);
+
+      // Keep existing roadmap translation toggle synced if present
+      document.querySelectorAll('.v102-autofix-banner strong:first-child').forEach(el => {
+        el.textContent = t.autoFixPrefix;
+      });
+      const subOrder = document.getElementById('todaySubOrderBtn');
+      if (subOrder) subOrder.textContent = '📦 ' + t.subOrderList;
+      const subRoad = document.getElementById('todaySubRoadBtn');
+      if (subRoad) subRoad.textContent = '📋 ' + t.subRoadmap;
+      const addLate = document.getElementById('todayAddToggleBtn');
+      if (addLate) addLate.textContent = t.addLateOrder;
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.v102-lang-btn');
+      if (btn) applyAppLang(btn.getAttribute('data-applang'));
+    });
+
+    // Apply saved language immediately on load
+    applyAppLang(getAppLang());
+
   </script>
 </body>
 </html>
