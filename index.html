@@ -2913,28 +2913,52 @@ WATER, 176, GM"></textarea>
           : `Full total: ${targetQty} pcs${hasBuf ? ` (Order ${prod.qty} + 2 buffer)` : ''}`;
       }
 
+      const activeFlav = (recipe.flavours && recipe.flavours[fIdx] && recipe.flavours[fIdx].items && recipe.flavours[fIdx].items.length)
+        ? recipe.flavours[fIdx]
+        : null;
+      const is700 = /700/.test(variant.label || '') || /700/.test(prod.name || '');
+      let flavTotal = 0;
+      const flavComputed = [];
+      if (activeFlav) {
+        activeFlav.items.forEach(fi => {
+          const perUnit = is700 ? (fi.qty700 ?? fi.qty400 ?? fi.qty ?? 0) : (fi.qty400 ?? fi.qty ?? 0);
+          flavTotal += perUnit;
+          flavComputed.push({ name: fi.name, perUnit, unit: fi.unit || 'GM' });
+        });
+      }
+
+      // Match Calculator's exact scaleBaseWithFlavour logic so Today's Order & Roadmap use updated base weights!
+      let baseRatio = 1;
+      if (recipe.scaleBaseWithFlavour && flavTotal > 0) {
+        const baseTotal = variant.ingredients.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+        if (baseTotal > flavTotal) {
+          baseRatio = (baseTotal - flavTotal) / baseTotal;
+        }
+      }
+
       const rowsHtml = variant.ingredients.map(ing => {
-        const scaled = ing.qty * mult;
+        const scaled = ing.qty * baseRatio * mult;
         const txt = scaled >= 10 ? Math.round(scaled * 10) / 10 : Math.round(scaled * 100) / 100;
         return `<div class="today-rm-ing"><span>${ing.name}</span><strong>${txt} ${ing.unit || 'GM'}</strong></div>`;
       }).join('');
 
       let flavHtml = '';
       let flavLabel = '';
-      if (recipe.flavours && recipe.flavours[fIdx] && recipe.flavours[fIdx].items && recipe.flavours[fIdx].items.length) {
-        const flav = recipe.flavours[fIdx];
-        flavLabel = ` • ${flav.label}`;
-        const is700 = /700/.test(variant.label || '') || /700/.test(prod.name || '');
-        const fRows = flav.items.map(fi => {
-          const perUnit = is700 ? (fi.qty700 ?? fi.qty400 ?? fi.qty ?? 0) : (fi.qty400 ?? fi.qty ?? 0);
-          const scaled = perUnit * mult;
+      if (activeFlav) {
+        flavLabel = ` • ${activeFlav.label}`;
+        const fRows = flavComputed.map(fi => {
+          const scaled = fi.perUnit * mult;
           const txt = scaled >= 10 ? Math.round(scaled * 10) / 10 : Math.round(scaled * 100) / 100;
-          return `<div class="today-rm-ing"><span>+ ${fi.name}</span><strong>${txt} ${fi.unit || 'GM'}</strong></div>`;
+          return `<div class="today-rm-ing"><span>+ ${fi.name}</span><strong>${txt} ${fi.unit}</strong></div>`;
         }).join('');
+        const adjNote = (recipe.scaleBaseWithFlavour && flavTotal > 0)
+          ? `<div style="font-size:0.7rem;color:#9A4B00;margin-top:4px;font-weight:700;">✓ Base dough scaled proportionally (${Math.round(baseRatio * 1000) / 10}%) for ${flavTotal}g mix-in</div>`
+          : '';
         flavHtml = `
           <div style="margin-top:10px;padding:8px 10px;background:#FFF7EB;border:1px solid #F0D2A2;border-radius:10px;">
-            <div style="font-size:0.75rem;font-weight:800;color:#9A4B00;margin-bottom:4px;">✨ Flavour Mix-In: ${flav.label}</div>
+            <div style="font-size:0.75rem;font-weight:800;color:#9A4B00;margin-bottom:4px;">✨ Flavour Mix-In: ${activeFlav.label}</div>
             ${fRows}
+            ${adjNote}
           </div>`;
       }
 
