@@ -1710,6 +1710,64 @@
 .v116-audit-box strong { font-weight: 800; }
 .v116-audit-box ul { margin: 4px 0 0 16px; padding: 0; }
 .v116-audit-box li { margin: 2px 0; }
+
+/* === v11.8 Roadmap Weigh Checkboxes & Warning Badges === */
+.v118-weigh-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #E5D9CA;
+  border-radius: 9px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+}
+.v118-weigh-row.done {
+  background: #ECFDF3;
+  border-color: #86EFAC;
+}
+.v118-weigh-chk {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #15803D;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.v118-weigh-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.v118-weigh-open {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #2B1E17;
+  cursor: pointer;
+}
+.v118-weigh-row.done .v118-weigh-title {
+  text-decoration: line-through;
+  color: #166534;
+}
+.v118-weigh-arrow {
+  color: #9A4B00;
+  font-weight: 900;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 </style>
 </head>
 <body>
@@ -4719,10 +4777,27 @@ WATER, 176, GM"></textarea>
           </div>`;
       };
 
+      const WEIGH_KEY = 'bakery_weigh_done_v118';
+      let weighDoneMap = {};
+      try { weighDoneMap = JSON.parse(localStorage.getItem(WEIGH_KEY) || '{}') || {}; } catch (e) { weighDoneMap = {}; }
+
       const findProd = (fn) => products.find(fn) || null;
+      const renderNoteBadges = (p) => {
+        if (!p || !Array.isArray(p.notes) || !p.notes.length) return '';
+        return `<div class="v116-note-wrap">${p.notes.map(n => {
+          const isAllergy = /jain|no\s+garlic|no\s+confit|without|allergy|nut|gluten|no\s+italian/i.test(n.text);
+          return `<span class="v116-note-badge ${isAllergy ? 'allergy' : ''}">⚠️ ${n.cust}: ${n.text}</span>`;
+        }).join('')}</div>`;
+      };
       const weighRow = (idx, label, prodObj) => {
-        if (!prodObj) return `<div class="v97-weigh-btn" style="cursor:default;"><span><b>${idx}.</b> ${label}</span></div>`;
-        return `<button type="button" class="v97-weigh-btn" data-wprod="${encodeURIComponent(JSON.stringify(prodObj))}"><span><b>${idx}.</b> ${label}</span><span class="arrow">Recipe →</span></button>`;
+        const wKey = `${activeDate}::${(prodObj && prodObj.name) ? prodObj.name : label}`;
+        const isW = !!weighDoneMap[wKey];
+        const notesHtml = renderNoteBadges(prodObj);
+        const chkHtml = `<input type="checkbox" class="v118-weigh-chk" data-wkey="${encodeURIComponent(wKey)}" ${isW ? 'checked' : ''} aria-label="Weighed" />`;
+        if (!prodObj) {
+          return `<div class="v118-weigh-row ${isW ? 'done' : ''}">${chkHtml}<div class="v118-weigh-main"><span class="v118-weigh-title"><b>${idx}.</b> ${label}</span>${notesHtml}</div></div>`;
+        }
+        return `<div class="v118-weigh-row ${isW ? 'done' : ''}">${chkHtml}<div class="v118-weigh-main"><button type="button" class="v118-weigh-open" data-wprod="${encodeURIComponent(JSON.stringify(prodObj))}"><span class="v118-weigh-title"><b>${idx}.</b> ${label}</span><span class="v118-weigh-arrow">Recipe →</span></button>${notesHtml}</div></div>`;
       };
 
       // Proofing/Baking DB helper (v9.7 updated exact durations!)
@@ -4759,7 +4834,7 @@ WATER, 176, GM"></textarea>
         id: 'scale_all',
         title: tPlan('Weigh recipes in order (tap to open)', 'ঠিক এই ক্রমে রেসিপি ওজন করুন (ট্যাপ করে দেখুন)', 'इसी क्रम में रेसिपी तौलें (टैप करके देखें)'),
         timeTxt: `Scale: ${fmtWin(tStart, tStart + 45)}`,
-        body: `${masterDoughHtml}<div class="v97-weigh-list">${weighItems.join('')}</div>`
+        body: `${masterDoughHtml}<div class="v97-weigh-list" style="display:flex;flex-direction:column;gap:6px;">${weighItems.join('')}</div>`
       });
       if (croisQty > 0) {
         bowlHtml += stepHtml({
@@ -5167,7 +5242,7 @@ WATER, 176, GM"></textarea>
       if (sideHtml) planHtml += `<div class="v94-card side"><div class="v94-card-head"><span>🧊 ${tPlan('4. Parallel / No Oven Queue', '৪. পাশাপাশি কাজ (ওভেন লাগে না)', '4. साथ में तैयारी (ओवन नहीं)')}</span></div>${sideHtml}</div>`;
 
       const planContainer = document.getElementById('todayPlanList');
-      planContainer.innerHTML = planHtml;
+      planContainer.innerHTML = (typeof _v116Banners !== 'undefined' ? _v116Banners : '') + planHtml;
 
       planContainer.querySelectorAll('.tp-lang-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5200,6 +5275,17 @@ WATER, 176, GM"></textarea>
           const readyAt = nowD.getHours() * 60 + nowD.getMinutes() + rMin;
           const onTime = readyAt <= tDisp;
           showToast(`${onTime ? '✅' : '⚠️'} Re-make ${lbl}: start now → ready ${fmtMin(readyAt)}`);
+        });
+      });
+      planContainer.querySelectorAll('.v118-weigh-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const wk = decodeURIComponent(chk.dataset.wkey || '');
+          let curMap = {};
+          try { curMap = JSON.parse(localStorage.getItem('bakery_weigh_done_v118') || '{}') || {}; } catch (e) { curMap = {}; }
+          if (chk.checked) curMap[wk] = 1; else delete curMap[wk];
+          try { localStorage.setItem('bakery_weigh_done_v118', JSON.stringify(curMap)); } catch (e) {}
+          const row = chk.closest('.v118-weigh-row');
+          if (row) row.classList.toggle('done', chk.checked);
         });
       });
       planContainer.querySelectorAll('[data-wprod]').forEach(btn => {
